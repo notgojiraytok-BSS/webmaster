@@ -87,6 +87,20 @@ const Reviews = (() => {
     const maxIndex = () => Math.max(0, reviews.length - perView());
     const fmtDate = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
 
+    // One review card: author and stars on top, then the quote (used by the carousel and the profile preview)
+    function cardHTML(r, isMine) {
+        return `
+            <article class="review-card${isMine ? ' is-mine' : ''}" aria-roledescription="slide">
+                <header class="review-head">
+                    <img src="${esc(safeAvatar(r.avatar))}" alt="" loading="lazy">
+                    <div class="review-who"><strong>${esc(r.username)}</strong><small>${fmtDate(r.date)}${r.edited ? ' · edited' : ''}</small></div>
+                    ${isMine ? '<span class="review-you">You</span>' : ''}
+                </header>
+                <div class="review-rating">${starsHTML(r.stars, 16)}<span>${LABELS[r.stars]}</span></div>
+                <blockquote class="review-text">${esc(r.text)}</blockquote>
+            </article>`;
+    }
+
     function renderCarousel() {
         const track = $('#review-track'), summary = $('#review-summary'), dots = $('#review-dots'), wrap = $('#review-carousel');
         if (!track) return;
@@ -100,16 +114,9 @@ const Reviews = (() => {
         const avg = reviews.reduce((n, r) => n + r.stars, 0) / reviews.length;
         summary.innerHTML = `<span class="rs-score">${avg.toFixed(1)}</span>${starsHTML(avg, 22)}<span class="rs-count">from ${reviews.length} review${reviews.length === 1 ? '' : 's'}</span>`;
         const me = Portal.getActiveUser();
-        track.innerHTML = reviews.map(r => `
-            <article class="review-card${me && r.userId === me.id ? ' is-mine' : ''}" aria-roledescription="slide">
-                ${starsHTML(r.stars)}
-                <p class="review-text">“${esc(r.text)}”</p>
-                <div class="review-author">
-                    <img src="${esc(safeAvatar(r.avatar))}" alt="" loading="lazy">
-                    <div><strong>${esc(r.username)}</strong><small>${fmtDate(r.date)}${r.edited ? ' · edited' : ''}${me && r.userId === me.id ? ' · you' : ''}</small></div>
-                </div>
-            </article>`).join('');
+        track.innerHTML = reviews.map(r => cardHTML(r, !!me && r.userId === me.id)).join('');
         track.style.setProperty('--per', perView());
+        track.classList.toggle('is-few', reviews.length < perView());
         const pages = maxIndex() + 1;
         dots.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button type="button" class="rc-dot" data-rc="${i}" aria-label="Show reviews from ${i + 1}"></button>`).join('') : '';
         $$('.rc-arrow', wrap).forEach(b => { b.hidden = pages <= 1; });
@@ -159,7 +166,7 @@ const Reviews = (() => {
                     <a class="btn-ghost" href="#home">See it on the Home page →</a>
                 </div>
             </form>
-            ${r ? `<h3 class="review-preview-title">Your review as others see it</h3><div class="review-preview"><article class="review-card is-mine">${starsHTML(r.stars)}<p class="review-text">“${esc(r.text)}”</p><div class="review-author"><img src="${esc(safeAvatar(r.avatar))}" alt=""><div><strong>${esc(r.username)}</strong><small>${fmtDate(r.date)}${r.edited ? ' · edited' : ''}</small></div></div></article></div>` : ''}`;
+            ${r ? `<h3 class="review-preview-title">Your review as others see it</h3><div class="review-preview">${cardHTML(r, true)}</div>` : ''}`;
         const form = $('.review-form', root), ta = $('#review-text', root), count = $('#review-count', root);
         const picks = $$('.star-pick', root), label = $('.star-label', root);
         const paint = n => picks.forEach((p, k) => p.classList.toggle('on', k < n));

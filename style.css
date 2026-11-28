@@ -1997,3 +1997,54 @@ html[data-skin="gold"] :is(.home-section-head h2, .app-copy h2) { font-family: '
 html[data-skin="electric"] .review-card { border-radius: 6px; background: linear-gradient(160deg, rgba(5,20,58,.9), rgba(2,8,26,.93)); border-color: rgba(76,201,255,.45); }
 html[data-skin="electric"] :is(.home-section-head h2, .app-copy h2) { font-family: 'Rajdhani', sans-serif; text-transform: uppercase; letter-spacing: .05em; }
 html[data-skin="cosmic"] .review-card { border-radius: 20px; background: linear-gradient(150deg, rgba(34,14,68,.62), rgba(10,6,28,.7)) padding-box, linear-gradient(135deg, rgba(240,171,252,.75), rgba(96,165,250,.3)) border-box; border: 1px solid transparent; backdrop-filter: blur(10px); }
+
+/* Review cards v2: centered under the heading, author + stars on top, quote below, equal heights */
+.home-reviews .home-section-head h2 { margin-bottom: 14px; }
+.home-reviews .home-section-head h2::after { content: ''; display: block; width: 64px; height: 3px; margin: 14px auto 0; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-alt)); }
+.review-summary { padding: 8px 18px; border-radius: 999px; background: rgba(var(--accent-rgb),.08); border: 1px solid rgba(var(--accent-rgb),.22); }
+.rs-score { font-size: 1.5rem; }
+.review-carousel { max-width: 1060px; margin: 0 auto; display: block; padding: 0 56px; }
+.rc-viewport { padding: 14px 6px 20px; }
+.rc-track { align-items: stretch; }
+.rc-arrow { position: absolute; top: 50%; transform: translateY(-60%); z-index: 2; }
+.rc-arrow:hover { transform: translateY(-60%) scale(1.08); }
+.rc-prev { left: 0; }
+.rc-next { right: 0; }
+.review-card { position: relative; gap: 12px; padding: 22px 22px 24px; min-height: 230px; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(var(--accent-rgb),.10), rgba(15,23,42,.94) 42%); border: 1px solid rgba(var(--accent-rgb),.25);
+    transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.review-card::before { content: '\201C'; position: absolute; right: 16px; bottom: -34px; font-family: Georgia, 'Times New Roman', serif; font-size: 150px; line-height: 1; color: rgba(var(--accent-rgb),.12); pointer-events: none; }
+.review-card::after { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent-alt)); opacity: .85; }
+.review-card:hover { transform: translateY(-4px); border-color: rgba(var(--accent-rgb),.55); box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 22px rgba(var(--accent-rgb),.18); }
+.review-card.is-mine::after { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+.review-head { display: flex; align-items: center; gap: 12px; }
+.review-head img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid rgba(var(--accent-rgb),.6); background: #0f172a; }
+.review-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.review-who strong { color: #f8fafc; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.review-who small { color: #94a3b8; font-size: .78rem; }
+.review-you { font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(251,191,36,.16); color: #fbbf24; }
+.review-rating { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,.14); }
+.review-rating span { font-size: .78rem; font-weight: 700; color: #fbbf24; }
+.review-text { position: relative; margin: 0; flex: 1; font-size: 1rem; line-height: 1.65; color: #e2e8f0; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.review-author { display: none; }
+@media (max-width: 860px) { .review-carousel { padding: 0; } }
+/* Paper themes and skins */
+html.paper-theme .review-card::before { color: rgba(31,41,55,.1); }
+html.paper-theme :is(.review-who strong, .review-who small, .review-text, .review-rating span) { color: var(--ink) !important; }
+html.paper-theme .review-rating { border-bottom: 2px dashed rgba(31,41,55,.3); }
+html.paper-theme .review-summary { background: var(--paper-2); border: 2px solid var(--ink); }
+html[data-skin="gold"] .review-card::after { background: var(--gold-leaf); }
+html[data-skin="gold"] .review-card::before { color: rgba(212,175,55,.14); font-family: 'Cinzel', serif; }
+html[data-skin="gold"] .review-who strong { font-family: 'Cinzel', serif; color: #f9e08a; }
+html[data-skin="electric"] .review-card::after { background: linear-gradient(90deg, transparent, #4cc9ff, transparent); }
+html[data-skin="cosmic"] .review-card::after { background: linear-gradient(90deg, #f0abfc, #a78bfa, #7dd3fc); }
+
+/* Review carousel sizing fix: never shrink-to-fit (cards are % of the track), center when few reviews */
+.home-reviews, .home-app { width: 100%; box-sizing: border-box; align-self: stretch; }
+.review-carousel { width: 100%; box-sizing: border-box; }
+.rc-viewport { width: 100%; box-sizing: border-box; }
+.rc-track { width: 100%; }
+.rc-track.is-few { justify-content: center; transform: none !important; }
+.rc-track.is-few .review-card { flex: 0 1 340px; max-width: 100%; }
+.review-text { overflow-wrap: break-word; word-break: normal; }
