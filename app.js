@@ -2301,6 +2301,37 @@ const Portal = (() => {
     // Top rows for one game, used by the results screen after a minigame
     const topFor = (key, n) => ranked(findCat(key)).slice(0, n).map(u => ({ u, text: findCat(key).text(findCat(key).value(u)) }));
 
+    // A compact summary for Ask Scrappy: your own progress plus the public leaderboards.
+    // Only information the site already shows on profiles and leaderboards is included (never passwords).
+    function aiSnapshot() {
+        const clean = s => String(s ?? '').replace(/[<>{}\[\]`]/g, '').slice(0, 40);
+        const me = getActiveUser();
+        const xpBoard = ranked(findCat('xp'));
+        const snap = { leaderboards: {} };
+        if (me) {
+            const earned = BADGES.filter(b => badgeProgress(b).done);
+            const close = BADGES.map(b => ({ b, p: badgeProgress(b) })).filter(x => !x.p.done).sort((a, b) => b.p.pct - a.p.pct).slice(0, 3);
+            const title = getEquipped(me, 'title');
+            snap.you = {
+                username: clean(me.username), rank: rankTitle(num(me.xp)), xp: num(me.xp),
+                xpLeaderboardPlace: `${xpBoard.findIndex(u => u.id === me.id) + 1} of ${xpBoard.length}`,
+                totalArcadeScore: totalScore(me),
+                lessonsDone: `${lessonsDoneCount()} of ${LESSON_ORDER.length}`, modulesDone: `${modulesDoneCount()} of ${MODULES.length}`,
+                unlockedUpTo: `Module ${maxUnlocked()}`,
+                badgesEarned: earned.length + ' of ' + BADGES.length, recentBadges: earned.slice(-6).map(b => b.name),
+                closestBadges: close.map(x => `${x.b.name} (${x.b.desc}): ${x.p.pct}%`),
+                arcadeScores: Object.fromEntries(GAME_KEYS.map(k => [GAMES[k].short, k === 'boss' ? (bossTime(me) ? 'beat the boss in ' + fmtTime(bossTime(me)) : 'not beaten yet') : num(me.scores[k])])),
+                equippedTitle: title ? clean(title.name) : 'none',
+                courseGraduate: validCertificate(me.certificate)
+            };
+        }
+        snap.leaderboards.topXP = xpBoard.slice(0, 10).map((u, i) => `${i + 1}. ${clean(u.username)}: ${num(u.xp)} XP (${rankTitle(num(u.xp))})`);
+        snap.leaderboards.topTotalScore = ranked(findCat('total')).slice(0, 5).map((u, i) => `${i + 1}. ${clean(u.username)}: ${totalScore(u)} pts`);
+        snap.leaderboards.gameLeaders = Object.fromEntries(GAME_KEYS.map(k => [GAMES[k].short, topFor(k, 1).map(t => `${clean(t.u.username)} (${t.text})`)[0] || 'nobody yet']));
+        snap.totalCadets = dir.length;
+        return snap;
+    }
+
     // Saves a boss defeat time if it beats this profile's best. Returns true for a new record.
     function recordBossTime(ms) {
         const u = getActiveUser();
@@ -2607,7 +2638,7 @@ const Portal = (() => {
         initSync();
     }
 
-    return { bind, getActiveUser, getDirectory: () => dir, saveProfile: persist, award, addXP, getEquipped, syncProfile, refresh: refreshUI, renderDashboardBoard, recordBossTime, topFor, bossTime, fmtTime };
+    return { bind, getActiveUser, getDirectory: () => dir, saveProfile: persist, aiSnapshot, award, addXP, getEquipped, syncProfile, refresh: refreshUI, renderDashboardBoard, recordBossTime, topFor, bossTime, fmtTime };
 })();
 
 // ============================================================================
@@ -2663,6 +2694,16 @@ const Chatbot = (() => {
         const t = text.toLowerCase();
         if (/^\s*(hi|hello|hey|yo|sup)\b/.test(t)) return `Hi! I'm Scrappy. Ask me anything about the AI Learning Portal's lessons.`;
         if (/\b(thanks|thank you)\b/.test(t)) return `You're welcome! Keep going. Every lesson you finish unlocks something new.`;
+        // Progress and leaderboard questions can be answered from the site's own data
+        const snap = portalData();
+        if (snap && /\b(leaderboard|leading|winning|top player|first place|who is (?:the )?best)\b/.test(t)) {
+            return `Top XP right now:\n${snap.leaderboards.topXP.slice(0, 3).join('\n') || 'Nobody yet!'}\n\nOpen the Dashboard to see every leaderboard.`;
+        }
+        if (snap && /\b(how am i doing|my progress|my rank|my xp|what should i (?:do|work on)|next lesson)\b/.test(t)) {
+            if (!snap.you) return `Create or log in to a profile and I can track your progress, rank and badges for you!`;
+            const y = snap.you;
+            return `You're a ${y.rank} with ${y.xp} XP (#${y.xpLeaderboardPlace} on the XP board). Lessons done: ${y.lessonsDone}. Badges: ${y.badgesEarned}.${y.closestBadges[0] ? `\n\nClosest badge: ${y.closestBadges[0]}.` : ''}`;
+        }
         let best = null, bestScore = 0;
         KB.forEach(entry => {
             const score = entry.k.filter(k => t.includes(k)).length;
@@ -2679,7 +2720,7 @@ const Chatbot = (() => {
             const res = await fetch(CHATBOT_CONFIG.endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: history.slice(-CHATBOT_CONFIG.maxHistory), page: pageContext() }),
+                body: JSON.stringify({ messages: history.slice(-CHATBOT_CONFIG.maxHistory), page: pageContext(), portal: portalData() }),
                 signal: ctrl.signal
             });
             const data = await res.json().catch(() => ({}));
@@ -2811,6 +2852,7 @@ const Chatbot = (() => {
         d.inert = false;
         d.classList.add('open');
         document.body.classList.add('chat-open');
+        relayout();
         $('#scrappy-tab').setAttribute('aria-expanded', 'true');
         if (PortalTheme.visit('chatbot')) checkRewards();          // still counts toward the Explorer badge
         setTimeout(() => $('#chat-input').focus({ preventScroll: true }), 250);
@@ -2821,9 +2863,17 @@ const Chatbot = (() => {
         d.classList.remove('open');
         d.inert = true;
         document.body.classList.remove('chat-open');
+        relayout();
         $('#scrappy-tab').setAttribute('aria-expanded', 'false');
         $('#scrappy-tab').focus({ preventScroll: true });
     }
+
+    // Your progress and the public leaderboards, so Scrappy can answer "how am I doing?"
+    function portalData() {
+        try { return Portal.aiSnapshot(); } catch (err) { console.warn("Ask Scrappy: could not build portal data", err); return null; }
+    }
+    // Tell layout-dependent parts (like the review carousel) that the page width changed
+    const relayout = () => setTimeout(() => window.dispatchEvent(new Event("resize")), 380);
 
     // What the student is looking at, so "explain this page" works. Only page titles are sent.
     function pageContext() {

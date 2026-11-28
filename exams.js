@@ -296,8 +296,8 @@ const PortalFRQ = (() => {
                 body: JSON.stringify({ task: 'grade_frq', question: item.q, rubric: item.rubric.map(r => r.desc), sampleAnswer: item.sample, maxPoints: item.points, answer, lesson: item.lesson, concept: item.concept }),
                 signal: ctrl.signal
             });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.reason || ('HTTP ' + res.status));
             const score = Math.round(Number(data.score));
             if (!Number.isFinite(score)) throw new Error('No score in reply');
             const points = Array.isArray(data.points) ? data.points.slice(0, 6).map(p => ({ met: !!p.met, note: String(p.note || '') })) : [];
@@ -339,7 +339,15 @@ const PortalFRQ = (() => {
         return { regraded };
     }
 
-    return { grade, regrade, countWords, log: () => store.get('frqLog', []), config: FRQ_GRADER_CONFIG };
+    // Grades one answer without saving it anywhere (used by the Developer Mode test button)
+    async function preview(item, answer) {
+        if (FRQ_GRADER_CONFIG.endpoint) {
+            try { return await aiGrade(item, answer); } catch (err) { return { ...rubricGrade(item, answer), reason: err.name === 'AbortError' ? 'timed out' : err.message }; }
+        }
+        return { ...rubricGrade(item, answer), reason: 'local preview, so the built-in grader is used' };
+    }
+
+    return { grade, preview, regrade, countWords, log: () => store.get('frqLog', []), config: FRQ_GRADER_CONFIG };
 })();
 window.PortalFRQ = PortalFRQ;
 
@@ -415,6 +423,12 @@ function renderAssessment(root, items, { submitLabel, onGrade, examId }) {
                     <label class="frq-label" for="frq-${i}"><span class="exam-num">${i + 1}</span> <span>${esc(item.q)}</span> <span class="frq-points">${item.points} pts</span></label>
                     <textarea id="frq-${i}" name="q${i}" rows="5" maxlength="1500" placeholder="Explain in your own words, in full sentences..." spellcheck="true"></textarea>
                     <div class="frq-meta"><span data-wc="${i}">0 words</span> · at least ${FRQ_MIN_WORDS} words</div>
+                    ${devMode() ? `<div class="frq-devtools" data-dev="${i}">
+                        <span class="frq-devtag">🛠 Developer Mode</span>
+                        <button type="button" class="btn-ghost" data-dev-sample="${i}">Use sample answer</button>
+                        <button type="button" class="btn-ghost" data-dev-grade="${i}">🧪 Test AI grading</button>
+                        <div class="frq-devresult" aria-live="polite"></div>
+                    </div>` : ''}
                 </li>`;
     const firstFrq = items.findIndex(it => it.type === 'frq');
     const mcqCount = firstFrq < 0 ? items.length : firstFrq;
@@ -454,6 +468,21 @@ function renderAssessment(root, items, { submitLabel, onGrade, examId }) {
     };
     form.addEventListener('change', refresh);
     form.addEventListener('input', refresh);
+    // Developer Mode tools: grade one written answer right now, without submitting the test
+    form.addEventListener('click', async e => {
+        const sample = e.target.closest('[data-dev-sample]'), test = e.target.closest('[data-dev-grade]');
+        if (sample) { const i = +sample.dataset.devSample; $(`#frq-${i}`, form).value = items[i].sample || ''; refresh(); return; }
+        if (!test || test.disabled) return;
+        const i = +test.dataset.devGrade, out = $(`[data-dev="${i}"] .frq-devresult`, form), answer = $(`#frq-${i}`, form).value.trim();
+        if (!answer) { out.textContent = 'Type an answer (or use the sample) first.'; return; }
+        test.disabled = true;
+        out.innerHTML = '<span class="frq-devwait"><img src="images/scrappy_grading.webp" alt=""> Scrappy is grading…</span>';
+        const r = await PortalFRQ.preview(items[i], answer);
+        test.disabled = false;
+        out.innerHTML = `<div class="frq-devscore"><strong>${r.score} / ${items[i].points}</strong> · ${r.gradedBy === 'ai' ? '🤖 graded by the AI (Claude Haiku 5.5)' : '⚠️ built-in rubric (the AI grader was not reachable' + (r.reason ? ': ' + esc(r.reason) : '') + ')'}</div>
+            ${r.points.length ? `<ul class="frq-points-list">${r.points.map(p => `<li class="${p.met ? 'met' : 'miss'}">${p.met ? '✓' : '○'} ${esc(p.note)}</li>`).join('')}</ul>` : ''}
+            ${r.feedback ? `<p class="frq-feedback">${esc(r.feedback)}</p>` : ''}`;
+    });
     const jump = () => {
         const li = $(`.exam-question[data-q="${firstBlank()}"]`, form);
         if (!li) return;

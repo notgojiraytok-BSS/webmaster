@@ -2129,3 +2129,65 @@ html.paper-theme :is(.msg-avatar, .chat-avatar) { border-color: var(--ink); }
 html.paper-theme .grading-card { background: var(--paper-2); border: 2px solid var(--ink); }
 html.paper-theme .grading-card :is(strong, span) { color: var(--ink) !important; }
 @media (prefers-reduced-motion: reduce) { .grading-card img { animation: none; } }
+
+/* ==================================================
+   ASK SCRAPPY v2: a full-height sidebar docked to the right edge.
+   On wide screens it pushes the page over instead of covering it.
+   ================================================== */
+:root { --chat-w: 400px; }
+.scrappy-drawer { top: 0; bottom: 0; width: min(var(--chat-w), 100vw); padding: 0; z-index: 9998; transform: translateX(100%);
+    box-shadow: -18px 0 40px rgba(0,0,0,.45); }
+.scrappy-drawer:not(.open) { box-shadow: none; }
+.scrappy-drawer .chat-shell { height: 100%; border-radius: 0; border: 0; border-left: 1px solid rgba(var(--accent-rgb),.35); box-shadow: none;
+    background: linear-gradient(180deg, #0d1322, #070a12); }
+.scrappy-drawer .chat-head { min-height: var(--nav-h); box-sizing: border-box; padding: 10px 16px; background: linear-gradient(90deg, rgba(13,24,48,.98), rgba(18,34,65,.98)); border-bottom: 1px solid rgba(var(--accent-rgb),.25); }
+
+/* Wide screens: the page (and the fixed navbar) slide over to make room */
+@media (min-width: 1300px) {
+    body { transition: padding-right .35s cubic-bezier(.22,1,.36,1); }
+    body.chat-open { padding-right: var(--chat-w); }
+    .navbar { transition: width .35s cubic-bezier(.22,1,.36,1); }
+    body.chat-open .navbar { width: calc(100% - var(--chat-w)); }
+    body.chat-open #read-progress { max-width: calc(100% - var(--chat-w)); }
+}
+/* Smaller screens: the sidebar sits over the page at full height */
+@media (max-width: 1299px) { .scrappy-drawer { width: min(var(--chat-w), 100vw); } }
+@media (max-width: 700px) { .scrappy-drawer { width: 100vw; } .scrappy-drawer .chat-shell { border-left: 0; } }
+
+/* Custom scrollbars: slim, rounded, in the site's accent color */
+html { scrollbar-color: rgba(var(--accent-rgb),.55) rgba(5,10,20,.9); }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: rgba(5,10,20,.9); }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(var(--accent-rgb),.75), rgba(var(--accent-rgb),.4)); border-radius: 999px; border: 3px solid rgba(5,10,20,.9); }
+::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb),.95); }
+::-webkit-scrollbar-corner { background: transparent; }
+.scrappy-drawer :is(.chat-log, .chip-row) { scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb),.6) transparent; }
+.scrappy-drawer .chat-log::-webkit-scrollbar { width: 8px; }
+.scrappy-drawer .chip-row::-webkit-scrollbar { height: 6px; }
+.scrappy-drawer :is(.chat-log, .chip-row)::-webkit-scrollbar-track { background: transparent; }
+.scrappy-drawer :is(.chat-log, .chip-row)::-webkit-scrollbar-thumb { border: 0; background: rgba(var(--accent-rgb),.5); }
+.scrappy-drawer :is(.chat-log, .chip-row)::-webkit-scrollbar-thumb:hover { background: rgba(var(--accent-rgb),.85); }
+html.paper-theme { scrollbar-color: var(--ink) var(--paper-2); }
+html.paper-theme ::-webkit-scrollbar-track { background: var(--paper-2); }
+html.paper-theme ::-webkit-scrollbar-thumb { background: var(--ink); border-color: var(--paper-2); }
+html[data-skin="gold"] ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #f9e08a, #b8860b); }
+
+/* Developer Mode: grade one written answer without submitting */
+.frq-devtools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(251,191,36,.5); background: rgba(251,191,36,.06); }
+.frq-devtag { font-size: .75rem; font-weight: 800; letter-spacing: .05em; color: #fbbf24; text-transform: uppercase; margin-right: 4px; }
+.frq-devtools .btn-ghost { padding: 6px 12px; font-size: .85rem; }
+.frq-devresult { flex-basis: 100%; }
+.frq-devresult:empty { display: none; }
+.frq-devscore { font-size: .95rem; color: #e2e8f0; margin: 4px 0 6px; }
+.frq-devscore strong { color: #fbbf24; font-size: 1.1rem; }
+.frq-devwait { display: inline-flex; align-items: center; gap: 10px; color: #94a3b8; }
+.frq-devwait img { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff, #dbeafe); animation: scrappyThink 1.4s ease-in-out infinite; }
+html.paper-theme .frq-devscore { color: var(--ink); }
+
+/* Keep the navbar tidy while the chat sidebar takes space */
+@media (min-width: 1300px) {
+    body.chat-open .navbar { padding: 0 20px; }
+    body.chat-open .nav-links { gap: 2px; }
+    body.chat-open .nav-links a { padding-left: 10px; padding-right: 10px; font-size: .88rem; white-space: nowrap; }
+    body.chat-open .navbar .logo { white-space: nowrap; }
+}
