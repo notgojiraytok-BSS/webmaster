@@ -2324,6 +2324,23 @@ const Portal = (() => {
                 equippedTitle: title ? clean(title.name) : 'none',
                 courseGraduate: validCertificate(me.certificate)
             };
+            // Style: what they wear, what they own, and what the shop sells, so Scrappy can suggest looks
+            const owns = key => devMode() || (Array.isArray(me.unlocks) && me.unlocks.includes(key));
+            const avatarItem = SHOP.find(i => i.type === 'avatar' && i.img === me.avatar);
+            const bgItem = SHOP.find(i => i.type === 'bg' && i.key === me.background);
+            const unlocked = REWARDS.filter(rewardUnlocked);
+            snap.style = {
+                xpAvailableToSpend: num(me.xp),
+                wearingNow: {
+                    avatar: avatarItem ? avatarItem.name : 'a starter robot avatar',
+                    background: bgItem ? bgItem.name : (me.background && me.background !== 'bg_default' ? clean(me.background.replace(/^bg_/, '').replace(/_/g, ' ')) : 'Default Dark'),
+                    ...Object.fromEntries(REWARD_TYPES.filter(t => t.key !== 'bg').map(t => [t.single, getEquipped(me, t.key)?.name || 'none']))
+                },
+                shop: SHOP.map(i => `${i.name} (${i.type === 'bg' ? 'site background' : 'avatar'}, ${i.cost} XP${owns(i.key) ? ', OWNED' : ''}): ${i.desc.slice(0, 80)}`),
+                unlockedRewards: unlocked.map(r => `${r.name} (${(REWARD_TYPES.find(t => t.key === r.type) || {}).single || r.type})`),
+                lockedRewardCount: REWARDS.length - unlocked.length,
+                howRewardsWork: 'Avatars and backgrounds are bought with XP in Profile > Shop. Titles, borders, accents, chat badges, special backgrounds and cursors unlock by earning badges, then get equipped in Profile > Inventory.'
+            };
         }
         snap.leaderboards.topXP = xpBoard.slice(0, 10).map((u, i) => `${i + 1}. ${clean(u.username)}: ${num(u.xp)} XP (${rankTitle(num(u.xp))})`);
         snap.leaderboards.topTotalScore = ranked(findCat('total')).slice(0, 5).map((u, i) => `${i + 1}. ${clean(u.username)}: ${totalScore(u)} pts`);
