@@ -2846,6 +2846,7 @@ const Chatbot = (() => {
     function bind() {
         greet();
         checkStatus();
+        watchAssessments();
         $('#chat-form').addEventListener('submit', e => {
             e.preventDefault();
             const input = $('#chat-input');
@@ -2872,9 +2873,25 @@ const Chatbot = (() => {
     // ---- Slide-out panel ----------------------------------------------------
     const drawer = () => $('#scrappy-drawer');
     const isOpen = () => drawer()?.classList.contains('open');
+    // Scrappy is off while a unit test, the final exam, a lesson quiz, or an arcade game is running
+    const assessmentActive = () => !!document.querySelector('.view.is-active .exam-form, .quiz-modal');
+    let lockFrame = 0;
+    function syncLock() {
+        const locked = assessmentActive();
+        document.body.classList.toggle('chat-locked', locked);
+        if (locked && isOpen()) close(true);
+    }
+    function watchAssessments() {
+        new MutationObserver(() => { clearTimeout(lockFrame); lockFrame = setTimeout(syncLock, 40); })
+            .observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('hashchange', syncLock);
+        syncLock();
+    }
+
     function open() {
         const d = drawer();
         if (!d || isOpen()) return;
+        if (assessmentActive()) { toast('Scrappy is off during tests and quizzes. You\'ve got this! 🍀', 'info'); return; }
         d.inert = false;
         d.classList.add('open');
         document.body.classList.add('chat-open');
@@ -2883,7 +2900,8 @@ const Chatbot = (() => {
         if (PortalTheme.visit('chatbot')) checkRewards();          // still counts toward the Explorer badge
         setTimeout(() => $('#chat-input').focus({ preventScroll: true }), 250);
     }
-    function close() {
+    // quiet === true: closed automatically (a test started), so focus is left where the student is working
+    function close(quiet) {
         const d = drawer();
         if (!d || !isOpen()) return;
         d.classList.remove('open');
@@ -2891,7 +2909,7 @@ const Chatbot = (() => {
         document.body.classList.remove('chat-open');
         relayout();
         $('#scrappy-tab').setAttribute('aria-expanded', 'false');
-        $('#scrappy-tab').focus({ preventScroll: true });
+        if (quiet !== true) $('#scrappy-tab').focus({ preventScroll: true });
     }
 
     // Your progress and the public leaderboards, so Scrappy can answer "how am I doing?"

@@ -2219,3 +2219,6 @@ html.paper-theme .frq-devscore { color: var(--ink); }
     body.chat-open { overflow: hidden; }   /* the page behind does not scroll while the sheet is open */
 }
 @media (max-width: 700px) and (prefers-reduced-motion: reduce) { .scrappy-backdrop { transition: none; } }
+
+/* Scrappy is off during tests and quizzes */
+body.chat-locked .scrappy-tab, body.chat-locked .scrappy-backdrop { display: none !important; }
