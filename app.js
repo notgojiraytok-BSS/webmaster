@@ -2381,6 +2381,8 @@ const Portal = (() => {
                 ${!shared ? '<p class="empty-note">This cadet has not synced badge progress yet.</p>'
                     : badges.length ? `<ul class="inspect-badges">${badges.map((b, i) => `<li style="--stagger:${Math.min(i, 14)}" title="${esc(b.desc)}"><span aria-hidden="true">${b.icon}</span>${esc(b.name)}</li>`).join('')}</ul>`
                     : '<p class="empty-note">No badges earned yet.</p>'}
+                <h3>Portal Review</h3>
+                ${(window.Reviews && Reviews.cardFor(u.id)) || `<p class="empty-note">${isMe ? 'You have not reviewed the portal yet. Write one from the ⭐ Write a Review tab.' : 'This cadet has not reviewed the portal yet.'}</p>`}
             </div>`;
     }
 
@@ -2426,6 +2428,8 @@ const Portal = (() => {
         const user = getActiveUser();
         const navLabel = $('#nav-username-label'), createView = $('#create-account-view'), activeView = $('#active-profile-view');
         if (navLabel) navLabel.textContent = user ? user.username : 'Create Profile';
+        // Reviews ride on cadet profiles, so rebuild the carousel whenever profiles change
+        window.Reviews?.sync();
 
         // Keep the dashboard current, including after switching away from a profile
         if ($('#dashboard-page-view')?.classList.contains('is-active')) updateDashboardStats();
@@ -2594,7 +2598,7 @@ const Portal = (() => {
         initSync();
     }
 
-    return { bind, getActiveUser, getDirectory: () => dir, award, addXP, getEquipped, syncProfile, refresh: refreshUI, renderDashboardBoard, recordBossTime, topFor, bossTime, fmtTime };
+    return { bind, getActiveUser, getDirectory: () => dir, saveProfile: persist, award, addXP, getEquipped, syncProfile, refresh: refreshUI, renderDashboardBoard, recordBossTime, topFor, bossTime, fmtTime };
 })();
 
 // ============================================================================

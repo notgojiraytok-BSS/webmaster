@@ -6,15 +6,17 @@
     <meta name="description" content="An interactive AI learning portal for high school students: lessons, simulators, arcade quizzes, badges, and an AI study chatbot.">
     <title>AI Learning Portal - TSA Webmaster Competition</title>
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-    <link rel="stylesheet" href="style.css?v=22">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Manrope:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@700;800&family=Fredoka:wght@500;700&family=Bangers&family=Shippori+Mincho:wght@700;800&family=Boldonse&family=Patrick+Hand&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
-    <!-- Firebase App + Firestore (Compat SDK) -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="style.css?v=25">
+    <!-- Fonts: connect early; core fonts block paint, theme-only fonts load in the background -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@700;800&family=Boldonse&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Bangers&family=Shippori+Mincho:wght@700;800&family=Patrick+Hand&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body>
     <!-- Must stay first: applies the equipped background before the page is drawn -->
-    <script src="theme.js?v=22"></script>
+    <script src="theme.js?v=25"></script>
     <div id="read-progress" aria-hidden="true"></div>
 
     <!-- Fixed Navbar -->
@@ -45,7 +47,7 @@
         <div id="home-page-view" class="view">
             <div class="hero">
                 <div class="hero-content">
-                    <img src="images/ScrappyV2.png" alt="Scrappy, the AI Portal robot mascot" class="hero-logo">
+                    <img src="images/scrappy_hero.webp" alt="Scrappy, the AI Portal robot mascot" class="hero-logo" width="400" height="400" fetchpriority="high">
                     <h1>Master Artificial Intelligence</h1>
                     <p class="hero-text">Welcome to the ultimate AI Learning Portal! Join Scrappy to explore machine learning fundamentals, prompt engineering, ethics, and neural networks through thrilling high school arcade minigames.</p>
                     <a href="#modules" class="btn-explore">Explore Modules →</a>
@@ -96,7 +98,7 @@
                         <div class="phone-screen">
                             <div class="ph-status"><span>9:41</span><span class="ph-icons"><i></i><i></i><i></i></span></div>
                             <div class="ph-header">
-                                <img src="images/ScrappyV2.png" alt="">
+                                <img src="images/scrappy_sm.webp" alt="" width="40" height="40" loading="lazy">
                                 <div><small>Good evening,</small><strong>Cadet</strong></div>
                                 <span class="ph-streak">🔥 7</span>
                             </div>
@@ -114,7 +116,7 @@
                             <div class="ph-card ph-daily"><span>📝</span><div><strong>Daily Quiz</strong><small>5 questions · +50 XP</small></div></div>
                             <div class="ph-card ph-daily"><span>🏆</span><div><strong>Leaderboard</strong><small>You are #3 this week · 2 badges to go</small></div></div>
                             <div class="ph-tabbar"><span class="on">🏠</span><span>📚</span><span>🎮</span><span>👤</span></div>
-                            <div class="ph-toast"><img src="images/ScrappyV2.png" alt=""><div><strong>Scrappy</strong><small>Your daily quiz is ready! 🔥</small></div></div>
+                            <div class="ph-toast"><img src="images/scrappy_sm.webp" alt="" width="32" height="32" loading="lazy"><div><strong>Scrappy</strong><small>Your daily quiz is ready! 🔥</small></div></div>
                         </div>
                     </div>
                     <div class="phone-glow"></div>
@@ -252,7 +254,7 @@
 
             <div class="chat-shell">
                 <div class="chat-head">
-                    <img src="images/scrappy_general.png" alt="">
+                    <img src="images/scrappy_general.webp" alt="" width="56" height="56" loading="lazy">
                     <div>
                         <h2>Scrappy Bot</h2>
                         <div class="chat-mode" id="chat-mode">Built-in tutor</div>
@@ -304,9 +306,9 @@
                     <div class="form-group">
                         <label id="avatar-label">Select Starting Avatar</label>
                         <div class="avatar-picker-grid" id="create-avatar-picker" role="group" aria-labelledby="avatar-label">
-                            <button type="button" class="avatar-pick selected" data-avatar="images/Designer (1).png" aria-label="Avatar 1"><img src="images/Designer (1).png" alt=""></button>
-                            <button type="button" class="avatar-pick" data-avatar="images/Designer (2).png" aria-label="Avatar 2"><img src="images/Designer (2).png" alt=""></button>
-                            <button type="button" class="avatar-pick" data-avatar="images/Designer (3).png" aria-label="Avatar 3"><img src="images/Designer (3).png" alt=""></button>
+                            <button type="button" class="avatar-pick selected" data-avatar="images/Designer (1).png" aria-label="Avatar 1"><img src="images/Designer (1).png" alt="" loading="lazy"></button>
+                            <button type="button" class="avatar-pick" data-avatar="images/Designer (2).png" aria-label="Avatar 2"><img src="images/Designer (2).png" alt="" loading="lazy"></button>
+                            <button type="button" class="avatar-pick" data-avatar="images/Designer (3).png" aria-label="Avatar 3"><img src="images/Designer (3).png" alt="" loading="lazy"></button>
                         </div>
                     </div>
                     <button type="submit" class="btn-cyan-primary">⚡ Initialize Profile</button>
@@ -420,11 +422,14 @@
     </main>
 
     <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
-    <script src="icons.js?v=22"></script>
-    <script src="app.js?v=22"></script>
-    <script src="games.js?v=22"></script>
-    <script src="layouts.js?v=22"></script>
-    <script src="exams.js?v=22"></script>
-    <script src="reviews.js?v=22"></script>
+    <!-- Firebase App + Firestore (Compat SDK): loaded here so it never blocks the first paint -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="icons.js?v=25"></script>
+    <script src="app.js?v=25"></script>
+    <script src="games.js?v=25"></script>
+    <script src="layouts.js?v=25"></script>
+    <script src="exams.js?v=25"></script>
+    <script src="reviews.js?v=25"></script>
 </body>
 </html>

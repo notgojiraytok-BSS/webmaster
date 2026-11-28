@@ -132,7 +132,7 @@ a { color: inherit; }
     content: "";
     display: inline-block;
     width: 72px; height: 72px;
-    background: url("images/scrappy_general.png") center / contain no-repeat;
+    background: url("images/scrappy_general.webp") center / contain no-repeat;
     filter: drop-shadow(0 0 10px rgba(var(--accent-2-rgb),.9)) drop-shadow(0 0 22px rgba(var(--accent-alt-rgb),.35));
 }
 .nav-links { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
@@ -2048,3 +2048,8 @@ html[data-skin="cosmic"] .review-card::after { background: linear-gradient(90deg
 .rc-track.is-few { justify-content: center; transform: none !important; }
 .rc-track.is-few .review-card { flex: 0 1 340px; max-width: 100%; }
 .review-text { overflow-wrap: break-word; word-break: normal; }
+
+/* Review card inside the profile pop-up */
+.inspect-review .review-card { min-height: 0; max-width: none; flex: none; }
+.inspect-review .review-card:hover { transform: none; }
+.inspect-review .review-text { -webkit-line-clamp: unset; display: block; }

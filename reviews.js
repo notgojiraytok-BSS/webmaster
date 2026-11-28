@@ -16,30 +16,65 @@ const Reviews = (() => {
     // Anything read back from storage is checked before it is shown
     const valid = r => r && typeof r.userId === 'string' && typeof r.username === 'string' && typeof r.text === 'string'
         && Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 5 && r.text.length <= MAX_LEN + 20;
-    const safeAvatar = src => (typeof src === 'string' && /^images\/[\w ().-]+\.(png|jpe?g|svg|webp)$/i.test(src) ? src : 'images/ScrappyV2.png');
+    const safeAvatar = src => (typeof src === 'string' && /^images\/[\w ().-]+\.(png|jpe?g|svg|webp)$/i.test(src) ? src : 'images/scrappy_sm.webp');
     const readLocal = () => { try { return (JSON.parse(localStorage.getItem(LOCAL_KEY)) || []).filter(valid); } catch { return []; } };
     const writeLocal = list => { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); } catch { /* storage blocked */ } };
     const sorted = list => [...list].sort((a, b) => String(b.date).localeCompare(String(a.date)));
     const mine = () => { const u = Portal.getActiveUser(); return u ? reviews.find(r => r.userId === u.id) : null; };
 
+    let lastMine = '';
     function setAll(list) {
         reviews = sorted(list.filter(valid));
         index = Math.min(index, maxIndex());
         renderCarousel();
-        if (!$('#ppanel-review')?.hidden) renderEditor();
+        // Only redraw the editor when your own review changed, so a draft in progress is never wiped
+        const sig = JSON.stringify(mine() || null);
+        if (sig !== lastMine) { lastMine = sig; if (!$('#ppanel-review')?.hidden) renderEditor(); }
+    }
+
+    // Each review lives on its author's cadet profile (user.review), so it travels with the profile
+    // sync that already shares cadets between every device. Older builds kept reviews in this
+    // browser or in a separate "reviews" collection; those are only read to move them onto profiles.
+    let legacyCloud = [];
+    const fromProfiles = () => Portal.getDirectory()
+        .filter(u => u && u.review && typeof u.review === 'object')
+        .map(u => ({ userId: u.id, username: u.username, avatar: u.avatar, stars: u.review.stars, text: u.review.text, date: u.review.date, edited: !!u.review.edited }));
+
+    // Rebuild the list from the profile directory (called whenever profiles change)
+    function sync() {
+        const byId = new Map();
+        legacyCloud.filter(valid).forEach(r => byId.set(r.userId, r));
+        fromProfiles().forEach(r => byId.set(r.userId, r));                  // the profile copy wins
+        Portal.getDirectory().forEach(u => { if (u && u.review === null) byId.delete(u.id); }); // removed on purpose
+        setAll([...byId.values()]);
+        migrate();
+    }
+
+    // Copy the active cadet's old device-only review onto their profile, once
+    function migrate() {
+        const u = Portal.getActiveUser();
+        if (!u || devMode() || u.review !== undefined) return;
+        const old = [...readLocal(), ...legacyCloud].filter(valid).find(r => r.userId === u.id);
+        if (!old) return;
+        u.review = { stars: old.stars, text: String(old.text).slice(0, MAX_LEN), date: old.date || new Date().toISOString(), edited: !!old.edited };
+        Portal.saveProfile(u);
     }
 
     function load() {
-        if (!db) { setAll(readLocal()); return; }
+        sync();
+        if (!db) return;
         db.collection('reviews').onSnapshot(snap => {
-            const cloud = [];
-            snap.forEach(doc => cloud.push({ userId: doc.id, ...doc.data() }));
-            writeLocal(cloud);
-            setAll(cloud);
-        }, err => {
-            console.warn('Reviews sync unavailable, showing reviews saved on this device.', err);
-            setAll(readLocal());
-        });
+            legacyCloud = [];
+            snap.forEach(doc => legacyCloud.push({ userId: doc.id, ...doc.data() }));
+            sync();
+        }, () => { /* the old collection is optional; profiles carry reviews now */ });
+    }
+
+    // Drop the old copies so they cannot come back after an edit or removal
+    function clearLegacy(id) {
+        writeLocal(readLocal().filter(r => r.userId !== id));
+        legacyCloud = legacyCloud.filter(r => r.userId !== id);
+        if (db) db.collection('reviews').doc(id).delete().catch(() => {});
     }
 
     async function save(stars, text) {
@@ -51,13 +86,10 @@ const Reviews = (() => {
         if (text.length < MIN_LEN) { toast(`Please write at least ${MIN_LEN} characters.`, 'warn'); return false; }
         if (PortalSecurity.containsProfanity(text)) { toast('Please keep your review appropriate.', 'warn'); return false; }
         const prev = mine();
-        const review = { userId: u.id, username: u.username, avatar: safeAvatar(u.avatar), stars, text: text.slice(0, MAX_LEN), date: new Date().toISOString(), edited: !!prev };
-        setAll([...reviews.filter(r => r.userId !== u.id), review]);
-        writeLocal(reviews);
-        if (db) {
-            try { await db.collection('reviews').doc(u.id).set(review); }
-            catch (err) { console.error('Review cloud save failed:', err); toast('Saved on this device. The cloud copy could not be updated.', 'warn'); return true; }
-        }
+        u.review = { stars, text: text.slice(0, MAX_LEN), date: new Date().toISOString(), edited: !!prev };
+        clearLegacy(u.id);
+        await Portal.saveProfile(u);   // shows its own warning if the cloud save fails
+        sync();
         toast(prev ? 'Review updated. Thank you!' : 'Thanks for your review! It is now on the Home page.', 'success');
         FX.play('collect');
         return true;
@@ -66,19 +98,26 @@ const Reviews = (() => {
     async function remove() {
         const u = Portal.getActiveUser();
         if (!u || !mine()) return;
-        setAll(reviews.filter(r => r.userId !== u.id));
-        writeLocal(reviews);
-        if (db) { try { await db.collection('reviews').doc(u.id).delete(); } catch (err) { console.error('Review delete failed:', err); } }
+        u.review = null;
+        clearLegacy(u.id);
+        await Portal.saveProfile(u);
+        sync();
         toast('Your review was removed.', 'info');
     }
 
     // ---- Stars ------------------------------------------------------------------------
     const STAR = '<path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.2l-5.8 3.2 1.2-6.5L2.6 9.4l6.5-.8z"/>';
     // Static stars; value can be fractional (4.6 fills the fifth star 60%)
+    // Whole stars use a plain fill; only a partial star needs a gradient, with an id unique to this
+    // render (a shared id breaks when its first copy sits inside a hidden page)
+    let gradSeq = 0;
     function starsHTML(value, size = 18) {
         return `<span class="stars" style="--s:${size}px" role="img" aria-label="${value.toFixed(1).replace(/\.0$/, '')} out of 5 stars">${[1, 2, 3, 4, 5].map(i => {
             const fill = Math.max(0, Math.min(1, value - (i - 1)));
-            return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg${i}-${Math.round(fill * 100)}"><stop offset="${fill * 100}%" stop-color="#fbbf24"/><stop offset="${fill * 100}%" stop-color="rgba(148,163,184,.3)"/></linearGradient></defs><g fill="url(#sg${i}-${Math.round(fill * 100)})">${STAR}</g></svg>`;
+            if (fill >= 0.995) return `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fbbf24">${STAR}</g></svg>`;
+            if (fill <= 0.005) return `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="rgba(148,163,184,.3)">${STAR}</g></svg>`;
+            const id = `sg-${++gradSeq}`;
+            return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${id}"><stop offset="${fill * 100}%" stop-color="#fbbf24"/><stop offset="${fill * 100}%" stop-color="rgba(148,163,184,.3)"/></linearGradient></defs><g fill="url(#${id})">${STAR}</g></svg>`;
         }).join('')}</span>`;
     }
 
@@ -221,13 +260,21 @@ const Reviews = (() => {
             if (s) toast(`The AI Portal mobile app is coming soon to ${s.dataset.store}!`, 'info');
         });
         // The active profile can change (log in, switch, rename), so refresh both views on profile updates
-        window.addEventListener('storage', () => renderCarousel());
+        window.addEventListener('storage', () => sync());
         load();
         restart();
     }
 
     document.addEventListener('DOMContentLoaded', bind);
     if (document.readyState !== 'loading') bind();
-    return { renderEditor, renderCarousel, starsHTML, all: () => reviews };
+    // A cadet's review card for their profile pop-up ('' when they have not written one)
+    function cardFor(userId) {
+        const r = reviews.find(x => x.userId === userId);
+        if (!r) return '';
+        const me = Portal.getActiveUser();
+        return `<div class="inspect-review">${cardHTML(r, !!me && me.id === userId)}</div>`;
+    }
+
+    return { renderEditor, renderCarousel, starsHTML, cardFor, sync, all: () => reviews };
 })();
 window.Reviews = Reviews;
