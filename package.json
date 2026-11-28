@@ -1,0 +1,9 @@
+{
+  "name": "ai-learning-portal",
+  "private": true,
+  "type": "module",
+  "description": "TSA Webmaster AI Learning Portal. Static site plus Vercel functions in /api.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}

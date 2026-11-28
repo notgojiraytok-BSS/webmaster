@@ -2608,7 +2608,9 @@ const Portal = (() => {
 //    Never put an AI API key in this file: anyone can read front-end code.
 // ============================================================================
 const CHATBOT_CONFIG = {
-    endpoint: '',            // e.g. 'https://scrappy-chat.YOUR-NAME.workers.dev'  (leave '' for built-in mode)
+    // The Vercel function in api/chat.js. Local testing (Live Server, or opening the file
+    // directly) has no server functions, so it uses the built-in tutor there.
+    endpoint: (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? '' : '/api/chat',
     timeoutMs: 20000,
     maxHistory: 8            // how many past messages are sent for context
 };
