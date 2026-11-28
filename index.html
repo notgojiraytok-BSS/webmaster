@@ -6,7 +6,7 @@
     <meta name="description" content="An interactive AI learning portal for high school students: lessons, simulators, arcade quizzes, badges, and an AI study chatbot.">
     <title>AI Learning Portal - TSA Webmaster Competition</title>
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-    <link rel="stylesheet" href="style.css?v=29">
+    <link rel="stylesheet" href="style.css?v=30">
     <!-- Fonts: connect early; core fonts block paint, theme-only fonts load in the background -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
 </head>
 <body>
     <!-- Must stay first: applies the equipped background before the page is drawn -->
-    <script src="theme.js?v=29"></script>
+    <script src="theme.js?v=30"></script>
     <div id="read-progress" aria-hidden="true"></div>
 
     <!-- Fixed Navbar -->
@@ -393,6 +393,7 @@
     <button type="button" class="scrappy-tab" id="scrappy-tab" aria-controls="scrappy-drawer" aria-expanded="false">
         <img src="images/scrappy_happy.webp" alt="" width="34" height="34"><span>Ask Scrappy</span>
     </button>
+    <div class="scrappy-backdrop" id="scrappy-backdrop" aria-hidden="true"></div>
     <aside class="scrappy-drawer" id="scrappy-drawer" aria-label="Ask Scrappy, AI study buddy" inert>
         <div class="chat-shell">
             <div class="chat-head">
@@ -425,11 +426,11 @@
     <!-- Firebase App + Firestore (Compat SDK): loaded here so it never blocks the first paint -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script src="icons.js?v=29"></script>
-    <script src="app.js?v=29"></script>
-    <script src="games.js?v=29"></script>
-    <script src="layouts.js?v=29"></script>
-    <script src="exams.js?v=29"></script>
-    <script src="reviews.js?v=29"></script>
+    <script src="icons.js?v=30"></script>
+    <script src="app.js?v=30"></script>
+    <script src="games.js?v=30"></script>
+    <script src="layouts.js?v=30"></script>
+    <script src="exams.js?v=30"></script>
+    <script src="reviews.js?v=30"></script>
 </body>
 </html>

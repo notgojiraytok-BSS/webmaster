@@ -2840,6 +2840,15 @@ const Chatbot = (() => {
         $('#chat-clear').addEventListener('click', greet);
         $('#scrappy-tab').addEventListener('click', () => (isOpen() ? close() : open()));
         $('#chat-close').addEventListener('click', close);
+        // Phones: tap the dimmed page or swipe the sheet's header down to close it
+        $('#scrappy-backdrop')?.addEventListener('click', close);
+        const head = $('#scrappy-drawer .chat-head');
+        let y0 = null;
+        head.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+        head.addEventListener('touchend', e => {
+            if (y0 !== null && e.target.closest('button') === null && e.changedTouches[0].clientY - y0 > 50) close();
+            y0 = null;
+        });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !document.querySelector('.inspect-overlay, .quiz-modal')) close(); });
     }
 
