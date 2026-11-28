@@ -5,6 +5,10 @@
 // so the API key stays secret: it is read from the ANTHROPIC_API_KEY environment
 // variable set in the Vercel dashboard, and never appears in the website code.
 // If anything fails, the site falls back to its built-in tutor automatically.
+//
+// Self-check (open these in a browser on your Vercel site):
+//   /api/chat            -> is the key set up?  (free, does not call Claude)
+//   /api/chat?check=1    -> sends Claude one tiny test message and reports the result
 // ============================================================================
 import Anthropic from '@anthropic-ai/sdk';
 
@@ -34,7 +38,20 @@ How to answer:
 - If you are not sure about something, say so instead of guessing.
 - Reply in plain text only (no Markdown headings or tables).`;
 
-const client = new Anthropic();     // reads ANTHROPIC_API_KEY from the environment
+const hasKey = () => typeof process.env.ANTHROPIC_API_KEY === 'string' && process.env.ANTHROPIC_API_KEY.trim().length > 20;
+let client = null;
+const getClient = () => (client ||= new Anthropic());    // reads ANTHROPIC_API_KEY from the environment
+
+// A short, safe description of what went wrong (shown by the self-check and in Vercel's logs)
+function describe(error) {
+    if (error instanceof Anthropic.AuthenticationError) return { reason: 'bad_key', hint: 'The API key was rejected. Re-copy it from the Claude Console into Vercel, then redeploy.' };
+    if (error instanceof Anthropic.PermissionDeniedError) return { reason: 'no_permission', hint: 'The key is not allowed to use this model or workspace.' };
+    if (error instanceof Anthropic.NotFoundError) return { reason: 'model_not_found', hint: `The model "${MODEL}" was not found for this account.` };
+    if (error instanceof Anthropic.RateLimitError) return { reason: 'rate_limited', hint: 'Too many requests right now. Try again in a minute.' };
+    if (error instanceof Anthropic.BadRequestError) return { reason: 'bad_request', hint: String(error.message || '').slice(0, 300) };
+    if (error instanceof Anthropic.APIError) return { reason: `api_error_${error.status || 'unknown'}`, hint: String(error.message || '').slice(0, 300) };
+    return { reason: 'server_error', hint: String(error && error.message || error).slice(0, 300) };
+}
 
 // Only accept a clean list of { role, content } text messages that ends with the student's question
 function cleanMessages(input) {
@@ -47,35 +64,60 @@ function cleanMessages(input) {
     return msgs;
 }
 
+async function askClaude(system, messages, maxTokens = 4000) {
+    const response = await getClient().messages.create({
+        model: MODEL,
+        max_tokens: maxTokens,
+        output_config: { effort: 'low' },   // quick replies; chat does not need deep reasoning
+        system,
+        messages
+    });
+    if (response.stop_reason === 'refusal') return { refused: true, text: '' };
+    return { refused: false, text: response.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim() };
+}
+
 export default async function handler(req, res) {
+    // ---- Self-check -------------------------------------------------------------
+    if (req.method === 'GET') {
+        if (!hasKey()) return res.status(200).json({ ok: false, keyConfigured: false, model: MODEL, hint: 'ANTHROPIC_API_KEY is not set for this deployment. Add it in Vercel > Settings > Environment Variables, then redeploy.' });
+        if (!req.query || req.query.check !== '1') return res.status(200).json({ ok: true, keyConfigured: true, model: MODEL, note: 'Add ?check=1 to send Claude a tiny test message.' });
+        try {
+            const out = await askClaude('Reply with exactly: Scrappy is online!', [{ role: 'user', content: 'Status check' }], 200);
+            return res.status(200).json({ ok: true, keyConfigured: true, model: MODEL, claudeSaid: out.text });
+        } catch (error) {
+            const d = describe(error);
+            console.error('Self-check failed:', d.reason, d.hint);
+            return res.status(200).json({ ok: false, keyConfigured: true, model: MODEL, ...d });
+        }
+    }
+
     if (req.method !== 'POST') {
-        res.setHeader('Allow', 'POST');
+        res.setHeader('Allow', 'GET, POST');
         return res.status(405).json({ error: 'Use POST.' });
     }
-    const messages = cleanMessages(req.body && req.body.messages);
-    if (!messages) return res.status(400).json({ error: 'Send { messages: [...] } ending with a user message.' });
+    if (!hasKey()) {
+        console.error('ANTHROPIC_API_KEY is not set for this deployment.');
+        return res.status(503).json({ error: 'The AI tutor is not set up yet.', reason: 'missing_key' });
+    }
+    const body = req.body || {};
+    const messages = cleanMessages(body.messages);
+    if (!messages) return res.status(400).json({ error: 'Send { messages: [...] } ending with a user message.', reason: 'bad_input' });
+
+    // Which portal page the student has open (a short title only), so "explain this page" works
+    const page = typeof body.page === 'string' ? body.page.replace(/[^\w .,:'&()?!-]/g, '').trim().slice(0, 160) : '';
+    const system = page
+        ? `${SYSTEM_PROMPT}\n\nThe student currently has this portal page open: "${page}". If they ask about "this page" or "this lesson", explain that topic.`
+        : SYSTEM_PROMPT;
 
     try {
-        const response = await client.messages.create({
-            model: MODEL,
-            max_tokens: 4000,
-            output_config: { effort: 'low' },   // quick replies; chat does not need deep reasoning
-            system: SYSTEM_PROMPT,
-            messages
-        });
-
-        if (response.stop_reason === 'refusal') {
-            return res.status(200).json({ reply: "I can't help with that one, but I'd love to help you learn about AI! Try asking me about a lesson." });
-        }
-        const reply = response.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-        if (!reply) return res.status(502).json({ error: 'Empty reply.' });
-        return res.status(200).json({ reply });
+        const out = await askClaude(system, messages);
+        if (out.refused) return res.status(200).json({ reply: "I can't help with that one, but I'd love to help you learn about AI! Try asking me about a lesson." });
+        if (!out.text) return res.status(502).json({ error: 'Empty reply.', reason: 'empty' });
+        return res.status(200).json({ reply: out.text });
     } catch (error) {
         // Any failure returns an error status, and the website switches to its built-in tutor
-        if (error instanceof Anthropic.AuthenticationError) console.error('Invalid or missing ANTHROPIC_API_KEY.');
-        else if (error instanceof Anthropic.RateLimitError) console.error('Rate limited by the Claude API.');
-        else if (error instanceof Anthropic.APIError) console.error(`Claude API error ${error.status}:`, error.message);
-        else console.error('Chat function error:', error);
-        return res.status(502).json({ error: 'The AI tutor is unavailable right now.' });
+        const d = describe(error);
+        console.error('Chat failed:', d.reason, d.hint);
+        return res.status(502).json({ error: 'The AI tutor is unavailable right now.', reason: d.reason });
     }
 }

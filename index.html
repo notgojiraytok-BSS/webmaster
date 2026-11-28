@@ -6,7 +6,7 @@
     <meta name="description" content="An interactive AI learning portal for high school students: lessons, simulators, arcade quizzes, badges, and an AI study chatbot.">
     <title>AI Learning Portal - TSA Webmaster Competition</title>
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-    <link rel="stylesheet" href="style.css?v=26">
+    <link rel="stylesheet" href="style.css?v=28">
     <!-- Fonts: connect early; core fonts block paint, theme-only fonts load in the background -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
 </head>
 <body>
     <!-- Must stay first: applies the equipped background before the page is drawn -->
-    <script src="theme.js?v=26"></script>
+    <script src="theme.js?v=28"></script>
     <div id="read-progress" aria-hidden="true"></div>
 
     <!-- Fixed Navbar -->
@@ -27,7 +27,6 @@
             <li><a href="#home" data-page="home">Home</a></li>
             <li><a href="#modules" data-page="modules">Modules</a></li>
             <li><a href="#dashboard" data-page="dashboard">Dashboard</a></li>
-            <li><a href="#chatbot" data-page="chatbot">Chatbot</a></li>
             <li><a href="#final-exam" data-page="final">Final Exam</a></li>
             <li><a href="#arcade" data-page="arcade">Arcade</a></li>
             <li><a href="references.html">References</a></li>
@@ -246,38 +245,6 @@
             <p class="page-sub">Passed the Final Exam? Replay every minigame you have finished as many times as you like and chase the top of the leaderboards.</p>
             <div class="module-view-inner" id="arcade-root"></div>
         </section>
-
-        <!-- 5. CHATBOT -->
-        <section id="chatbot-page-view" class="view view-pad">
-            <h2 class="page-title">ASK SCRAPPY</h2>
-            <p class="page-sub">Your AI study buddy. Ask about anything in the six modules: machine learning, prompting, ethics, data, evaluation, and more.</p>
-
-            <div class="chat-shell">
-                <div class="chat-head">
-                    <img src="images/scrappy_general.webp" alt="" width="56" height="56" loading="lazy">
-                    <div>
-                        <h2>Scrappy Bot</h2>
-                        <div class="chat-mode" id="chat-mode">Built-in tutor</div>
-                    </div>
-                    <button type="button" class="btn-ghost" id="chat-clear">Clear chat</button>
-                </div>
-                <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Chat messages"></div>
-                <div class="chip-row" id="chat-chips">
-                    <button type="button" class="chip" data-q="What is machine learning?">What is machine learning?</button>
-                    <button type="button" class="chip" data-q="How do I write a good prompt?">How do I write a good prompt?</button>
-                    <button type="button" class="chip" data-q="How should I cite AI in my homework?">Citing AI in homework</button>
-                    <button type="button" class="chip" data-q="What is overfitting?">What is overfitting?</button>
-                    <button type="button" class="chip" data-q="How do badges and XP work?">How do XP and badges work?</button>
-                </div>
-                <form class="chat-form" id="chat-form" autocomplete="off">
-                    <label for="chat-input" class="sr-only">Type your question</label>
-                    <input type="text" id="chat-input" placeholder="Ask a question about AI..." maxlength="400" required>
-                    <button type="submit" id="chat-send">Send</button>
-                </form>
-                <p class="chat-note">Scrappy can make mistakes. Verify important facts with trusted sources, and never share personal information.</p>
-            </div>
-        </section>
-
         <!-- 6. PROFILE -->
         <section id="profile-page" class="view view-pad">
 
@@ -422,14 +389,46 @@
     </main>
 
     <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+    <!-- ASK SCRAPPY: side tab + slide-out chat panel, available on every page -->
+    <button type="button" class="scrappy-tab" id="scrappy-tab" aria-controls="scrappy-drawer" aria-expanded="false">
+        <img src="images/scrappy_happy.webp" alt="" width="34" height="34"><span>Ask Scrappy</span>
+    </button>
+    <aside class="scrappy-drawer" id="scrappy-drawer" aria-label="Ask Scrappy, AI study buddy" inert>
+        <div class="chat-shell">
+            <div class="chat-head">
+                <img src="images/scrappy_idle.webp" alt="" width="48" height="48" class="chat-avatar" id="chat-avatar">
+                <div>
+                    <h2>Scrappy Bot</h2>
+                    <div class="chat-mode" id="chat-mode">Built-in tutor</div>
+                </div>
+                <button type="button" class="btn-ghost" id="chat-clear">Clear</button>
+                <button type="button" class="chat-close" id="chat-close" aria-label="Close Ask Scrappy">✕</button>
+            </div>
+            <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Chat messages"></div>
+            <div class="chip-row" id="chat-chips">
+                <button type="button" class="chip" data-q="Explain this page in simple terms.">Explain this page</button>
+                <button type="button" class="chip" data-q="What is machine learning?">What is machine learning?</button>
+                <button type="button" class="chip" data-q="How do I write a good prompt?">Writing good prompts</button>
+                <button type="button" class="chip" data-q="How should I cite AI in my homework?">Citing AI in homework</button>
+                <button type="button" class="chip" data-q="How do badges and XP work?">XP and badges</button>
+            </div>
+            <form class="chat-form" id="chat-form" autocomplete="off">
+                <label for="chat-input" class="sr-only">Type your question</label>
+                <input type="text" id="chat-input" placeholder="Ask a question about AI..." maxlength="400" required>
+                <button type="submit" id="chat-send">Send</button>
+            </form>
+            <p class="chat-note">Scrappy can make mistakes. Verify important facts, and never share personal information.</p>
+        </div>
+    </aside>
+
     <!-- Firebase App + Firestore (Compat SDK): loaded here so it never blocks the first paint -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script src="icons.js?v=26"></script>
-    <script src="app.js?v=26"></script>
-    <script src="games.js?v=26"></script>
-    <script src="layouts.js?v=26"></script>
-    <script src="exams.js?v=26"></script>
-    <script src="reviews.js?v=26"></script>
+    <script src="icons.js?v=28"></script>
+    <script src="app.js?v=28"></script>
+    <script src="games.js?v=28"></script>
+    <script src="layouts.js?v=28"></script>
+    <script src="exams.js?v=28"></script>
+    <script src="reviews.js?v=28"></script>
 </body>
 </html>

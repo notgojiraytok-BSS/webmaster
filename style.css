@@ -2053,3 +2053,79 @@ html[data-skin="cosmic"] .review-card::after { background: linear-gradient(90deg
 .inspect-review .review-card { min-height: 0; max-width: none; flex: none; }
 .inspect-review .review-card:hover { transform: none; }
 .inspect-review .review-text { -webkit-line-clamp: unset; display: block; }
+
+/* ==================================================
+   ASK SCRAPPY: side tab + slide-out chat panel
+   ================================================== */
+.scrappy-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 9980; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 12px 8px 14px; border: 1px solid rgba(var(--accent-rgb),.55); border-right: 0; border-radius: 14px 0 0 14px; cursor: pointer;
+    background: linear-gradient(180deg, rgba(13,24,48,.96), rgba(5,10,20,.96)); color: var(--text-accent, #7dd3fc);
+    box-shadow: -6px 0 22px rgba(0,0,0,.45), 0 0 18px rgba(var(--accent-rgb),.25); transition: padding .2s ease, box-shadow .2s ease, opacity .25s ease; }
+.scrappy-tab:hover, .scrappy-tab:focus-visible { padding-right: 12px; box-shadow: -6px 0 26px rgba(0,0,0,.5), 0 0 26px rgba(var(--accent-rgb),.45); }
+.scrappy-tab img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb),.6)); }
+.scrappy-tab span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'Outfit', sans-serif; font-weight: 800; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; }
+body.chat-open .scrappy-tab { opacity: 0; pointer-events: none; }
+
+.scrappy-drawer { position: fixed; top: var(--nav-h); right: 0; bottom: 0; width: min(420px, 100vw); z-index: 9990; padding: 12px;
+    transform: translateX(105%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.scrappy-drawer.open { transform: none; }
+.scrappy-drawer .chat-shell { height: 100%; border-radius: 20px; }
+.scrappy-drawer .chat-head { padding: 12px 14px; gap: 10px; }
+.scrappy-drawer .chat-head img { width: 42px; height: 42px; }
+.scrappy-drawer .chat-head h2 { font-size: 1.05rem; }
+.scrappy-drawer .chat-log { flex: 1; height: auto; min-height: 0; padding: 16px; }
+.scrappy-drawer .msg { max-width: 90%; font-size: .93rem; }
+.scrappy-drawer .chip-row { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 0 14px 10px; scrollbar-width: thin; }
+.scrappy-drawer .chip { flex-shrink: 0; }
+.scrappy-drawer .chat-form { padding: 12px 14px; }
+.scrappy-drawer .chat-form input { padding: 12px 14px; font-size: .95rem; }
+.scrappy-drawer .chat-form button { padding: 0 18px; }
+.scrappy-drawer .chat-note { padding: 0 14px 12px; font-size: .74rem; }
+.chat-close { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.05); color: #e2e8f0; font-size: 1rem; cursor: pointer; }
+.chat-close:hover { background: rgba(255,255,255,.12); }
+.scrappy-drawer .chat-head .btn-ghost { padding: 6px 12px; font-size: .8rem; }
+
+/* Phones: a round Scrappy button in the corner, and the panel fills the screen */
+@media (max-width: 700px) {
+    .scrappy-tab { top: auto; bottom: 18px; right: 14px; transform: none; border: 1px solid rgba(var(--accent-rgb),.55); border-radius: 50%; padding: 10px; }
+    .scrappy-tab:hover, .scrappy-tab:focus-visible { padding: 10px; }
+    .scrappy-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .scrappy-tab img { width: 38px; height: 38px; }
+    .scrappy-drawer { padding: 0; width: 100vw; }
+    .scrappy-drawer .chat-shell { border-radius: 0; border-left: 0; border-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .scrappy-drawer { transition: none; } }
+
+/* Themes */
+html.paper-theme .scrappy-tab { background: var(--paper-2) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; border-right: 0 !important; box-shadow: -3px 3px 0 rgba(31,41,55,.35) !important; }
+html.paper-theme .chat-close { color: var(--ink); border-color: var(--ink); background: var(--paper-2); }
+html[data-skin="gold"] .scrappy-tab { background: linear-gradient(180deg, rgba(30,23,6,.96), rgba(9,7,2,.96)); color: #f9e08a; border-color: rgba(212,175,55,.7); }
+html[data-skin="gold"] .scrappy-tab span { font-family: 'Cinzel', serif; }
+html[data-skin="electric"] .scrappy-tab { border-radius: 6px 0 0 6px; border-color: rgba(76,201,255,.7); }
+html[data-skin="electric"] .scrappy-tab span { font-family: 'Rajdhani', sans-serif; }
+html[data-skin="cosmic"] .scrappy-tab { background: linear-gradient(180deg, rgba(34,14,68,.9), rgba(10,6,28,.92)); border-color: rgba(240,171,252,.6); }
+
+/* Scrappy poses in the chat (the art has a white background, so it sits in a soft light circle) */
+.chat-head .chat-avatar, .msg-avatar { border-radius: 50%; object-fit: cover; background: radial-gradient(circle at 50% 40%, #ffffff, #dbeafe); border: 2px solid rgba(var(--accent-rgb),.55); }
+.scrappy-drawer .chat-head .chat-avatar { width: 44px; height: 44px; padding: 0; }
+.msg-row { display: flex; align-items: flex-end; gap: 8px; max-width: 94%; }
+.msg-row.bot { align-self: flex-start; }
+.msg-row .msg { max-width: 100%; }
+.msg-avatar { width: 32px; height: 32px; flex-shrink: 0; }
+.msg-avatar.thinking { width: 40px; height: 40px; animation: scrappyThink 1.4s ease-in-out infinite; box-shadow: 0 0 14px rgba(250,204,21,.45); }
+.thinking-label { font-size: .85rem; color: #94a3b8; margin-right: 8px; }
+.thinking-row .msg { display: flex; align-items: center; }
+@keyframes scrappyThink { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+.chat-mode.checking { color: #94a3b8; }
+.scrappy-tab img { border-radius: 50%; background: radial-gradient(circle at 50% 40%, #ffffff, #dbeafe); object-fit: cover; }
+html.paper-theme :is(.msg-avatar, .chat-avatar) { border-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .msg-avatar.thinking { animation: none; } }
+
+/* "Scrappy is grading" card shown while written answers are scored */
+.grading-card { display: flex; align-items: center; gap: 16px; margin: 18px 0; padding: 16px 20px; border-radius: 16px; background: rgba(var(--accent-rgb),.08); border: 1px solid rgba(var(--accent-rgb),.3); }
+.grading-card img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: radial-gradient(circle at 50% 40%, #ffffff, #dbeafe); border: 2px solid rgba(var(--accent-rgb),.55); animation: scrappyThink 1.6s ease-in-out infinite; flex-shrink: 0; }
+.grading-card strong { display: block; font-size: 1.05rem; color: #f8fafc; }
+.grading-card span { color: #94a3b8; font-size: .9rem; }
+html.paper-theme .grading-card { background: var(--paper-2); border: 2px solid var(--ink); }
+html.paper-theme .grading-card :is(strong, span) { color: var(--ink) !important; }
+@media (prefers-reduced-motion: reduce) { .grading-card img { animation: none; } }

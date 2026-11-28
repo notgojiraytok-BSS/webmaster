@@ -643,7 +643,7 @@ const BADGES = [
     { id: 'unstoppable', cat: 'combo', icon: '⚡', name: 'Unstoppable', desc: 'Answer 5 quiz questions correctly in a row', unit: 'in a row', target: 5, current: () => store.get('bestStreak', 0) },
     { id: 'chain_reaction', cat: 'combo', icon: '💥', name: 'Chain Reaction', desc: 'Land a 10-hit action chain inside a minigame', unit: 'hits', target: 10, current: () => store.get('bestActionCombo', 0) },
 
-    { id: 'explorer', cat: 'explore', icon: '🧭', name: 'Explorer', desc: 'Visit Home, Modules, Dashboard, Chatbot, References, and Profile', unit: 'pages', target: 6, current: () => SITE_PAGES.filter(p => PortalTheme.visited()[p]).length },
+    { id: 'explorer', cat: 'explore', icon: '🧭', name: 'Explorer', desc: 'Visit Home, Modules, Dashboard, References, and Profile, and open Ask Scrappy', unit: 'pages', target: 6, current: () => SITE_PAGES.filter(p => PortalTheme.visited()[p]).length },
     { id: 'networker', cat: 'explore', icon: '🤝', name: 'Networker', desc: 'Inspect 2 other players from a leaderboard', unit: 'profiles', target: 2, current: () => Object.keys(store.get('inspectedCadets', {})).length },
     { id: 'world_builder', cat: 'explore', icon: '🌌', name: 'World Builder', desc: 'Equip a site-wide background', unit: 'backgrounds', target: 1, current: () => store.get('usedBackground', false) ? 1 : 0 },
     { id: 'curious_mind', cat: 'explore', icon: '💬', name: 'Curious Mind', desc: 'Ask Scrappy 3 questions', unit: 'questions', target: 3, current: () => store.get('questionsAsked', 0) },
@@ -827,7 +827,7 @@ function updateDashboardStats() {
 }
 
 // ---- Router (hash based, so the back button and deep links work)
-const VIEWS = { home: 'home-page-view', modules: 'modules-grid-view', lesson: 'modules-page-view', dashboard: 'dashboard-page-view', chatbot: 'chatbot-page-view', profile: 'profile-page', final: 'final-exam-view', arcade: 'arcade-view' };
+const VIEWS = { home: 'home-page-view', modules: 'modules-grid-view', lesson: 'modules-page-view', dashboard: 'dashboard-page-view', profile: 'profile-page', final: 'final-exam-view', arcade: 'arcade-view' };
 const ALIASES = { 'final-exam': 'final', 'modules-grid': 'modules', 'profile-page': 'profile', 'profile-page-view': 'profile', 'references-page-view': 'references' };
 
 function showView(id) {
@@ -885,13 +885,22 @@ function animateView(view) {
     $$('.stat-card p, .p-stat-num', view).forEach(countUp);
 }
 
+let lastRoute = '';   // the last real page, so closing the chat panel leaves you where you were
 function route() {
     const hash = (location.hash || '#home').slice(1);
+    if (hash !== 'chatbot') lastRoute = '#' + hash;
     const m = hash.match(/^module-(\d)(?:-(\d|test))?$/);
     if (m && m[2] === 'test') { openUnitTest(parseInt(m[1], 10)); return; }
     if (m) { openLesson(parseInt(m[1], 10), parseInt(m[2] || '1', 10)); return; }
     const id = ALIASES[hash] || hash;
     if (id === 'references') { location.replace('references.html'); return; }
+    // The chatbot is a slide-out panel now: old #chatbot links open it over the current page
+    if (id === 'chatbot') {
+        history.replaceState(null, '', location.pathname + location.search + (lastRoute || '#home'));
+        if (!$('.view.is-active')) route();
+        Chatbot.open();
+        return;
+    }
     showView(VIEWS[id] ? id : 'home');
 }
 
@@ -2670,29 +2679,53 @@ const Chatbot = (() => {
             const res = await fetch(CHATBOT_CONFIG.endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: history.slice(-CHATBOT_CONFIG.maxHistory) }),
+                body: JSON.stringify({ messages: history.slice(-CHATBOT_CONFIG.maxHistory), page: pageContext() }),
                 signal: ctrl.signal
             });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const data = await res.json();
-            if (!data.reply) throw new Error('Empty reply');
-            setMode(true);
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.reply) throw new Error(data.reason || ('HTTP ' + res.status));
+            setMode('live');
             return String(data.reply);
         } catch (err) {
-            console.warn('AI endpoint failed, using built-in tutor.', err);
-            setMode(false, true);
+            const reason = err.name === 'AbortError' ? 'timeout' : err.message;
+            console.warn(`Ask Scrappy: the AI tutor failed (${reason}), so the built-in tutor answered. Open /api/chat?check=1 on the live site to diagnose.`);
+            setMode(reason === 'missing_key' ? 'nokey' : 'offline', reason);
             return localReply(text);
         } finally { clearTimeout(timer); }
     }
 
-    function setMode(live, failed) {
+    // The label under "Scrappy Bot" says honestly which brain is answering
+    const MODES = {
+        checking: ['Connecting to AI…', ''],
+        live: ['Live AI tutor', ''],
+        local: ['Built-in tutor (local preview)', ''],
+        nokey: ['Built-in tutor: AI not set up', 'offline'],
+        offline: ['Offline: using built-in tutor', 'offline']
+    };
+    function setMode(state, detail) {
         const el = $('#chat-mode');
         if (!el) return;
-        el.textContent = live ? 'Live AI tutor' : failed ? 'Offline: using built-in tutor' : 'Built-in tutor';
-        el.classList.toggle('offline', !live && !!failed);
+        const [label, cls] = MODES[state] || MODES.local;
+        el.textContent = label;
+        el.className = 'chat-mode' + (cls ? ' ' + cls : '') + (state === 'checking' ? ' checking' : '');
+        el.title = detail ? `Reason: ${detail}` : '';
+    }
+    // Asks the server whether the AI is set up (free: this does not call Claude)
+    async function checkStatus() {
+        if (!CHATBOT_CONFIG.endpoint) { setMode('local'); return; }
+        setMode('checking');
+        try {
+            const res = await fetch(CHATBOT_CONFIG.endpoint, { method: 'GET' });
+            const data = await res.json();
+            setMode(data.keyConfigured ? 'live' : 'nokey', data.keyConfigured ? '' : 'missing_key');
+        } catch { setMode('offline', 'server function not reachable'); }
     }
 
-    function addMessage(role, text) {
+    // Scrappy's poses (your artwork): idle, happy, thinking
+    const POSES = { idle: 'images/scrappy_idle.webp', happy: 'images/scrappy_happy.webp', thinking: 'images/scrappy_thinking.webp' };
+    const setAvatar = pose => { const a = $('#chat-avatar'); if (a) a.src = POSES[pose] || POSES.idle; };
+
+    function addMessage(role, text, pose = 'idle') {
         const log = $('#chat-log');
         const el = document.createElement('div');
         el.className = `msg ${role}`;
@@ -2704,15 +2737,25 @@ const Chatbot = (() => {
             tag.textContent = `${chat.icon} ${chat.name}`;
             el.prepend(tag);
         }
-        log.appendChild(el);
+        let node = el;
+        if (role === 'bot') {
+            node = document.createElement('div');
+            node.className = 'msg-row bot';
+            const img = document.createElement('img');
+            img.className = 'msg-avatar';
+            img.src = POSES[pose] || POSES.idle;
+            img.alt = '';
+            node.append(img, el);
+        }
+        log.appendChild(node);
         log.scrollTop = log.scrollHeight;
-        return el;
+        return node;
     }
 
     function greet() {
         $('#chat-log').innerHTML = '';
         history = [];
-        addMessage('bot', `Hi, I'm Scrappy! 🤖 Ask me about anything in the six modules, from machine learning to prompt engineering to AI ethics.`);
+        addMessage('bot', `Hi, I'm Scrappy! Ask me about anything in the six modules, from machine learning to prompt engineering to AI ethics. I can also explain the page you're on.`, 'happy');
     }
 
     async function send(text) {
@@ -2724,14 +2767,18 @@ const Chatbot = (() => {
         history.push({ role: 'user', content: text });
         store.set('questionsAsked', store.get('questionsAsked', 0) + 1);
         checkRewards();
-        const typing = document.createElement('div');
-        typing.className = 'msg bot';
-        typing.innerHTML = '<span class="typing" aria-label="Scrappy is typing"><i></i><i></i><i></i></span>';
-        $('#chat-log').appendChild(typing);
+        // Thinking: the light-bulb Scrappy appears while the answer is on its way
+        setAvatar('thinking');
+        const thinking = document.createElement('div');
+        thinking.className = 'msg-row bot thinking-row';
+        thinking.innerHTML = `<img class="msg-avatar thinking" src="${POSES.thinking}" alt=""><div class="msg bot"><span class="thinking-label">Scrappy is thinking</span><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+        thinking.setAttribute('aria-label', 'Scrappy is thinking');
+        $('#chat-log').appendChild(thinking);
         $('#chat-log').scrollTop = $('#chat-log').scrollHeight;
-        const [answer] = await Promise.all([reply(text), new Promise(r => setTimeout(r, 500))]);
-        typing.remove();
-        addMessage('bot', answer);
+        const [answer] = await Promise.all([reply(text), new Promise(r => setTimeout(r, 600))]);
+        thinking.remove();
+        setAvatar('idle');
+        addMessage('bot', answer, 'idle');
         history.push({ role: 'assistant', content: answer });
         busy = false;
         $('#chat-send').disabled = false;
@@ -2740,7 +2787,7 @@ const Chatbot = (() => {
 
     function bind() {
         greet();
-        setMode(!!CHATBOT_CONFIG.endpoint);
+        checkStatus();
         $('#chat-form').addEventListener('submit', e => {
             e.preventDefault();
             const input = $('#chat-input');
@@ -2750,8 +2797,48 @@ const Chatbot = (() => {
         });
         $('#chat-chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) send(c.dataset.q); });
         $('#chat-clear').addEventListener('click', greet);
+        $('#scrappy-tab').addEventListener('click', () => (isOpen() ? close() : open()));
+        $('#chat-close').addEventListener('click', close);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen() && !document.querySelector('.inspect-overlay, .quiz-modal')) close(); });
     }
-    return { bind };
+
+    // ---- Slide-out panel ----------------------------------------------------
+    const drawer = () => $('#scrappy-drawer');
+    const isOpen = () => drawer()?.classList.contains('open');
+    function open() {
+        const d = drawer();
+        if (!d || isOpen()) return;
+        d.inert = false;
+        d.classList.add('open');
+        document.body.classList.add('chat-open');
+        $('#scrappy-tab').setAttribute('aria-expanded', 'true');
+        if (PortalTheme.visit('chatbot')) checkRewards();          // still counts toward the Explorer badge
+        setTimeout(() => $('#chat-input').focus({ preventScroll: true }), 250);
+    }
+    function close() {
+        const d = drawer();
+        if (!d || !isOpen()) return;
+        d.classList.remove('open');
+        d.inert = true;
+        document.body.classList.remove('chat-open');
+        $('#scrappy-tab').setAttribute('aria-expanded', 'false');
+        $('#scrappy-tab').focus({ preventScroll: true });
+    }
+
+    // What the student is looking at, so "explain this page" works. Only page titles are sent.
+    function pageContext() {
+        const view = $('.view.is-active');
+        if (!view) return '';
+        if (view.id === 'modules-page-view') {
+            const kicker = $('#active-module-content .lesson-kicker')?.textContent || '';
+            const head = $('#active-module-content h1, #active-module-content h2')?.textContent || '';
+            return `Lesson: ${head} ${kicker ? '- ' + kicker : ''}`.replace(/\s+/g, ' ').trim().slice(0, 160);
+        }
+        const title = $('.page-title', view)?.textContent || view.id.replace(/-view$|-page$/g, '').replace(/-/g, ' ');
+        return `Page: ${title}`.replace(/\s+/g, ' ').trim().slice(0, 160);
+    }
+
+    return { bind, open, close };
 })();
 
 // ============================================================================

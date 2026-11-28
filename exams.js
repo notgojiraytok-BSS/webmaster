@@ -264,7 +264,9 @@ function pickFrqs(m, n) {
 //     with PortalFRQ.regrade() once the AI grader is live.
 // ============================================================================
 const FRQ_GRADER_CONFIG = {
-    endpoint: '',            // e.g. 'https://scrappy-grader.YOUR-NAME.workers.dev'  (leave '' for the built-in rubric)
+    // The Vercel function in api/grade-frq.js. Local testing (Live Server, or opening the file
+    // directly) has no server functions, so it uses the built-in rubric grader there.
+    endpoint: (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? '' : '/api/grade-frq',
     timeoutMs: 25000
 };
 
@@ -474,6 +476,13 @@ function renderAssessment(root, items, { submitLabel, onGrade, examId }) {
         const btn = $('button[type="submit"]', form);
         btn.disabled = true; btn.textContent = 'Grading written responses...';
         $$('textarea', form).forEach(t => { t.readOnly = true; });
+        // Clipboard Scrappy shows up while the written answers are being scored
+        const card = document.createElement('div');
+        card.className = 'grading-card';
+        card.setAttribute('role', 'status');
+        card.innerHTML = '<img src="images/scrappy_grading.webp" alt=""><div><strong>Scrappy is grading your written answers…</strong><span>Checking each rubric point. This takes a few seconds.</span></div>';
+        $('.exam-submit-bar', form)?.before(card);
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
         const mcq = items.map((item, i) => [item, i]).filter(([item]) => item.type !== 'frq');
         const missed = mcq.filter(([item, i]) => picked[i] !== item.correct).map(([item]) => item);
         const frq = await Promise.all(items.map((item, i) => [item, i]).filter(([item]) => item.type === 'frq').map(([item, i]) => PortalFRQ.grade(item, picked[i], examId)));
@@ -489,7 +498,7 @@ function frqHTML(results) {
     if (!results.length) return '';
     const provisional = results.some(r => r.gradedBy !== 'ai');
     return `<h3>Written Responses</h3>
-        ${provisional ? '<p class="frq-note">Scored by the built-in rubric check. These answers are saved so the AI grader can review them once it is connected.</p>' : '<p class="frq-note">Scored by the AI grader.</p>'}
+        ${provisional ? '<p class="frq-note">Scored by the built-in rubric check (the AI grader was not available). These answers are saved so the AI grader can review them later.</p>' : '<p class="frq-note">🤖 Scored by Scrappy, the AI grader.</p>'}
         <ul class="frq-results">${results.map(r => `
             <li>
                 <div class="frq-head"><strong>Lesson ${r.item.lesson}: ${esc(r.item.concept)}</strong><span class="frq-score ${r.score === r.max ? 'full' : r.score === 0 ? 'zero' : ''}">${r.score} / ${r.max}</span></div>
