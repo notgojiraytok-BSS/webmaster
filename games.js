@@ -57,6 +57,7 @@ const GAMES = {
         rules: `<p><strong>Objective:</strong> The only way is up! Bounce Scrappy from Earth through the Sky Castle, the Stratosphere, Orbit, the Moon and an Alien City to the AI Data Center that runs this website.</p>
             <ul><li><strong>Steer:</strong> Left/Right arrows or A/D, or hold your mouse or finger on either side of Scrappy. He bounces on his own.</li>
             <li><strong>One long climb:</strong> Your altitude carries over between questions. Watch for clouds and corrupted blocks that break, springs, meteors, drones and firewall lasers.</li>
+            <li><strong>Missed a jump?</strong> The camera follows you down, so land on a lower platform and keep climbing. Only falling past every platform costs a few points (the Rescue Drone catches you for free).</li>
             <li><strong>Credits:</strong> Right answers earn credits (more on a streak), plus orbs and gold chips. Spend them in the Climb Gear Lab: Spring Boots, Air Control, Rescue Drone, Orb Magnet, Double XP, 2x Score and Jetpack Bursts (B).</li>
             <li><strong>The AI Core:</strong> It sits at the very top. Reaching it is a real challenge and pays a huge bonus.</li></ul>`
     },
@@ -756,7 +757,7 @@ ARCADE_LOGIC.defense = S => {
         S.stage.innerHTML = `
             <div class="quiz-game-card">
                 <h2 class="shop-title">🛠️ Firewall Armory</h2>
-                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${S.combo.streak > 1 ? ` (🔥 ${S.combo.streak} streak bonus)` : ''}</p>` : '<p class="round-intro">❌ No credits this time. Answer correctly to earn upgrade credits.</p>'}
+                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${creditNote(S.combo.streak)}</p>` : '<p class="round-intro">❌ No credits this time. Answer correctly to earn upgrade credits.</p>'}
                 ${T.report ? `<p class="canvas-instructions">Last wave: ${T.report}</p>` : ''}
                 <p class="shop-credits">Your Credits: <strong class="credit-highlight">${T.credits} 💰</strong></p>
                 <div class="armory-grid">${DEFENSE_UPGRADES.map(upgradeBtn).join('')}${DEFENSE_SUPPLIES.map(supplyBtn).join('')}</div>
@@ -914,7 +915,7 @@ ARCADE_LOGIC.defense = S => {
     return {
         status: () => `Core ${T.core}% · ${T.credits} 💰`,
         round(ok, next) {
-            const gain = ok ? 100 + (S.combo.streak - 1) * 25 : 0;
+            const gain = creditGain(ok, S.combo.streak);
             T.credits += gain;
             armory(gain, () => wave(next));
         }
@@ -1126,7 +1127,7 @@ ARCADE_LOGIC.runner = S => {
         S.stage.innerHTML = `
             <div class="quiz-game-card">
                 <h2 class="shop-title">🛠️ Hover Garage</h2>
-                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${S.combo.streak > 1 ? ` (🔥 ${S.combo.streak} streak bonus)` : ''}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and data orbs) earn credits.</p>'}
+                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${creditNote(S.combo.streak)}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and data orbs) earn credits.</p>'}
                 ${T.report ? `<p class="canvas-instructions">Last zone: ${T.report}</p>` : ''}
                 <p class="shop-credits">Your Credits: <strong class="credit-highlight">${T.credits} 💰</strong></p>
                 <div class="armory-grid">${RUNNER_UPGRADES.map(upBtn).join('')}
@@ -1361,7 +1362,7 @@ ARCADE_LOGIC.runner = S => {
     return {
         status: () => `${Math.round(T.meters)} m · ${T.credits} 💰`,
         round(ok, next) {
-            const gain = ok ? 100 + (S.combo.streak - 1) * 25 : 0;
+            const gain = creditGain(ok, S.combo.streak);
             T.credits += gain;
             garage(gain, () => zoneRun(next));
         }
@@ -1631,7 +1632,7 @@ ARCADE_LOGIC.climb = S => {
         S.stage.innerHTML = `
             <div class="quiz-game-card">
                 <h2 class="shop-title">🛠️ Climb Gear Lab</h2>
-                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${S.combo.streak > 1 ? ` (🔥 ${S.combo.streak} streak bonus)` : ''}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and data orbs) earn credits.</p>'}
+                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${creditNote(S.combo.streak)}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and data orbs) earn credits.</p>'}
                 ${T.report ? `<p class="canvas-instructions">Last climb: ${T.report}</p>` : ''}
                 <p class="shop-credits">Altitude: <strong class="credit-highlight">${Math.round(-T.startY / 10)} m</strong> (${T.won ? 'AI Core conquered!' : zoneNow().name}) · Credits: <strong class="credit-highlight">${T.credits} 💰</strong></p>
                 <div class="armory-grid">${CLIMB_UPGRADES.map(upBtn).join('')}
@@ -1686,7 +1687,7 @@ ARCADE_LOGIC.climb = S => {
 
                 function spawnPlatform(y) {
                     const bi = biomeIndex(y), b = CLIMB_BIOMES[bi];
-                    const w = rand(62, 96) - bi * 3;
+                    const w = rand(72, 106) - bi * 3;      // a bit wider than before so landings are fairer
                     const r = Math.random();
                     const type = r < b.spring ? 'spring' : r < b.spring + b.crumble ? 'crumble' : r < b.spring + b.crumble + b.move ? 'move' : 'normal';
                     const pl = { x: rand(14, 606 - w), y, w, biome: bi, type, vx: type === 'move' ? rand(0.8, 1.4 + bi * 0.25) * (Math.random() < 0.5 ? -1 : 1) : 0 };
@@ -1743,7 +1744,7 @@ ARCADE_LOGIC.climb = S => {
                             if (pl.gone || p.vy <= 0) return;
                             const feetPrev = prevY + p.h, feet = p.y + p.h;
                             const onX = pl.type === 'ground' || (p.x + p.w - 4 > pl.x && p.x + 4 < pl.x + pl.w);
-                            if (onX && feetPrev <= pl.y + 1 && feet >= pl.y) {
+                            if (onX && feetPrev <= pl.y + 6 && feet >= pl.y) {   // small grace so near-misses still land
                                 p.y = pl.y - p.h;
                                 const v = biome.v * (1 + T.lv.boots * 0.075);
                                 if (pl.type === 'spring') { p.vy = -v * 1.6; pl.boing = 200; FX.sample('doubleJump'); juice.burst(p.x + 11, pl.y - camY, '#facc15', 10); }
@@ -1753,8 +1754,10 @@ ARCADE_LOGIC.climb = S => {
                             }
                         });
 
-                        // Camera only moves up; new heights score points
-                        camY = Math.min(camY, p.y - 150);
+                        // Camera follows Scrappy up, and smoothly down when he misses a jump,
+                        // so he can fall back onto lower platforms and try again. Only new heights score points.
+                        if (p.y - 150 < camY) camY = p.y - 150;
+                        else if (p.y - camY > 250) camY += (p.y - 250 - camY) * Math.min(1, 0.3 * dt);
                         if (-p.y > T.best) {
                             const gain = -p.y - T.best;
                             S.score += gain * 0.5 * scoreMult();
@@ -1774,13 +1777,17 @@ ARCADE_LOGIC.climb = S => {
                             banner = { text: 'AI CORE REACHED!', sub: `You climbed to the top of the website! +${bonus}`, ms: 4000 };
                         }
 
-                        // Falling below the screen: the Rescue Drone catches you, otherwise it costs points
-                        if (p.y - camY > 380) {
+                        // A real fall: below every platform (nothing left to land on). The Rescue Drone catches
+                        // Scrappy for free; otherwise he restarts on a pad at his last landing for a small penalty.
+                        const lowest = platforms.reduce((m, pl) => (pl.gone ? m : Math.max(m, pl.y)), -Infinity);
+                        if (p.y > lowest + 160 || p.y - lastLand > 900) {
                             falls++;
-                            if (rescues > 0) { rescues--; FX.sample('shieldPop'); } else { S.score = Math.max(0, S.score - 200); FX.sample('fall'); juice.text(320, 300, 'FELL -200', '#f87171'); }
-                            const save = { x: clamp(p.x - 40, 10, 530), y: camY + 330, w: 100, biome: bi, type: 'normal', rescue: true };
+                            if (rescues > 0) { rescues--; FX.sample('shieldPop'); juice.text(320, 200, 'RESCUED!', '#67e8f9'); }
+                            else { S.score = Math.max(0, S.score - 50); FX.sample('fall'); juice.text(320, 200, 'FELL -50', '#f87171'); }
+                            const save = { x: clamp(p.x - 50, 10, 520), y: lastLand, w: 120, biome: biomeIndex(lastLand - 1), type: 'normal', rescue: true };
                             platforms.push(save);
-                            p.y = save.y - p.h - 2; p.vy = -biome.v; safe = 900; worried = 900; chain.reset();
+                            p.y = save.y - p.h - 2; p.vy = -biome.v; safe = 1200; worried = 900; chain.reset();
+                            camY = Math.min(camY, p.y - 200);
                         }
 
                         // Hazards: meteors from the stratosphere up, drones and lasers higher still
@@ -1807,7 +1814,7 @@ ARCADE_LOGIC.climb = S => {
                                 ctx.save(); ctx.shadowColor = '#67e8f9'; ctx.shadowBlur = 14; ctx.fillStyle = 'rgba(103,232,249,.8)'; roundRect(ctx, pl.x, sy, pl.w, 8, 4); ctx.fill(); ctx.restore();
                             } else drawClimbPlatform(ctx, pl, sy, t);
                         });
-                        platforms = platforms.filter(pl => !pl.gone && pl.y - camY < 420);
+                        platforms = platforms.filter(pl => !pl.gone && pl.y - camY < 1300);   // keep about 2.5 screens below, so falls can land
 
                         pickups.forEach(o => {
                             if (magnetRange) { const dx = p.x + 11 - o.x, dy = p.y + 15 - o.y; if (Math.hypot(dx, dy) < magnetRange) { o.x += dx * 0.12 * dt; o.y += dy * 0.12 * dt; } }
@@ -1831,12 +1838,12 @@ ARCADE_LOGIC.climb = S => {
                                 const g = ctx.createRadialGradient(h.x - 2, sy - 2, 1, h.x, sy, h.r);
                                 g.addColorStop(0, '#d6d3d1'); g.addColorStop(1, '#44403c');
                                 ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, sy, h.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-                                if (Math.hypot(h.x - (p.x + 11), h.y - (p.y + 17)) < h.r + 12) { h.gone = true; knock('METEOR', 100); }
+                                if (Math.hypot(h.x - (p.x + 11), h.y - (p.y + 17)) < h.r + 12) { h.gone = true; knock('METEOR', 50); }
                                 if (sy > 400) h.gone = true;
                             } else if (h.type === 'drone') {
                                 h.x += h.vx * dt; if (h.x < 10 || h.x > 600) h.vx *= -1;
                                 drawDrone(ctx, { x: h.x, y: h.y - camY, w: h.w, h: h.h }, t);
-                                if (overlap(p, h)) knock('DRONE', 120);
+                                if (overlap(p, h)) knock('DRONE', 60);
                                 if (h.y - camY > 420) h.gone = true;
                             } else {
                                 // Firewall laser: warning line, then a live beam
@@ -1848,7 +1855,7 @@ ARCADE_LOGIC.climb = S => {
                                     ctx.fillStyle = '#334155'; ctx.fillRect(0, sy - 6, 10, 12); ctx.fillRect(630, sy - 6, 10, 12);
                                     ctx.restore();
                                 }
-                                if (live && Math.abs(p.y + p.h / 2 - h.y) < p.h / 2 + 2) knock('FIREWALL', 150);
+                                if (live && Math.abs(p.y + p.h / 2 - h.y) < p.h / 2 + 2) knock('FIREWALL', 75);
                                 if (sy > 420) h.gone = true;
                             }
                         });
@@ -1885,7 +1892,7 @@ ARCADE_LOGIC.climb = S => {
     return {
         status: () => `${Math.round(T.best / 10)} m · ${T.credits} 💰`,
         round(ok, next) {
-            const gain = ok ? 100 + (S.combo.streak - 1) * 25 : 0;
+            const gain = creditGain(ok, S.combo.streak);
             T.credits += gain;
             gearLab(gain, () => climb(next));
         }
@@ -2030,7 +2037,7 @@ ARCADE_LOGIC.boss = S => {
         S.stage.innerHTML = `
             <div class="quiz-game-card">
                 <h2 class="shop-title">🛠️ Blaster Workshop</h2>
-                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${S.combo.streak > 1 ? ` (🔥 ${S.combo.streak} streak bonus)` : ''}</p>` : '<p class="round-intro">❌ No credits this time. Right answers earn upgrade credits.</p>'}
+                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${creditNote(S.combo.streak)}</p>` : '<p class="round-intro">❌ No credits this time. Right answers earn upgrade credits.</p>'}
                 ${T.report ? `<p class="canvas-instructions">Last fight: ${T.report}</p>` : ''}
                 <p class="shop-credits">Boss HP: <strong class="credit-highlight">${Math.ceil(T.bossHp / BOSS_HP * 100)}%</strong> · Fight time: <strong class="credit-highlight">${fmtFight(T.fightMs)}</strong> · Credits: <strong class="credit-highlight">${T.credits} 💰</strong></p>
                 <div class="armory-grid">${BOSS_UPGRADES.map(upBtn).join('')}
@@ -2300,7 +2307,7 @@ ARCADE_LOGIC.boss = S => {
         status: () => T.defeated ? `Boss defeated in ${fmtFight(T.fightMs)}` : `Boss ${Math.ceil(T.bossHp / BOSS_HP * 100)}% · ${T.credits} 💰`,
         round(ok, next) {
             if (T.defeated) return next();          // the boss is down: the rest is just quiz questions
-            const gain = ok ? 100 + (S.combo.streak - 1) * 25 : 0;
+            const gain = creditGain(ok, S.combo.streak);
             T.credits += gain;
             workshop(gain, () => fight(next));
         }
@@ -2390,7 +2397,7 @@ ARCADE_LOGIC.catcher = S => {
         S.stage.innerHTML = `
             <div class="quiz-game-card">
                 <h2 class="shop-title">🛠️ Data Lab</h2>
-                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${S.combo.streak > 1 ? ` (🔥 ${S.combo.streak} streak bonus)` : ''}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and gold packets) earn credits.</p>'}
+                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${creditNote(S.combo.streak)}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and gold packets) earn credits.</p>'}
                 ${T.report ? `<p class="canvas-instructions">Last round: ${T.report}</p>` : ''}
                 <p class="shop-credits">Dataset purity: <strong class="credit-highlight">${purity()}%</strong> · Credits: <strong class="credit-highlight">${T.credits} 💰</strong></p>
                 <div class="armory-grid">${CATCHER_UPGRADES.map(upBtn).join('')}
@@ -2527,7 +2534,7 @@ ARCADE_LOGIC.catcher = S => {
     return {
         status: () => `Purity ${purity()}% · ${T.credits} 💰`,
         round(ok, next) {
-            const gain = ok ? 100 + (S.combo.streak - 1) * 25 : 0;
+            const gain = creditGain(ok, S.combo.streak);
             T.credits += gain;
             dataLab(gain, () => catchRound(next));
         }
@@ -2988,7 +2995,7 @@ ARCADE_LOGIC.pirate = S => {
         S.stage.innerHTML = `
             <div class="quiz-game-card theme-pirate">
                 <h2 class="shop-title">⚓ Shipwright's Armory</h2>
-                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${S.combo.streak > 1 ? ` (🔥 ${S.combo.streak} streak bonus)` : ''}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and treasure chests) earn credits.</p>'}
+                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${creditNote(S.combo.streak)}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and treasure chests) earn credits.</p>'}
                 ${T.report ? `<p class="canvas-instructions">Last battle: ${T.report}</p>` : ''}
                 <p class="shop-credits">Next: <strong class="credit-highlight">${sky.name}</strong> · Credits: <strong class="credit-highlight">${T.credits} 💰</strong></p>
                 <div class="armory-grid">${PIRATE_UPGRADES.map(upBtn).join('')}
@@ -3365,7 +3372,7 @@ ARCADE_LOGIC.pirate = S => {
     return {
         status: () => `${T.sunk} bots sunk · ${T.credits} 💰`,
         round(ok, next) {
-            const gain = ok ? 100 + (S.combo.streak - 1) * 25 : 0;
+            const gain = creditGain(ok, S.combo.streak);
             T.credits += gain;
             armory(gain, () => battle(next));
         }
@@ -3446,7 +3453,7 @@ ARCADE_LOGIC.blockblast = S => {
         S.stage.innerHTML = `
             <div class="quiz-game-card theme-blockblast">
                 <h2 class="shop-title">🧪 Block Lab</h2>
-                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${S.combo.streak > 1 ? ` (🔥 ${S.combo.streak} streak bonus)` : ''}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and gem blocks) earn credits.</p>'}
+                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${creditNote(S.combo.streak)}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and gem blocks) earn credits.</p>'}
                 ${T.report ? `<p class="canvas-instructions">Last round: ${T.report}</p>` : ''}
                 <p class="shop-credits">Lines cleared: <strong class="credit-highlight">${T.lines}</strong> · Credits: <strong class="credit-highlight">${T.credits} 💰</strong></p>
                 <div class="armory-grid">
@@ -3814,7 +3821,7 @@ ARCADE_LOGIC.blockblast = S => {
     return {
         status: () => `${T.lines} lines · ${T.credits} 💰`,
         round(ok, next) {
-            const gain = ok ? 100 + (S.combo.streak - 1) * 25 : 0;
+            const gain = creditGain(ok, S.combo.streak);
             T.credits += gain;
             lab(gain, () => gridRound(next));
         }

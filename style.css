@@ -1540,7 +1540,9 @@ html.paper-theme[data-paper="grid"] #global-bg {
         repeating-linear-gradient(180deg, transparent 0 23px, rgba(100,116,139,.18) 23px 24px),
         linear-gradient(rgba(255,254,249,.9), rgba(255,254,249,.9)), var(--paper-img, none);
 }
-html.paper-theme #spaceCanvas, html.paper-theme #birdsCanvas { display: none; }
+/* Paper themes hide old decorative background canvases, but never a game screen
+   (Rocket's game canvas is also #spaceCanvas, inside the game window) */
+html.paper-theme :is(#spaceCanvas, #birdsCanvas):not(.quiz-modal *) { display: none; }
 
 /* Ink and handwriting everywhere on the page */
 html.paper-theme :is(main, .navbar, footer, .toast-wrap, .inspect-overlay, .dev-banner) *:not(.picon):not(.picon *):not(canvas) { color: var(--ink); text-shadow: none; }
@@ -2301,3 +2303,16 @@ html.paper-theme .btn-danger { background: #fee2e2; color: #991b1b; border: 2px 
 html.paper-theme :is(.dev-banned, .ban-tag) { color: #991b1b; }
 .inspect-dev .dev-tool label { display: block; font-size: .85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
 html.paper-theme .inspect-dev .dev-tool label { color: var(--ink); }
+
+/* Arcade: mastery bonus card */
+.mastery-card { display: flex; gap: 18px; align-items: center; margin: 0 0 22px; padding: 16px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(var(--accent-rgb),.12), rgba(var(--accent-alt-rgb),.08)); border: 1px solid rgba(var(--accent-rgb),.35); }
+.mastery-mult { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 120px; padding: 10px 14px; border-radius: 14px; background: rgba(0,0,0,.25); border: 1px solid rgba(var(--accent-rgb),.4); }
+.mastery-mult span { font-size: .78rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: .05em; }
+.mastery-mult strong { font-size: 2rem; line-height: 1.1; color: var(--text-accent); text-shadow: 0 0 16px rgba(var(--accent-rgb),.45); }
+.mastery-body p { margin: 0; color: #e2e8f0; line-height: 1.6; }
+.mastery-body .mastery-why { margin-top: 6px; color: #94a3b8; font-size: .9rem; }
+.ladder-step { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 8px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: rgba(var(--accent-rgb),.14); color: var(--text-accent); }
+@media (max-width: 640px) { .mastery-card { flex-direction: column; align-items: stretch; } }
+html.paper-theme .mastery-card { background: var(--paper-2); border: 2px solid var(--ink); }
+html.paper-theme :is(.mastery-body p, .mastery-mult span, .mastery-mult strong) { color: var(--ink) !important; text-shadow: none; }
+html.paper-theme .mastery-mult { background: var(--paper); border: 2px solid var(--ink); }

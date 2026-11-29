@@ -1237,10 +1237,51 @@ function showInstructionsModal(title, rulesHTML, onStart) {
 // Set while a game was launched from the Arcade page (replays never change lesson progress or XP)
 let arcadeRun = null;
 
+// ---- CREDIT ECONOMY (credits are spent on in-game upgrades) ---------------------
+// Lessons: 100 credits per right answer, +25 for each extra answer in the streak.
+// Arcade runs: streaks grow much faster, and a mastery bonus rewards strong test scores
+// and badges, so finishing the course well gives more firepower for the leaderboards.
+const ARCADE_STREAK_CAP = 10;
+function masteryInfo() {
+    const scores = [...[1, 2, 3, 4, 5, 6].map(m => unitRecord(m).best), finalRecord().best].map(n => Number(n) || 0);
+    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+    const badges = BADGES.filter(b => badgeProgress(b).done).length;
+    const testBonus = clamp((avg - 80) / 20, 0, 1) * 0.5;                  // up to +50% (80% average = +0, 100% = full)
+    const badgeBonus = (badges / BADGES.length) * 0.3;                      // up to +30%
+    return { mult: Math.round((1 + testBonus + badgeBonus) * 100) / 100, avg: Math.round(avg), badges, totalBadges: BADGES.length };
+}
+// Credits for one answer. streak = answers right in a row, including this one.
+function creditGain(ok, streak) {
+    if (!ok) return 0;
+    if (!arcadeRun) return 100 + (streak - 1) * 25;
+    const s = Math.min(Math.max(streak, 1), ARCADE_STREAK_CAP) - 1;
+    return Math.round((120 + 50 * s + 20 * s * s) * masteryInfo().mult);   // 120, 190, 300, 450, 640, 870...
+}
+// The "(🔥 streak)" note shown next to "+N credits"
+function creditNote(streak) {
+    if (!arcadeRun) return streak > 1 ? ` (🔥 ${streak} streak bonus)` : '';
+    const { mult } = masteryInfo();
+    return ` (🔥 ${streak} in a row${mult > 1 ? ` · 🎓 mastery x${mult.toFixed(2)}` : ''})`;
+}
+
 // ---- ARCADE: unlimited replays of finished games once the Final Exam is passed
 const arcadeOpen = () => !!activeCertificate() || devMode();
 const lessonsFor = key => Object.keys(GAME_ROTATION).filter(l => GAME_ROTATION[l] === key);
 const gameBlurb = key => (GAMES[key].rules.match(/<strong>Objective:<\/strong>\s*([^<]*)/) || [])[1] || '';
+
+// The player's arcade credit bonus, shown on the Arcade page
+function masteryCard() {
+    const m = masteryInfo();
+    const ladder = [0, 1, 2, 3, 4, 5].map(s => Math.round((120 + 50 * s + 20 * s * s) * m.mult));
+    return `
+        <div class="mastery-card">
+            <div class="mastery-mult"><span>🎓 Mastery bonus</span><strong>x${m.mult.toFixed(2)}</strong></div>
+            <div class="mastery-body">
+                <p><strong>Answer streaks pay more in the Arcade:</strong> ${ladder.map((c, i) => `<span class="ladder-step">${i + 1}: ${c}</span>`).join('')} … credits per right answer, up to ${ARCADE_STREAK_CAP} in a row.</p>
+                <p class="mastery-why">Your bonus grows with your average best test score (<strong>${m.avg}%</strong> across the 6 Unit Tests and Final Exam; up to +50% at 100%) and your badges (<strong>${m.badges} of ${m.totalBadges}</strong>; up to +30%). Retake tests and earn badges to power up every arcade run.</p>
+            </div>
+        </div>`;
+}
 
 function renderArcade() {
     const root = $('#arcade-root');
@@ -1267,6 +1308,7 @@ function renderArcade() {
             <a class="btn-cyan-secondary" href="#final-exam">See Final Exam</a>
         </div>`) + `
         <p class="arcade-note">🕹️ Arcade runs use questions from every module. High scores and boss times count on the leaderboards; XP still comes from lessons.</p>
+        ${open ? masteryCard() : ''}
         <div class="arcade-grid">${cards}</div>`;
 }
 
@@ -1276,7 +1318,7 @@ function launchArcadeGame(key) {
     const [m, s] = LESSON_ORDER[Math.floor(Math.random() * LESSON_ORDER.length)];
     arcadeRun = { game: key };
     const def = GAMES[key];
-    showInstructionsModal(def.name, `${def.rules}<p><strong>Arcade run:</strong> questions come from Lesson ${m}.${s}. Streaks still multiply your score up to x3.</p>`, () => def.run(m, s));
+    showInstructionsModal(def.name, `${def.rules}<p><strong>Arcade run:</strong> questions come from Lesson ${m}.${s}. Streaks multiply your score up to x3, and in the Arcade every answer in a streak pays more credits than the last. Your 🎓 mastery bonus (x${masteryInfo().mult.toFixed(2)}) boosts every credit.</p>`, () => def.run(m, s));
 }
 
 // Results screen for an Arcade replay
@@ -1561,7 +1603,7 @@ function runRocketGame(modId, subId) {
         askQuestion({
             stage, q: questions[S.q], index: S.q, total: questions.length, badge: `Credits: ${S.credits} 💰`, combo: S.combo,
             onResult: ok => {
-                const gain = ok ? 100 + (S.combo.streak - 1) * 25 : 0;
+                const gain = creditGain(ok, S.combo.streak);
                 if (ok) S.quiz++;
                 S.credits += gain;
                 shop(gain);
@@ -1579,7 +1621,7 @@ function runRocketGame(modId, subId) {
         stage.innerHTML = `
             <div class="quiz-game-card">
                 <h2 class="shop-title">🛠️ Rocket Armory</h2>
-                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${S.combo.streak > 1 ? ` (🔥 ${S.combo.streak} streak bonus)` : ''}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and crystal gems) earn credits.</p>'}
+                ${gain ? `<p class="round-intro">✅ Correct! +${gain} credits${creditNote(S.combo.streak)}</p>` : '<p class="round-intro">❌ No credits this time. Right answers (and crystal gems) earn credits.</p>'}
                 ${S.report ? `<p class="canvas-instructions">Last wave: ${S.report}</p>` : ''}
                 <p class="shop-credits">Your Credits: <strong class="credit-highlight">${S.credits} 💰</strong></p>
                 <div class="armory-grid">${ROCKET_UPGRADES.map(upBtn).join('')}
