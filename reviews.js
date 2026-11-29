@@ -45,7 +45,7 @@ const Reviews = (() => {
         const byId = new Map();
         legacyCloud.filter(valid).forEach(r => byId.set(r.userId, r));
         fromProfiles().forEach(r => byId.set(r.userId, r));                  // the profile copy wins
-        Portal.getDirectory().forEach(u => { if (u && u.review === null) byId.delete(u.id); }); // removed on purpose
+        Portal.getDirectory().forEach(u => { if (u && (u.review === null || (u.banned && typeof u.banned === 'object'))) byId.delete(u.id); }); // removed on purpose, or the cadet is banned
         setAll([...byId.values()]);
         migrate();
     }

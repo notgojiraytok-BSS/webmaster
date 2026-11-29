@@ -2289,11 +2289,14 @@ const Portal = (() => {
         return `<div class="directory-row clickable${isMe ? ' is-me' : ''}" role="button" tabindex="0" data-inspect="${esc(u.id)}" aria-label="View ${esc(u.username)}'s profile, rank ${rank}, ${score}">
             <div class="dir-user-info"><span class="dir-rank${rank <= 3 ? ' top-' + rank : ''}">#${rank}</span>
                 <div class="dir-avatar${frameClass(border)}" style="${frameStyle(border)}"><img src="${esc(u.avatar)}" alt=""></div>
-                <div><span class="dir-name">${esc(u.username)}${isMe ? ' (You)' : ''}</span>${flair ? `<span class="dir-flair">${flair}</span>` : ''}<span class="dir-bio">${esc(u.bio || 'AI Learning Cadet')}</span></div>
+                <div><span class="dir-name">${esc(u.username)}${isMe ? ' (You)' : ''}${isBanned(u) ? '<span class="ban-tag">🚫 Banned</span>' : ''}</span>${flair ? `<span class="dir-flair">${flair}</span>` : ''}<span class="dir-bio">${esc(u.bio || 'AI Learning Cadet')}</span></div>
             </div><div class="dir-side"><div class="dir-scores">${score}</div><span class="dir-view" aria-hidden="true">View profile →</span></div></div>`;
     }
 
-    const ranked = cat => [...dir].sort((a, b) => {
+    // Banned cadets are hidden everywhere except in Developer Mode (so they can be found and unbanned)
+    const isBanned = u => !!(u && u.banned && typeof u.banned === "object");
+    const visibleDir = () => (devMode() ? dir : dir.filter(u => !isBanned(u)));
+    const ranked = cat => [...visibleDir()].sort((a, b) => {
         if (!cat.asc) return cat.value(b) - cat.value(a);
         const A = cat.value(a) || Infinity, B = cat.value(b) || Infinity;
         return A === B ? 0 : A - B;
@@ -2345,7 +2348,7 @@ const Portal = (() => {
         snap.leaderboards.topXP = xpBoard.slice(0, 10).map((u, i) => `${i + 1}. ${clean(u.username)}: ${num(u.xp)} XP (${rankTitle(num(u.xp))})`);
         snap.leaderboards.topTotalScore = ranked(findCat('total')).slice(0, 5).map((u, i) => `${i + 1}. ${clean(u.username)}: ${totalScore(u)} pts`);
         snap.leaderboards.gameLeaders = Object.fromEntries(GAME_KEYS.map(k => [GAMES[k].short, topFor(k, 1).map(t => `${clean(t.u.username)} (${t.text})`)[0] || 'nobody yet']));
-        snap.totalCadets = dir.length;
+        snap.totalCadets = visibleDir().length;
         return snap;
     }
 
@@ -2439,15 +2442,33 @@ const Portal = (() => {
                     : badges.length ? `<ul class="inspect-badges">${badges.map((b, i) => `<li style="--stagger:${Math.min(i, 14)}" title="${esc(b.desc)}"><span aria-hidden="true">${b.icon}</span>${esc(b.name)}</li>`).join('')}</ul>`
                     : '<p class="empty-note">No badges earned yet.</p>'}
                 ${devMode() ? `<div class="inspect-dev">
-                    <h3>🛠 Developer: reset password</h3>
-                    <form class="dev-reset" autocomplete="off">
-                        <label for="dev-reset-pw">New password for ${esc(u.username)}</label>
+                    <h3>🛠 Developer tools</h3>
+                    ${u.banned ? `<p class="dev-banned">🚫 Banned${u.banned.reason ? `: ${esc(u.banned.reason)}` : ''}</p>` : ''}
+                    <form class="dev-tool" data-tool="rename" autocomplete="off">
+                        <label for="dev-rename">Rename (for inappropriate callsigns)</label>
                         <div class="dev-reset-row">
-                            <input type="text" id="dev-reset-pw" minlength="6" maxlength="64" placeholder="At least 6 characters" autocomplete="off" spellcheck="false">
-                            <button type="submit" class="btn-cyan-primary">Reset password</button>
+                            <input type="text" id="dev-rename" maxlength="18" placeholder="New callsign" autocomplete="off" spellcheck="false">
+                            <button type="submit" class="btn-ghost">Rename</button>
                         </div>
-                        <p class="form-hint">Their XP, badges, scores and review are kept. Tell them the new password privately; it works from any device.</p>
                     </form>
+                    <form class="dev-tool dev-reset" data-tool="password" autocomplete="off">
+                        <label for="dev-reset-pw">Reset password</label>
+                        <div class="dev-reset-row">
+                            <input type="text" id="dev-reset-pw" minlength="6" maxlength="64" placeholder="New password (6+ characters)" autocomplete="off" spellcheck="false">
+                            <button type="submit" class="btn-ghost">Reset password</button>
+                        </div>
+                    </form>
+                    ${isMe ? '<p class="form-hint">You cannot ban or edit the review of the profile you are using.</p>' : `
+                    <form class="dev-tool" data-tool="ban" autocomplete="off">
+                        ${u.banned ? `<div class="dev-reset-row"><button type="submit" class="btn-cyan-primary">Unban ${esc(u.username)}</button></div>` : `
+                        <label for="dev-ban-reason">Ban this cadet (hidden from leaderboards and reviews, cannot log in)</label>
+                        <div class="dev-reset-row">
+                            <input type="text" id="dev-ban-reason" maxlength="80" placeholder="Reason, e.g. inappropriate username" autocomplete="off">
+                            <button type="submit" class="btn-danger">Ban</button>
+                        </div>`}
+                    </form>
+                    ${u.review ? '<div class="dev-reset-row"><button type="button" class="btn-ghost" data-tool-click="remove-review">Remove their review</button></div>' : ''}`}
+                    <p class="form-hint">Changes save to the shared database right away. XP, badges and scores are never touched.</p>
                 </div>` : ''}
                 <h3>Portal Review</h3>
                 ${(window.Reviews && Reviews.cardFor(u.id)) || `<p class="empty-note">${isMe ? 'You have not reviewed the portal yet. Write one from the ⭐ Write a Review tab.' : 'This cadet has not reviewed the portal yet.'}</p>`}
@@ -2457,17 +2478,68 @@ const Portal = (() => {
     // Developer Mode password reset. Writes only the new password (salt + hash) to the saved profile,
     // directly, because Developer Mode deliberately skips saving your own profile through persist().
     async function resetPassword(id, password) {
+        return devPatch(id, { auth: await makeAuth(password) });
+    }
+
+    // Developer Mode moderation: saves only the given fields to one cadet's shared profile
+    async function devPatch(id, patch) {
         const real = dir.find(u => u.id === id);
         if (!real) { toast('That profile is no longer available.', 'warn'); return false; }
-        const auth = await makeAuth(password);
         if (db) {
-            try { await db.collection('cadets').doc(id).set({ auth }, { merge: true }); }
-            catch (err) { console.error('Password reset failed:', err); toast('Could not save the new password to the cloud. Try again.', 'error'); return false; }
+            try { await db.collection('cadets').doc(id).set(patch, { merge: true }); }
+            catch (err) { console.error('Developer change failed:', err); toast('Could not save the change to the cloud. Try again.', 'error'); return false; }
         }
-        real.auth = auth;
-        if (devCopy && devCopy.id === id) devCopy.auth = auth;
+        Object.assign(real, patch);
+        if (devCopy && devCopy.id === id) Object.assign(devCopy, patch);
         store.set(LOCAL_KEY, dir);
+        refreshUI();
         return true;
+    }
+
+    // Wires the Developer tools inside a cadet's profile pop-up
+    function bindDevTools(overlay, user) {
+        const reopen = () => setTimeout(() => openInspector(user.id), 50);
+        const busy = async (form, job) => {
+            const btn = $('button', form);
+            if (btn) btn.disabled = true;
+            try { return await job(); } finally { if (btn) btn.disabled = false; }
+        };
+        $$('.dev-tool', overlay).forEach(form => form.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!devMode()) return;
+            const tool = form.dataset.tool;
+            if (tool === 'password') {
+                const input = $('#dev-reset-pw', overlay), password = input.value;
+                if (password.length < 6) { toast('Use at least 6 characters.', 'warn'); input.focus(); return; }
+                if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open the portal from its https address.', 'error'); return; }
+                if (!confirm(`Reset ${user.username}'s password? Their old password will stop working.`)) return;
+                if (await busy(form, () => resetPassword(user.id, password))) { input.value = ''; toast(`Password reset for ${user.username}. They can log in with it from any device.`, 'success'); }
+            }
+            if (tool === 'rename') {
+                const input = $('#dev-rename', overlay), name = input.value.trim().replace(/\s+/g, ' ');
+                if (name.length < 2 || name.length > 18) { toast('Callsigns need 2 to 18 characters.', 'warn'); input.focus(); return; }
+                if (PortalSecurity.containsProfanity(name)) { toast('Please choose an appropriate callsign.', 'warn'); return; }
+                if (dir.some(u => u.id !== user.id && u.username.toLowerCase() === name.toLowerCase())) { toast('That callsign is taken.', 'warn'); return; }
+                const old = user.username;
+                if (await busy(form, () => devPatch(user.id, { username: name }))) { toast(`Renamed ${old} to ${name}.`, 'success'); reopen(); }
+            }
+            if (tool === 'ban') {
+                if (user.banned) {
+                    if (!confirm(`Unban ${user.username}? They will show on leaderboards and can log in again.`)) return;
+                    if (await busy(form, () => devPatch(user.id, { banned: null }))) { toast(`${user.username} is unbanned.`, 'success'); reopen(); }
+                } else {
+                    const reason = ($('#dev-ban-reason', overlay).value || '').trim().slice(0, 80) || 'Broke the portal rules';
+                    if (!confirm(`Ban ${user.username}? They will be hidden from leaderboards and reviews and cannot log in.`)) return;
+                    if (await busy(form, () => devPatch(user.id, { banned: { reason, at: new Date().toISOString() } }))) { toast(`${user.username} is banned.`, 'success'); reopen(); }
+                }
+            }
+        }));
+        $('[data-tool-click="remove-review"]', overlay)?.addEventListener('click', async e => {
+            if (!devMode() || !confirm(`Remove ${user.username}'s review from the Home page?`)) return;
+            e.target.disabled = true;
+            if (await devPatch(user.id, { review: null })) { toast('Review removed.', 'success'); reopen(); }
+            e.target.disabled = false;
+        });
     }
 
     function openInspector(id) {
@@ -2502,20 +2574,8 @@ const Portal = (() => {
         overlay.addEventListener('click', e => { if (e.target === overlay || e.target.closest('.inspect-close')) closeInspector(); });
         $('.inspect-close', overlay).focus();
         FX.play('collect');
-        // Developer Mode: give this profile a new password
-        $('.dev-reset', overlay)?.addEventListener('submit', async e => {
-            e.preventDefault();
-            if (!devMode()) return;
-            const input = $('#dev-reset-pw', overlay), password = input.value;
-            if (password.length < 6) { toast('Use at least 6 characters.', 'warn'); input.focus(); return; }
-            if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open the portal from its https address.', 'error'); return; }
-            if (!confirm(`Reset ${user.username}'s password? Their old password will stop working.`)) return;
-            const btn = $('button[type="submit"]', e.target);
-            btn.disabled = true;
-            const ok = await resetPassword(user.id, password);
-            btn.disabled = false;
-            if (ok) { input.value = ''; toast(`Password reset for ${user.username}. They can log in with it from any device.`, 'success'); }
-        });
+        // Developer Mode moderation tools (rename, reset password, ban, remove review)
+        if (devMode()) bindDevTools(overlay, user);
         if (user.id !== localStorage.getItem(ID_KEY)) {
             const seen = store.get('inspectedCadets', {});
             if (!seen[id]) { seen[id] = true; store.set('inspectedCadets', seen); checkRewards(); }
@@ -2524,6 +2584,9 @@ const Portal = (() => {
 
     function refreshUI() {
         const user = getActiveUser();
+        // A cadet banned while logged in is signed out (the notice shows after the page reloads)
+        if (user && isBanned(user) && !devMode()) { sessionStorage.setItem('ai_portal_ban_notice', '1'); PortalAccount.logOut(); return; }
+        if (sessionStorage.getItem('ai_portal_ban_notice')) { sessionStorage.removeItem('ai_portal_ban_notice'); setTimeout(() => toast('Your profile has been suspended by the site team, so you were signed out.', 'error'), 600); }
         const navLabel = $('#nav-username-label'), createView = $('#create-account-view'), activeView = $('#active-profile-view');
         if (navLabel) navLabel.textContent = user ? user.username : 'Create Profile';
         // Reviews ride on cadet profiles, so rebuild the carousel whenever profiles change
@@ -2607,6 +2670,7 @@ const Portal = (() => {
             const user = dir.find(u => u.username.toLowerCase() === name);
             const fail = () => toast('That callsign and password do not match.', 'warn');
             if (!user) return fail();
+            if (isBanned(user) && !devMode()) { toast('This profile has been suspended by the site team. Talk to your teacher or the site team if you think this is a mistake.', 'error'); return; }
             const auth = user.auth;
             if (auth && typeof auth.salt === 'string' && typeof auth.hash === 'string') {
                 if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open the portal from its https address.', 'error'); return; }
