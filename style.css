@@ -2222,3 +2222,15 @@ html.paper-theme .frq-devscore { color: var(--ink); }
 
 /* Scrappy is off during tests and quizzes */
 body.chat-locked .scrappy-tab, body.chat-locked .scrappy-backdrop { display: none !important; }
+
+/* Developer Mode: reset a cadet's password from their profile pop-up */
+.inspect-dev { margin-top: 18px; padding: 14px 16px; border-radius: 14px; border: 1px dashed rgba(251,191,36,.55); background: rgba(251,191,36,.06); }
+.inspect-dev h3 { margin-top: 0 !important; color: #fbbf24 !important; }
+.dev-reset label { display: block; font-size: .85rem; color: #cbd5e1; margin-bottom: 6px; }
+.dev-reset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.dev-reset-row input { flex: 1 1 180px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(251,191,36,.45); background: rgba(0,0,0,.25); color: #fff; font-size: .95rem; }
+.dev-reset-row input:focus { outline: none; border-color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,.3); }
+.dev-reset-row .btn-cyan-primary { padding: 10px 16px; }
+.dev-reset .form-hint { margin: 8px 0 0; font-size: .78rem; color: #94a3b8; }
+html.paper-theme .dev-reset-row input { background: #fffdf7; color: var(--ink); border: 2px solid var(--ink); }
+html.paper-theme .dev-reset label { color: var(--ink); }

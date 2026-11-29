@@ -2438,9 +2438,36 @@ const Portal = (() => {
                 ${!shared ? '<p class="empty-note">This cadet has not synced badge progress yet.</p>'
                     : badges.length ? `<ul class="inspect-badges">${badges.map((b, i) => `<li style="--stagger:${Math.min(i, 14)}" title="${esc(b.desc)}"><span aria-hidden="true">${b.icon}</span>${esc(b.name)}</li>`).join('')}</ul>`
                     : '<p class="empty-note">No badges earned yet.</p>'}
+                ${devMode() ? `<div class="inspect-dev">
+                    <h3>🛠 Developer: reset password</h3>
+                    <form class="dev-reset" autocomplete="off">
+                        <label for="dev-reset-pw">New password for ${esc(u.username)}</label>
+                        <div class="dev-reset-row">
+                            <input type="text" id="dev-reset-pw" minlength="6" maxlength="64" placeholder="At least 6 characters" autocomplete="off" spellcheck="false">
+                            <button type="submit" class="btn-cyan-primary">Reset password</button>
+                        </div>
+                        <p class="form-hint">Their XP, badges, scores and review are kept. Tell them the new password privately; it works from any device.</p>
+                    </form>
+                </div>` : ''}
                 <h3>Portal Review</h3>
                 ${(window.Reviews && Reviews.cardFor(u.id)) || `<p class="empty-note">${isMe ? 'You have not reviewed the portal yet. Write one from the ⭐ Write a Review tab.' : 'This cadet has not reviewed the portal yet.'}</p>`}
             </div>`;
+    }
+
+    // Developer Mode password reset. Writes only the new password (salt + hash) to the saved profile,
+    // directly, because Developer Mode deliberately skips saving your own profile through persist().
+    async function resetPassword(id, password) {
+        const real = dir.find(u => u.id === id);
+        if (!real) { toast('That profile is no longer available.', 'warn'); return false; }
+        const auth = await makeAuth(password);
+        if (db) {
+            try { await db.collection('cadets').doc(id).set({ auth }, { merge: true }); }
+            catch (err) { console.error('Password reset failed:', err); toast('Could not save the new password to the cloud. Try again.', 'error'); return false; }
+        }
+        real.auth = auth;
+        if (devCopy && devCopy.id === id) devCopy.auth = auth;
+        store.set(LOCAL_KEY, dir);
+        return true;
     }
 
     function openInspector(id) {
@@ -2455,8 +2482,8 @@ const Portal = (() => {
         document.body.classList.add('modal-open');
         const onKey = e => {
             if (e.key === 'Escape') closeInspector();
-            // The close button is the only control, so Tab stays on it
-            if (e.key === 'Tab') { e.preventDefault(); $('.inspect-close', overlay).focus(); }
+            // The close button is usually the only control, so Tab stays on it (Developer Mode adds a reset form)
+            if (e.key === 'Tab' && !$('.dev-reset', overlay)) { e.preventDefault(); $('.inspect-close', overlay).focus(); }
         };
         closeInspector = instant => {
             closeInspector = () => {};
@@ -2475,6 +2502,20 @@ const Portal = (() => {
         overlay.addEventListener('click', e => { if (e.target === overlay || e.target.closest('.inspect-close')) closeInspector(); });
         $('.inspect-close', overlay).focus();
         FX.play('collect');
+        // Developer Mode: give this profile a new password
+        $('.dev-reset', overlay)?.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!devMode()) return;
+            const input = $('#dev-reset-pw', overlay), password = input.value;
+            if (password.length < 6) { toast('Use at least 6 characters.', 'warn'); input.focus(); return; }
+            if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open the portal from its https address.', 'error'); return; }
+            if (!confirm(`Reset ${user.username}'s password? Their old password will stop working.`)) return;
+            const btn = $('button[type="submit"]', e.target);
+            btn.disabled = true;
+            const ok = await resetPassword(user.id, password);
+            btn.disabled = false;
+            if (ok) { input.value = ''; toast(`Password reset for ${user.username}. They can log in with it from any device.`, 'success'); }
+        });
         if (user.id !== localStorage.getItem(ID_KEY)) {
             const seen = store.get('inspectedCadets', {});
             if (!seen[id]) { seen[id] = true; store.set('inspectedCadets', seen); checkRewards(); }
