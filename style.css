@@ -2525,75 +2525,76 @@ html.paper-theme .dd-fold.train { background: #e0f2fe; color: var(--ink); }
 
 /* ==================================================
    CLEAN DEFAULT LOOK: fewer pills, fewer gradients
-   Applies to the default style only. Themes with their own designed look
-   (paper, Electric Blue, Deep Space, True Gold, Lofi) are left untouched.
+   Applies to the plain "Default Dark" theme only. Every background a student unlocks or
+   equips keeps its full look, gradients included, and so do ultimate rewards such as the
+   AI Grandmaster title (.title-pill.ultimate).
    Kept on purpose: the navbar, the hero, the certificate / ultimate rewards, game screens,
    and the profile avatar rings (.has-frame borders keep their gradients; never flatten them here).
    ================================================== */
 
 /* Buttons and progress fills use the theme's solid accent instead of a gradient */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) {
+html[data-theme="bg_default"] {
     --btn-primary: var(--accent) !important;
     --progress-fill: var(--accent) !important;
 }
 
 /* Tags, chips, tabs and badges: small squared corners instead of pills */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(
+html[data-theme="bg_default"] :is(
     .lesson-chip, .spam-badge-pill, .chat-badge, .locker-count, .chip, .inspect-badges li, .game-tag, .flip-btn, .tab-btn,
-    .missed-concept, .unit-chip, .grad-ribbon, .ultimate-state, .device-profile, .profile-tab, .shop-filter, .unlock-source,
+    .missed-concept, .unit-chip, .grad-ribbon, .device-profile, .profile-tab, .shop-filter, .unlock-source,
     .frq-points, .frq-score, .review-summary, .review-you, .ban-tag, .ladder-step, .dd-chip, .ph-streak, .profile-rank-pill,
-    .article-badge, .title-pill, .btn-cyan-primary, .btn-cyan-secondary, .btn-ghost, .lb-tab, .read-article-btn, .btn-launch,
+    .article-badge, .title-pill:not(.ultimate), .btn-cyan-primary, .btn-cyan-secondary, .btn-ghost, .lb-tab, .read-article-btn, .btn-launch,
     #btn-start-mission, .btn-continue-shop, .chat-form button, .chat-form input, .game-btn, .quiz-btn, .lesson-tabs button,
     .store-btn, .dd-step, .dd-sort-item, .dd-msg, .dd-resp, .dd-plan-step, .dd-stats > div, .dd-output, .dd-formula, .dd-card,
     .grading-card, .exam-question, .frq-devtools, .inspect-dev, .review-preview, .mastery-mult
 ) { border-radius: 6px; }
 
 /* Bigger cards: one consistent, modest corner */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(
+html[data-theme="bg_default"] :is(
     .chat-shell, .review-card, .dd-lab, .dd-figure, .quiz-modal-card, .quiz-game-card, .profile-card-container, .inspect-card,
     .arcade-card, .mastery-card, #active-module-content .lesson-article-container, .simulator-box, .module-card, .panel,
     .stat-card, .exam-panel, .final-banner, .ref-card, .flip-front, .flip-back, .lx-spotlight, .article-callout
 ) { border-radius: 10px; }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .scrappy-drawer .chat-shell { border-radius: 0; }
+html[data-theme="bg_default"] .scrappy-drawer .chat-shell { border-radius: 0; }
 
 /* Thin bars instead of rounded capsules */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(
+html[data-theme="bg_default"] :is(
     .quiz-progress, .quiz-progress > div, .meter, .meter > div, .score-bar, .score-bar div, .step-track, .step-track > div,
     .dd-bar, .dd-bar > div, .progress-bar, .progress-fill
 ) { border-radius: 3px; }
 
 /* Solid buttons, fills and message bubbles */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(
+html[data-theme="bg_default"] :is(
     .btn-cyan-primary, .read-article-btn, .btn-launch, #btn-start-mission, .btn-continue-shop, .chat-form button, .game-btn.primary, .quiz-btn
 ) { background: var(--accent); }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .lesson-tabs button.active { background: var(--accent-2); }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(.msg.user, .scrappy-drawer .msg.user) { background: var(--accent-2); color: #fff; }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(
+html[data-theme="bg_default"] .lesson-tabs button.active { background: var(--accent-2); }
+html[data-theme="bg_default"] :is(.msg.user, .scrappy-drawer .msg.user) { background: var(--accent-2); color: #fff; }
+html[data-theme="bg_default"] :is(
     .quiz-progress > div, .progress-fill, .meter > div, .score-bar div, #read-progress, .dd-bar > div
 ) { background: var(--accent); box-shadow: none; }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(.progress-fill, .meter > div)::after { display: none; }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .nav-links a::after { background: var(--accent); box-shadow: none; }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .title-pill { background: #2e2a6b; box-shadow: none; }
+html[data-theme="bg_default"] :is(.progress-fill, .meter > div)::after { display: none; }
+html[data-theme="bg_default"] .nav-links a::after { background: var(--accent); box-shadow: none; }
+html[data-theme="bg_default"] .title-pill:not(.ultimate) { background: #2e2a6b; box-shadow: none; }
 
 /* Solid card surfaces instead of tinted gradients */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(
+html[data-theme="bg_default"] :is(
     .simulator-box, .quiz-modal-card, .quiz-game-card, .chat-shell, .profile-card-container, .inspect-card, .review-card,
     .dd-lab, .mastery-card, .arcade-card, .flip-front, .flip-back
 ) { background: #0d1322; }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .scrappy-drawer .chat-shell { background: #0a0f1c; }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .lx-spotlight { background: rgba(8,12,24,.7); }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(.achv .ico, .stat-card .ico, .arcade-ico) { background: #111a2e; }
+html[data-theme="bg_default"] .scrappy-drawer .chat-shell { background: #0a0f1c; }
+html[data-theme="bg_default"] .lx-spotlight { background: rgba(8,12,24,.7); }
+html[data-theme="bg_default"] :is(.achv .ico, .stat-card .ico, .arcade-ico) { background: #111a2e; }
 
 /* Accent bars: one solid color */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .review-card::after,
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .home-reviews .home-section-head h2::after,
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) #active-module-content .lesson-article-container::before { background: var(--accent); }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb),.6); }
+html[data-theme="bg_default"] .review-card::after,
+html[data-theme="bg_default"] .home-reviews .home-section-head h2::after,
+html[data-theme="bg_default"] #active-module-content .lesson-article-container::before { background: var(--accent); }
+html[data-theme="bg_default"] ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb),.6); }
 /* Readable text on the now-solid accent buttons */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) :is(.nav-profile-btn.active, .nav-profile-btn:hover) * { color: var(--btn-primary-text) !important; }
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) .lesson-tabs button.active { color: #fff; }
+html[data-theme="bg_default"] :is(.nav-profile-btn.active, .nav-profile-btn:hover) * { color: var(--btn-primary-text) !important; }
+html[data-theme="bg_default"] .lesson-tabs button.active { color: #fff; }
 /* The default profile card is a solid surface (other profile themes keep their own look) */
-html:not(.paper-theme):not([data-skin="electric"], [data-skin="gold"], [data-skin="cosmic"], [data-theme="bg_lofi"]) #active-profile-view:is(:not([class*="theme-bg_"]), .theme-bg_default) { --t-card: #0d1322; }
+html[data-theme="bg_default"] #active-profile-view:is(:not([class*="theme-bg_"]), .theme-bg_default) { --t-card: #0d1322; }
 
 /* Rows and cards holding avatar rings no longer lift on hover: moving them made them slide out
    from under the mouse, flicker between states, and shake the rings. The glow and border stay. */

@@ -1367,6 +1367,41 @@ window.startArcadeQuiz = function (modId, subId) {
 };
 
 // ---- Shared quiz question screen
+// ---- Round endings: a visible countdown, a short "time's up" freeze, and a click guard ----
+// Used by every timed game round so a round never vanishes mid-click.
+const COUNTDOWN_MS = 5000, END_FREEZE_MS = 1400;
+// Big number over the game during the last 5 seconds (red for 3, 2, 1)
+function drawCountdown(ctx, w, h, msLeft) {
+    if (!(msLeft > 0 && msLeft <= COUNTDOWN_MS)) return;
+    const n = Math.ceil(msLeft / 1000), frac = (msLeft % 1000) / 1000;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.globalAlpha = 0.22 + 0.5 * frac;
+    ctx.font = `900 ${Math.round(84 + 44 * frac)}px Orbitron, sans-serif`;
+    ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.fillStyle = n <= 3 ? '#f87171' : '#fbbf24';
+    ctx.strokeText(String(n), w / 2, h / 2); ctx.fillText(String(n), w / 2, h / 2);
+    ctx.restore();
+}
+// Dims the frozen game and shows why the round ended
+function drawRoundOver(ctx, w, h, text = 'TIME!') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(2,6,15,.62)'; ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '900 60px Orbitron, sans-serif'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#fde68a';
+    ctx.strokeText(text, w / 2, h / 2 - 12); ctx.fillText(text, w / 2, h / 2 - 12);
+    ctx.font = '700 16px Inter, sans-serif'; ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('Round over', w / 2, h / 2 + 36);
+    ctx.restore();
+}
+// Ignores clicks (and Enter/Space presses on buttons) inside el for a moment after the screen changes
+function lockClicks(el, ms = 700) {
+    if (!el) return;
+    const until = performance.now() + ms;
+    const block = e => { if (performance.now() < until) { e.stopPropagation(); e.preventDefault(); } };
+    el.addEventListener('click', block, true);
+    setTimeout(() => el.removeEventListener('click', block, true), ms + 50);
+}
+
 function askQuestion({ stage, q, index, total, badge, theme = '', combo, onResult }) {
     stage.innerHTML = `
         <div class="quiz-game-card ${theme}">
@@ -1376,14 +1411,16 @@ function askQuestion({ stage, q, index, total, badge, theme = '', combo, onResul
             <div class="options-container">
                 ${q.options.map((o, i) => `<button type="button" class="opt-btn" data-i="${i}"><span class="opt-letter">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}
             </div>
-            <p class="quiz-feedback" aria-live="polite">Pick an answer, or press A, B, C, D.</p>
+            <p class="quiz-feedback" aria-live="polite">Pick an answer.</p>
         </div>`;
     const btns = $$('.opt-btn', stage), fb = $('.quiz-feedback', stage);
+    // Answers are chosen by clicking or tapping (or Tab + Enter). Letter keys are NOT shortcuts:
+    // games use A/D to move, so a held key used to pick an answer by accident.
+    lockClicks(stage, 400);          // a double-click on "Next" can't answer the new question
     let done = false;
     function choose(i) {
         if (done) return;
         done = true;
-        document.removeEventListener('keydown', onKey);
         const ok = i === q.correct;
         btns.forEach(b => b.disabled = true);
         btns[i].classList.add(ok ? 'correct' : 'incorrect');
@@ -1412,12 +1449,6 @@ function askQuestion({ stage, q, index, total, badge, theme = '', combo, onResul
         }
         setTimeout(() => { if (document.body.contains(stage)) onResult(ok); }, 1300);
     }
-    function onKey(e) {
-        if (!document.body.contains(stage)) { document.removeEventListener('keydown', onKey); return; }
-        const k = { a: 0, b: 1, c: 2, d: 3, 1: 0, 2: 1, 3: 2, 4: 3 }[e.key.toLowerCase()];
-        if (k !== undefined) choose(k);
-    }
-    document.addEventListener('keydown', onKey);
     btns.forEach((b, i) => b.onclick = () => choose(i));
 }
 
@@ -1701,9 +1732,11 @@ function runRocketGame(modId, subId) {
         window.addEventListener('pointerup', pointerUp);
         $('#g-nova', stage).onclick = e => { novaBomb(); e.currentTarget.blur(); };
 
+        const endsAt = performance.now() + timeLeft * 1000;     // for the on-screen countdown
         const timer = setInterval(() => {
             timeLeft--;
             const t = $('#g-timer', stage); if (t) t.textContent = `Time: ${timeLeft}s`;
+            if (timeLeft > 0 && timeLeft <= 3) FX.play('collect');
             if (timeLeft <= 0) endWave();
         }, 1000);
 
@@ -1720,8 +1753,15 @@ function runRocketGame(modId, subId) {
             cleanup();
             if (msg) toast(msg, 'warn');
             S.report = `${smashed} rocks smashed (${toughSmashed} tough) · ${gemCount} gems · shield ${shield}%`;
-            S.q++;
-            ask();
+            // Freeze on a banner instead of vanishing mid-click, then move on
+            drawRoundOver(ctx, canvas.width, canvas.height, msg ? 'SHIP DOWN' : 'TIME!');
+            const nova = $('#g-nova', stage); if (nova) nova.disabled = true;
+            setTimeout(() => {
+                if (!document.body.contains(canvas)) return;        // the player exited during the freeze
+                S.q++;
+                ask();
+                lockClicks(stage, 700);
+            }, END_FREEZE_MS);
         }
         const hud = () => {
             const sc = $('#g-score', stage), sh = $('#g-shield', stage), nb = $('#g-nova', stage);
@@ -1894,6 +1934,7 @@ function runRocketGame(modId, subId) {
             ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#c4b5fd';
             ctx.fillText(`Credits ${S.credits}${deflect ? ` · Deflector ×${deflect}` : ''}`, 630, 20); ctx.textAlign = 'start';
             ctx.restore();
+            drawCountdown(ctx, canvas.width, canvas.height, endsAt - now);     // 5, 4, 3, 2, 1 before the wave ends
             animId = requestAnimationFrame(loop);
         }
         animId = requestAnimationFrame(loop);

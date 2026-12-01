@@ -347,13 +347,13 @@ function canvasRound(S, { title, theme, seconds, hint, intro, buttons = '', setu
     const juice = canvasJuice();
     const keys = {};
     const pointer = { down: false, x: 0, y: 0 };
-    let timeLeft = seconds * 1000, last = 0, raf = 0, over = false, game = null;
+    let timeLeft = seconds * 1000, last = 0, raf = 0, over = false, game = null, endedEarly = false, lastTick = 0;
 
     const api = {
         canvas, ctx, juice, keys, pointer, card,
         hud(html) { const el = $('[data-hud]', card); if (el && el.innerHTML !== html) el.innerHTML = html; },
         elapsed: () => seconds * 1000 - timeLeft,
-        finish() { timeLeft = 0; }                  // ends the round on the next frame (boss defeated, knocked out...)
+        finish() { endedEarly = true; timeLeft = 0; }   // ends the round on the next frame (boss defeated, knocked out...)
     };
     const point = e => {
         const r = canvas.getBoundingClientRect();
@@ -374,7 +374,7 @@ function canvasRound(S, { title, theme, seconds, hint, intro, buttons = '', setu
         window.removeEventListener('keyup', keyUp);
         window.removeEventListener('pointerup', pointerUp);
     };
-    canvas.addEventListener('pointerdown', e => { pointer.down = true; point(e); if (game.tap) game.tap(pointer.x, pointer.y); });
+    canvas.addEventListener('pointerdown', e => { if (over) return; pointer.down = true; point(e); if (game.tap) game.tap(pointer.x, pointer.y); });
     canvas.addEventListener('pointermove', point);
 
     game = setup(api);
@@ -396,12 +396,25 @@ function canvasRound(S, { title, theme, seconds, hint, intro, buttons = '', setu
         game.frame(dt, ms);
         juice.draw(ctx, dt);
         ctx.restore();
-        $('[data-time]', card).textContent = `⏱ ${Math.max(0, Math.ceil(timeLeft / 1000))}s`;
+        // Last 5 seconds: big countdown, red timer, and a tick on 3, 2, 1
+        if (!endedEarly) drawCountdown(ctx, canvas.width, canvas.height, timeLeft);
+        const secs = Math.max(0, Math.ceil(timeLeft / 1000));
+        const timeEl = $('[data-time]', card);
+        timeEl.textContent = `⏱ ${secs}s`;
+        timeEl.classList.toggle('danger', timeLeft <= COUNTDOWN_MS);
+        if (!endedEarly && secs <= 3 && secs > 0 && secs !== lastTick) { lastTick = secs; FX.play('collect'); }
         $('[data-score]', card).textContent = `Score: ${Math.round(S.score)}`;
         if (timeLeft <= 0) {
             cleanup();
-            // skipSummary: the game shows the results itself (Cyber Shield shows them in its armory)
-            if (skipSummary && S.q < S.total - 1) onEnd(game.summary()); else roundSummary(S, game.summary(), onEnd);
+            // Freeze on a "time's up" banner so the round never vanishes mid-click, then show the results
+            drawRoundOver(ctx, canvas.width, canvas.height, endedEarly ? 'ROUND OVER' : 'TIME!');
+            $$('[data-action]', card).forEach(b => { b.disabled = true; });
+            setTimeout(() => {
+                if (!document.body.contains(canvas)) return;      // the player exited during the freeze
+                // skipSummary: the game shows the results itself (Cyber Shield shows them in its armory)
+                if (skipSummary && S.q < S.total - 1) onEnd(game.summary()); else roundSummary(S, game.summary(), onEnd);
+                lockClicks(S.stage, 700);
+            }, END_FREEZE_MS);
             return;
         }
         raf = requestAnimationFrame(frame);
@@ -420,8 +433,10 @@ function roundSummary(S, lines, next) {
         </div>`;
     const btn = $('[data-next]', S.stage);
     btn.onclick = next;
-    // A short delay stops a held Space key from skipping the summary
-    setTimeout(() => { if (document.body.contains(btn)) btn.focus({ preventScroll: true }); }, 600);
+    // Not clickable for a moment, so a click meant for the game can't skip the summary
+    btn.disabled = true;
+    // ...and a held Space key can't skip it either: focus arrives only once it is clickable
+    setTimeout(() => { btn.disabled = false; if (document.body.contains(btn)) btn.focus({ preventScroll: true }); }, 700);
 }
 
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
