@@ -7,6 +7,8 @@
    Also runs the two Grandmaster effects (matrix rain and the glowing cursor) and
    records which pages have been visited (for the Explorer badge).
    Load this as the first thing inside <body> so the background never flashes.
+
+   The following were made manually - true gold, deep space, scrappy on console, neon-grid, living-circuit, and robot-painting background, Rest were made with Claude with human editing incorporated.
    ============================================================================ */
 
 // ---- Accounts: every profile keeps its own progress on this device ---------

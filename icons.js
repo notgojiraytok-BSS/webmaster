@@ -93,7 +93,19 @@ const PortalIcons = (() => {
         rainbow: '<path d="M22 17a10 10 0 0 0-20 0M18 17a6 6 0 0 0-12 0M14 17a2 2 0 0 0-4 0"/>',
         loader: '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
         mountain: '<path d="m8 3 4 8 5-5 5 15H2z"/>',
-        ring: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>'
+        ring: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',
+        // Added for the Deep Dive lessons (Modules 3-6)
+        party: '<path d="M3 21 8 7l9 9z"/><path d="M6.5 11.5l6 6M13 3c.6 1.2.2 2.6-1 3.2M21 11c-1.2-.6-2.6-.2-3.2 1M16 3l1 2M21 7l-2 1M19 3.5l-.5 1.5"/>',
+        play: '<path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/>',
+        stop: '<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z"/><path d="M8 12h8"/>',
+        sponge: '<rect x="3" y="8" width="18" height="12" rx="3"/><circle cx="8" cy="12.5" r="1"/><circle cx="13" cy="15.5" r="1"/><circle cx="16.5" cy="11.5" r="1"/><circle cx="7" cy="3.5" r="1.5"/><circle cx="12" cy="4.5" r="1"/>',
+        puzzle: '<path d="M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H4v-4a2 2 0 1 0 0-4z"/>',
+        marker: '<path d="m15 3 6 6-9.5 9.5H6v-5.5z"/><path d="m12.5 5.5 6 6M3 21h7"/>',
+        detective: '<path d="M3 11h18M6.5 11l1.5-6h8l1.5 6"/><circle cx="8" cy="16.5" r="3"/><circle cx="16" cy="16.5" r="3"/><path d="M11 16.5h2"/>',
+        repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 12v-2a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 12v2a4 4 0 0 1-4 4H3"/>',
+        mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+        bank: '<path d="M3 10 12 4l9 6z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18M3 18h18"/>',
+        citrus: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.5"/><path d="M12 5.5v13M5.5 12h13M7.4 7.4l9.2 9.2M16.6 7.4l-9.2 9.2"/>'
     };
 
     // Which icon replaces each emoji (variation selectors are ignored)
@@ -112,7 +124,10 @@ const PortalIcons = (() => {
         '🔊': 'volume', '🔇': 'volume-x', '🔄': 'refresh', '📡': 'satellite', '📐': 'ruler', '💯': 'badge-check',
         '💬': 'message', '💎': 'gem', '👣': 'footprints', '👂': 'ear', '👁': 'eye', '👀': 'eye', '🎲': 'dice',
         '🎭': 'masks', '🎬': 'film', '🎒': 'backpack', '🌫': 'cloud', '🌡': 'thermometer', '🌐': 'globe', '🌎': 'globe',
-        '🌈': 'rainbow', '🌀': 'loader', '⛰': 'mountain', '⭕': 'ring'
+        '🌈': 'rainbow', '🌀': 'loader', '⛰': 'mountain', '⭕': 'ring',
+        '🎉': 'party', '🥳': 'party', '▶': 'play', '🛑': 'stop', '🚩': 'flag', '🧽': 'sponge', '🧩': 'puzzle',
+        '🖍': 'marker', '🖊': 'marker', '🕵': 'detective', '🔁': 'repeat', '🔂': 'repeat', '📬': 'mail', '📧': 'mail', '✉': 'mail',
+        '🏦': 'bank', '🍋': 'citrus', '🧑‍⚖': 'scale'
     };
     // Extra classes for a few emoji that share an icon but not a color
     const TONE = { '🔴': 'red', '🟢': 'green', '⚫': 'muted' };

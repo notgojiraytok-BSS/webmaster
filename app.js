@@ -972,6 +972,7 @@ function openUnitTest(modId) {
 
 function afterLessonRender(key) {
     LessonLayouts.apply(key, $('#active-module-content'));
+    if (window.LessonDeepDives) LessonDeepDives.apply(key, $('#active-module-content'));   // Modules 3-6: deep dives, diagrams, activities
     $$('.simulator-box[data-sim]').forEach(updateSim);            // show correct starting values
     if (key === '1.1') {
         const video = $('#lesson-video-1-1'), box = $('.simulator-box[data-sim="1.1"]');
@@ -3082,7 +3083,7 @@ const Chatbot = (() => {
     // The readable text of whatever is on screen, so Scrappy can explain any part of it.
     // Hidden tabs, flip cards and collapsed sections are included; form fields, passwords,
     // typed answers and Developer tools are not. Capped so each message stays small.
-    const PAGE_TEXT_LIMIT = 10000;
+    const PAGE_TEXT_LIMIT = 14000;
     function textOf(root) {
         const copy = root.cloneNode(true);
         copy.querySelectorAll('script, style, canvas, svg, input, textarea, select, .inspect-dev, [data-private]').forEach(n => n.remove());
