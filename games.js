@@ -8,7 +8,7 @@
    ============================================================================ */
 
 // ============================================================================
-// A. GAME LIST (one place that names every game; scores and leaderboards use it)
+// A. GAME LIST (one place that names every game; scores and leaderboards use it) Pirate Cannon, Rocket, Block Blast are created by NOTGOJIRAYT-BSS, Packet Catcher is created by PRUSTYGAMER1-DROID, The rest are frameworks created by hand with claude gui
 // ============================================================================
 const GAMES = {
     rocket: {

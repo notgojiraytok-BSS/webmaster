@@ -6,6 +6,8 @@
    headings, paragraphs, and cards into flip cards, tabbed explorers, step-by-step
    reveals, and accordions. The Myth vs. Fact, Spotlight, and key-term extras
    below are additions on top of that text.
+
+   Claude coded the layouts and interactions, Prustygamer1-droid coded the lesson content and tested the layouts.
    ============================================================================ */
 const LessonLayouts = (() => {
     let uid = 0;

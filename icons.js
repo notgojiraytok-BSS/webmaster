@@ -9,7 +9,7 @@
    Load at the end of <body>, before app.js.
    ============================================================================ */
 const PortalIcons = (() => {
-    // Inner SVG markup for each icon (stroked with currentColor; see .picon in style.css)
+    // Inner SVG markup for each icon (stroked with currentColor; see .picon in style.css) - Fully done by Claude Code, Debugged by hand and by claude
     const P = {
         check: '<path d="M20 6 9 17l-5-5"/>',
         'check-circle': '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>',

@@ -7,7 +7,7 @@
    ============================================================================ */
 
 // ============================================================================
-// 1. SETUP: FIREBASE, HELPERS
+// 1. SETUP: FIREBASE, HELPERS - Done by NOTGOJIRAYT-BSS
 // ============================================================================
 const firebaseConfig = {
     apiKey: "AIzaSyD1frKfVoVSqUk0HDyz2ygY_0oxmCCjMGA",
@@ -42,7 +42,7 @@ function shuffle(arr) {
     return a;
 }
 
-// Progress is saved per profile (see PortalAccount in theme.js), so each account starts fresh
+// Progress is saved per profile (see PortalAccount in theme.js), so each account starts fresh - Claude
 const store = {
     get(key, fallback) {
         try { const v = localStorage.getItem(PortalAccount.key(key)); return v === null ? fallback : JSON.parse(v); }
@@ -50,7 +50,7 @@ const store = {
     },
     set(key, value) { try { localStorage.setItem(PortalAccount.key(key), JSON.stringify(value)); } catch { /* storage full or blocked */ } }
 };
-// Developer Mode: everything unlocked, nothing saved to the profile or the leaderboards
+// Developer Mode: everything unlocked, nothing saved to the profile or the leaderboards - Claude
 const devMode = () => PortalAccount.devMode();
 
 function toast(message, type = 'info') {
@@ -66,7 +66,7 @@ function toast(message, type = 'info') {
 const GREEN = '#10b981', AMBER = '#f59e0b', RED = '#ef4444';
 
 // ============================================================================
-// 2. INTERACTIVE SIMULATORS (one data-driven engine for all lessons)
+// 2. INTERACTIVE SIMULATORS (one data-driven engine for all lessons) - Incorporation by claude, prustygamer1-droid, and NOTGOJIRAYT-BSS
 // ============================================================================
 const PROMPT_PREVIEWS = [
     `"Explain photosynthesis." → High risk of overly broad, generic textbook text.`,
@@ -186,7 +186,7 @@ function updateSim(box) {
 }
 
 // ============================================================================
-// 3. LESSON CONTENT (modules 1 - 6, lessons 1.1 - 6.3)
+// 3. LESSON CONTENT (modules 1 - 6, lessons 1.1 - 6.3) - Lesson plans by claude, design and structure by NOTGOJIRAYT-BSS
 // ============================================================================
 const hdr = (badge, title, lead, cls = '') => `<div class="article-header"><span class="article-badge ${cls}">${badge}</span><h2>${title}</h2><p>${lead}</p></div>`;
 const h3 = t => `<h3>${t}</h3>`;
@@ -562,7 +562,7 @@ function markPlayed(game) {
 const LESSON_ORDER = [];
 for (let m = 1; m <= 6; m++) for (let s = 1; s <= 3; s++) LESSON_ORDER.push([m, s]);
 
-// ---- Modules grid
+// ---- Modules grid - NOTGOJIRAYT-BSS, Claude created judge-preview mode
 function renderModulesGrid() {
     const grid = $('#modules-grid');
     if (!grid) return;
@@ -595,7 +595,7 @@ function renderModulesGrid() {
     }
 }
 
-// ---- Badges: each one reports [current, target] so progress and unlocking share one rule
+// ---- Badges: each one reports [current, target] so progress and unlocking share one rule - Prustygamer1-droid
 const lessonsDoneCount = () => LESSON_ORDER.filter(([m, s]) => lessonDone(m, s)).length;
 const modulesDoneCount = () => MODULES.filter(m => moduleDone(m.id)).length;
 const moduleSteps = m => moduleDone(m) ? 4 : [1, 2, 3].filter(s => lessonDone(m, s)).length + (unitPassed(m) ? 1 : 0);
@@ -613,7 +613,7 @@ const BADGE_CATEGORIES = [
     { key: 'cert', label: 'Exams & Certification' }
 ];
 
-// "cat" groups the badge on the dashboard (badges without one are in "learn")
+// "cat" groups the badge on the dashboard (badges without one are in "learn") - Prustygamer1-droid
 const BADGES = [
     { id: 'first_steps', icon: '👣', name: 'First Steps', desc: 'Complete your first lesson', unit: 'lessons', target: 1, current: lessonsDoneCount },
     { id: 'pioneer', icon: '🚀', name: 'AI Pioneer', desc: 'Pass all 3 lessons and the Module 1 Unit Test', unit: 'steps', target: 4, current: () => moduleSteps(1) },
@@ -633,7 +633,7 @@ const BADGES = [
 
     { id: 'tower_guardian', cat: 'arcade', icon: '🛡️', name: 'Tower Guardian', desc: 'Finish Cyber Shield Defense (Lesson 2.1 or 4.2)', unit: 'games', target: 1, current: playedGame('defense') },
     { id: 'neon_racer', cat: 'arcade', icon: '🛹', name: 'Neon Racer', desc: 'Finish Neon Hover Runner (Lesson 1.1)', unit: 'games', target: 1, current: playedGame('runner') },
-    // id kept from the old Vault game so badges already earned still count
+    // id kept from the old Vault game so badges already earned still count - Prustygamer1-droid
     { id: 'vault_cracker', cat: 'arcade', icon: '⛰️', name: 'Summit Seeker', desc: 'Finish Sky Climb (Lesson 1.3 or 4.1)', unit: 'games', target: 1, current: () => playedGame('climb')() || playedGame('vault')() },
     { id: 'data_diver', cat: 'arcade', icon: '📦', name: 'Data Diver', desc: 'Finish Data Packet Catcher (Lesson 3.1)', unit: 'games', target: 1, current: playedGame('catcher') },
     { id: 'boss_slayer', cat: 'arcade', icon: '⚔️', name: 'Boss Slayer', desc: 'Defeat True God Scrappy (Lesson 2.2, 5.1 or 6.3)', unit: 'bosses', target: 1, current: () => store.get('bossDefeated', false) ? 1 : 0 },
@@ -668,8 +668,8 @@ const REWARD_TYPES = [
     { key: 'bg', label: 'Site-Wide Backgrounds', single: 'Background' },
     { key: 'cursor', label: 'Cursor Effects', single: 'Cursor Effect' }
 ];
-// "colors" are used by borders (two-color ring), "anim" animates a border,
-// "rgb" is used by theme accents, and "bg" names a background from theme.js
+// "colors" are used by borders (two-color ring), "anim" animates a border, - Claude coded
+// "rgb" is used by theme accents, and "bg" names a background from theme.js - Claude coded
 const REWARDS = [
     { id: 'title_trailblazer', type: 'title', badge: 'first_steps', icon: '🏷️', name: 'Trailblazer' },
     { id: 'border_pioneer', type: 'border', badge: 'pioneer', icon: '⭕', name: 'Ion Ring', colors: ['#00f2fe', '#2563eb'] },
@@ -711,7 +711,7 @@ const REWARDS = [
     { id: 'title_perfect', type: 'title', badge: 'perfect_unit', icon: '🏷️', name: 'Flawless Scholar' },
     { id: 'accent_champion', type: 'accent', badge: 'unit_champion', icon: '🎨', name: 'Champion Gold', rgb: '250,204,21' },
 
-    // The ultimate rewards: managed from their own panel on the Profile page
+    // The ultimate rewards: managed from their own panel on the Profile page - Claude coded
     { id: 'title_ai_grandmaster', type: 'title', badge: 'graduate', icon: '👑', name: 'AI Grandmaster', ultimate: true },
     { id: 'bg_reward_grandmaster', type: 'bg', badge: 'graduate', icon: '🌈', name: 'Grandmaster Holo-Matrix', bg: 'bg_grandmaster', ultimate: true },
     { id: 'cursor_grandmaster', type: 'cursor', badge: 'graduate', icon: '✨', name: 'Quantum Particle Cursor', ultimate: true }
@@ -721,7 +721,7 @@ const rewardUnlocked = r => devMode() || badgeProgress(BADGE_MAP.get(r.badge)).d
 const rewardsFor = badgeId => REWARDS.filter(r => r.badge === badgeId);
 const rewardTypeName = r => REWARD_TYPES.find(t => t.key === r.type).single;
 
-// Returns the rewards unlocked since the last check, so each one is announced only once
+// Returns the rewards unlocked since the last check, so each one is announced only once - NOTGOJIRAYT-BSS, Claude coded
 function syncRewards() {
     const unlocked = REWARDS.filter(rewardUnlocked);
     const seen = store.get('seenRewards', null);
@@ -2884,7 +2884,7 @@ const Chatbot = (() => {
             const res = await fetch(CHATBOT_CONFIG.endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: history.slice(-CHATBOT_CONFIG.maxHistory), page: pageContext(), portal: portalData() }),
+                body: JSON.stringify({ messages: history.slice(-CHATBOT_CONFIG.maxHistory), page: pageContext(), pageText: pageText(), portal: portalData() }),
                 signal: ctrl.signal
             });
             const data = await res.json().catch(() => ({}));
@@ -3077,6 +3077,28 @@ const Chatbot = (() => {
         }
         const title = $('.page-title', view)?.textContent || view.id.replace(/-view$|-page$/g, '').replace(/-/g, ' ');
         return `Page: ${title}`.replace(/\s+/g, ' ').trim().slice(0, 160);
+    }
+
+    // The readable text of whatever is on screen, so Scrappy can explain any part of it.
+    // Hidden tabs, flip cards and collapsed sections are included; form fields, passwords,
+    // typed answers and Developer tools are not. Capped so each message stays small.
+    const PAGE_TEXT_LIMIT = 10000;
+    function textOf(root) {
+        const copy = root.cloneNode(true);
+        copy.querySelectorAll('script, style, canvas, svg, input, textarea, select, .inspect-dev, [data-private]').forEach(n => n.remove());
+        // Put line breaks around blocks so the text keeps its structure
+        copy.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, tr, dt, dd, blockquote, figcaption, summary, button, section, article, .tab-panel, .flip-front, .flip-back, .step-card, .acc-item, br, div')
+            .forEach(n => { n.prepend('\n'); n.append('\n'); });
+        return copy.textContent.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean)
+            .filter((l, i, all) => l !== all[i - 1]).join('\n');
+    }
+    function pageText() {
+        const view = $('.view.is-active');
+        if (!view) return '';
+        let text = textOf(view.id === 'modules-page-view' ? ($('#active-module-content') || view) : view);
+        const popup = $('.inspect-overlay .inspect-card');          // another cadet's profile, if one is open
+        if (popup) text = `[Profile pop-up open]\n${textOf(popup)}\n\n[Page behind it]\n${text}`;
+        return text.length > PAGE_TEXT_LIMIT ? text.slice(0, PAGE_TEXT_LIMIT) + '\n...(page text trimmed)' : text;
     }
 
     return { bind, open, close };
