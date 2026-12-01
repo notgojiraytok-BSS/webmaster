@@ -857,7 +857,7 @@ const LessonDeepDives = (() => {
     function apply(key, root) {
         const article = root && root.querySelector('.lesson-article-container');
         if (!article || !DEEP[key]) return;
-        const section = nodes(`<section class="dd" aria-label="Deep dive"><div class="dd-banner"><span class="article-badge">🔬 Deep Dive</span><p>Go further: more detail, a technical diagram, and hands-on activities.</p></div>${DEEP[key]()}</section>`);
+        const section = nodes(`<section class="dd" aria-label="Deep dive"><div class="dd-banner"><span class="article-badge">🔬 Deep Dive</span><p>Go further: more detail, a technical diagram, and hands-on activities.</p></div>${DEEP[key]()}<p class="dd-sources"><a href="references.html#src-${key.replace(".", "-")}">📚 Sources for this deep dive (References page)</a></p></section>`);
         article.appendChild(section);
         const el = article.querySelector('section.dd:last-of-type');
         try { INIT[key] && INIT[key](el); } catch (err) { console.error('Deep dive activity failed to start:', key, err); }

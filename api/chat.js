@@ -11,9 +11,11 @@
 //   /api/chat?check=1    -> sends Claude one tiny test message and reports the result
 // ============================================================================
 import Anthropic from '@anthropic-ai/sdk';
+import { guard } from './_guard.js';
 
 const MODEL = 'claude-haiku-5-5';   // fast and low-cost; swap to 'claude-sonnet-5-5' for deeper answers
-const MAX_MESSAGES = 8;              // how much conversation history we accept
+const MAX_MESSAGES = 10;             // how much conversation history we accept
+const REFUSAL_TEXT = "I can't help with that one, but I'd love to help you learn about AI! Try asking me about a lesson.";
 const MAX_CHARS = 600;               // longest single message we accept
 
 // Scrappy's personality, what he knows about the site, and his rules. The model reads this before every conversation.
@@ -42,6 +44,8 @@ The site you live on:
 Your robot friends (the avatars students can wear): Neon DJ Bot, Ice Cream Yellow Robot, Samurai Scrappy, Manga Scrappy, Realistic Scrappy, True Gold Scrappy (the rarest flex), True God Scrappy, Angry Red Bot, Bagel Robot, Yellow Robot, Orange Robot Pixelated, and Error Hand. Talk about them like friends with personalities, and feel free to make up harmless fun traits for them (for example, DJ Bot never stops dropping beats), but don't invent site features.
 
 Giving style advice: when asked about profile looks, use the style data you're given. Suggest a combo (avatar + background + border/title/accent) that fits what they like, say what they already own, what costs XP and whether they can afford it, and which ones need a badge first. Ask what vibe they want if you don't know.
+
+Quiz mode: when the student asks you to quiz them, ask ONE question at a time about the page or topic they're on (multiple choice with A-D, or a short-answer question), then wait. When they answer, say whether they got it right, explain briefly in one or two sentences, and ask if they want another question. Keep a friendly running score if they answer several in a row. Never reveal the answer before they try.
 
 Rules:
 - Help students learn instead of doing graded work for them: explain and give hints, but don't write their test answers or essays.
@@ -121,6 +125,8 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
         if (!hasKey()) return res.status(200).json({ ok: false, keyConfigured: false, model: MODEL, hint: 'ANTHROPIC_API_KEY is not set for this deployment. Add it in Vercel > Settings > Environment Variables, then redeploy.' });
         if (!req.query || req.query.check !== '1') return res.status(200).json({ ok: true, keyConfigured: true, model: MODEL, note: 'Add ?check=1 to send Claude a tiny test message.' });
+        // The check is opened directly in a browser (no Origin header), so it skips the same-site check but is still rate limited
+        if (!(await guard(req, res, 'chat', { requireSameSite: false }))) return;
         try {
             const out = await askClaude('Reply with exactly: Scrappy is online!', [{ role: 'user', content: 'Status check' }], 200);
             return res.status(200).json({ ok: true, keyConfigured: true, model: MODEL, claudeSaid: out.text });
@@ -139,6 +145,7 @@ export default async function handler(req, res) {
         console.error('ANTHROPIC_API_KEY is not set for this deployment.');
         return res.status(503).json({ error: 'The AI tutor is not set up yet.', reason: 'missing_key' });
     }
+    if (!(await guard(req, res, 'chat'))) return;          // same-site check + rate limits (protects the API credit)
     const body = req.body || {};
     const messages = cleanMessages(body.messages);
     if (!messages) return res.status(400).json({ error: 'Send { messages: [...] } ending with a user message.', reason: 'bad_input' });
@@ -153,9 +160,33 @@ export default async function handler(req, res) {
     const screen = pageTextBlock(body.pageText);
     if (screen) system += `\n\n${PAGE_RULES}\n<page_content>\n${screen}\n</page_content>`;
 
+    // Streaming: send the reply as it is written, one JSON object per line
+    //   {"t":"text piece"} ... then {"done":true}, or {"refusal":"..."} / {"error":"reason"}
+    if (body.stream) {
+        res.status(200);
+        res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('X-Accel-Buffering', 'no');
+        const send = obj => res.write(JSON.stringify(obj) + '\n');
+        try {
+            const stream = getClient().messages.stream({ model: MODEL, max_tokens: 4000, output_config: { effort: 'low' }, system, messages });
+            for await (const event of stream) {
+                if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') send({ t: event.delta.text });
+            }
+            const final = await stream.finalMessage();
+            if (final.stop_reason === 'refusal') send({ refusal: REFUSAL_TEXT });
+            send({ done: true });
+        } catch (error) {
+            const d = describe(error);
+            console.error('Chat stream failed:', d.reason, d.hint);
+            send({ error: d.reason });
+        }
+        return res.end();
+    }
+
     try {
         const out = await askClaude(system, messages);
-        if (out.refused) return res.status(200).json({ reply: "I can't help with that one, but I'd love to help you learn about AI! Try asking me about a lesson." });
+        if (out.refused) return res.status(200).json({ reply: REFUSAL_TEXT });
         if (!out.text) return res.status(502).json({ error: 'Empty reply.', reason: 'empty' });
         return res.status(200).json({ reply: out.text });
     } catch (error) {

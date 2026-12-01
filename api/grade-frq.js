@@ -10,6 +10,7 @@
 // falls back to its built-in rubric grader automatically.
 // ============================================================================
 import Anthropic from '@anthropic-ai/sdk';
+import { guard } from './_guard.js';
 
 const MODEL = 'claude-haiku-5-5';   // swap to 'claude-sonnet-5-5' if grading needs more judgment
 
@@ -66,6 +67,7 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Use POST.' });
     }
     if (!hasKey()) { console.error("ANTHROPIC_API_KEY is not set for this deployment."); return res.status(503).json({ error: "The AI grader is not set up yet.", reason: "missing_key" }); }
+    if (!(await guard(req, res, 'grade'))) return;          // same-site check + rate limits (protects the API credit)
     const r = cleanRequest(req.body);
     if (!r) return res.status(400).json({ error: 'Send { task: "grade_frq", question, rubric, maxPoints, answer }.' });
 

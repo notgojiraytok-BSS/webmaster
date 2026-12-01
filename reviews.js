@@ -10,7 +10,7 @@ const Reviews = (() => {
     const LOCAL_KEY = 'ai_portal_reviews_local';      // shared by every account on this device
     const MIN_LEN = 10, MAX_LEN = 280;
     const LABELS = ['', 'Needs work', 'It\'s okay', 'Good', 'Great', 'Loved it!'];
-    let reviews = [], index = 0, timer = 0, paused = false;
+    let reviews = [], index = 0, timer = 0, paused = false, lastSig = '';
 
     // ---- Data -------------------------------------------------------------------------
     // Anything read back from storage is checked before it is shown
@@ -146,10 +146,16 @@ const Reviews = (() => {
         if (!reviews.length) {
             summary.innerHTML = '';
             track.innerHTML = `<div class="review-empty"><strong>No reviews yet.</strong> Be the first cadet to rate the portal from your Profile page.</div>`;
-            dots.innerHTML = ''; wrap.classList.add('is-empty');
+            dots.innerHTML = ''; wrap.classList.add('is-empty'); lastSig = '';
             return;
         }
         wrap.classList.remove('is-empty');
+        // Profile syncs call this often: only rebuild when something visible changed,
+        // otherwise the dots re-animate and the cards lose their hover (the "jitter")
+        const meId = Portal.getActiveUser()?.id || '';
+        const sig = JSON.stringify([reviews, meId, perView()]);
+        if (sig === lastSig && track.querySelector('.review-card')) { go(index, false); return; }
+        lastSig = sig;
         const avg = reviews.reduce((n, r) => n + r.stars, 0) / reviews.length;
         summary.innerHTML = `<span class="rs-score">${avg.toFixed(1)}</span>${starsHTML(avg, 22)}<span class="rs-count">from ${reviews.length} review${reviews.length === 1 ? '' : 's'}</span>`;
         const me = Portal.getActiveUser();
@@ -157,7 +163,8 @@ const Reviews = (() => {
         track.style.setProperty('--per', perView());
         track.classList.toggle('is-few', reviews.length < perView());
         const pages = maxIndex() + 1;
-        dots.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button type="button" class="rc-dot" data-rc="${i}" aria-label="Show reviews from ${i + 1}"></button>`).join('') : '';
+        index = Math.min(index, pages - 1);
+        dots.innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button type="button" class="rc-dot${i === index ? ' active' : ''}" data-rc="${i}" aria-label="Show reviews from ${i + 1}"${i === index ? ' aria-current="true"' : ''}></button>`).join('') : '';
         $$('.rc-arrow', wrap).forEach(b => { b.hidden = pages <= 1; });
         go(index, false);
     }
@@ -170,7 +177,7 @@ const Reviews = (() => {
         const card = $('.review-card', track);
         const step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || 0) : 0;
         track.style.transform = `translateX(${-index * step}px)`;
-        $$('.rc-dot').forEach((d, k) => d.classList.toggle('active', k === index));
+        $$('.rc-dot').forEach((d, k) => { d.classList.toggle('active', k === index); d.toggleAttribute('aria-current', k === index); });
         if (user) restart();
     }
     function restart() {

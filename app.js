@@ -2859,6 +2859,8 @@ const Chatbot = (() => {
         const t = text.toLowerCase();
         if (/^\s*(hi|hello|hey|yo|sup)\b/.test(t)) return `Hi! I'm Scrappy. Ask me anything about the AI Learning Portal's lessons.`;
         if (/\b(thanks|thank you)\b/.test(t)) return `You're welcome! Keep going. Every lesson you finish unlocks something new.`;
+        if (/quiz me/.test(t)) return 'I can quiz you one question at a time when my AI brain is online (on the live site). For now, try the arcade quiz at the bottom of each lesson: it asks 5 questions on that lesson!';
+        if (/\bquiz me\b/.test(t)) return 'I can quiz you one question at a time when my AI brain is online (on the live site). For now, try the arcade quiz at the bottom of each lesson: it asks 5 questions on that lesson!';
         // Progress and leaderboard questions can be answered from the site's own data
         const snap = portalData();
         if (snap && /\b(leaderboard|leading|winning|top player|first place|who is (?:the )?best)\b/.test(t)) {
@@ -2877,28 +2879,76 @@ const Chatbot = (() => {
         return best ? best.a : FALLBACK;
     }
 
-    async function reply(text) {
+    // Friendly answers when the protection limits kick in (see api/_guard.js)
+    const LIMIT_REPLIES = {
+        rate_limited: "Whoa, that's a lot of questions at once! My circuits need a quick breather. Try again in a minute.",
+        daily_limit: "I've answered so many questions today that I hit my daily limit. I'll be back tomorrow!",
+        forbidden_origin: 'I can only chat from the official AI Learning Portal website.'
+    };
+
+    // Asks the AI and streams the answer: onDelta(fullTextSoFar) runs as words arrive
+    async function reply(text, onDelta) {
         if (!CHATBOT_CONFIG.endpoint) return localReply(text);
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), CHATBOT_CONFIG.timeoutMs);
+        let idle = 0;
+        const bump = ms => { clearTimeout(idle); idle = setTimeout(() => ctrl.abort(), ms); };   // gives up if the line goes quiet
+        let got = '';
         try {
+            bump(CHATBOT_CONFIG.timeoutMs);
             const res = await fetch(CHATBOT_CONFIG.endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages: history.slice(-CHATBOT_CONFIG.maxHistory), page: pageContext(), pageText: pageText(), portal: portalData() }),
+                body: JSON.stringify({ stream: true, messages: history.slice(-CHATBOT_CONFIG.maxHistory), page: pageContext(), pageText: pageText(), portal: portalData() }),
                 signal: ctrl.signal
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.reply) throw new Error(data.reason || ('HTTP ' + res.status));
+            const type = res.headers.get('content-type') || '';
+            if (!res.ok || !type.includes('ndjson') || !res.body) {
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.reply) { setMode('live'); return String(data.reply); }
+                throw new Error(data.reason || ('HTTP ' + res.status));
+            }
+            const reader = res.body.getReader(), decoder = new TextDecoder();
+            let buffer = '', refusal = '';
+            for (;;) {
+                bump(20000);
+                const { value, done } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                let nl;
+                while ((nl = buffer.indexOf('\n')) >= 0) {
+                    const line = buffer.slice(0, nl).trim();
+                    buffer = buffer.slice(nl + 1);
+                    if (!line) continue;
+                    let msg;
+                    try { msg = JSON.parse(line); } catch { continue; }
+                    if (msg.t) { got += msg.t; if (onDelta) onDelta(got); }
+                    else if (msg.refusal) refusal = msg.refusal;
+                    else if (msg.error) throw new Error(msg.error);
+                }
+            }
+            const answer = (refusal || got).trim();
+            if (!answer) throw new Error('empty');
             setMode('live');
-            return String(data.reply);
+            return answer;
         } catch (err) {
             const reason = err.name === 'AbortError' ? 'timeout' : err.message;
+            if (got.trim()) return `${got.trim()}\n\n(My connection dropped, so that answer may be cut short.)`;
+            if (LIMIT_REPLIES[reason]) { setMode('offline', reason); return LIMIT_REPLIES[reason]; }
             console.warn(`Ask Scrappy: the AI tutor failed (${reason}), so the built-in tutor answered. Open /api/chat?check=1 on the live site to diagnose.`);
             setMode(reason === 'missing_key' ? 'nokey' : 'offline', reason);
             return localReply(text);
-        } finally { clearTimeout(timer); }
+        } finally { clearTimeout(idle); }
     }
+
+    // ---- The conversation is kept for this browser tab (per profile) until "Clear" ----
+    const saveKey = () => `scrappy_chat:${Portal.getActiveUser()?.id || 'guest'}`;
+    const saveChat = () => { try { sessionStorage.setItem(saveKey(), JSON.stringify(history.slice(-30))); } catch { /* storage blocked */ } };
+    const loadChat = () => {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(saveKey()));
+            return Array.isArray(saved) ? saved.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').slice(-30) : [];
+        } catch { return []; }
+    };
 
     // The label under "Scrappy Bot" says honestly which brain is answering
     const MODES = {
@@ -2958,10 +3008,13 @@ const Chatbot = (() => {
         return node;
     }
 
-    function greet() {
+    // fresh = true (the Clear button) starts over; otherwise the saved conversation comes back
+    function greet(fresh) {
         $('#chat-log').innerHTML = '';
-        history = [];
-        addMessage('bot', `Hi, I'm Scrappy! Ask me about anything in the six modules, from machine learning to prompt engineering to AI ethics. I can also explain the page you're on.`, 'happy');
+        if (fresh) { try { sessionStorage.removeItem(saveKey()); } catch { /* storage blocked */ } }
+        history = fresh ? [] : loadChat();
+        addMessage('bot', `Hi, I'm Scrappy! Ask me about anything in the six modules, from machine learning to prompt engineering to AI ethics. I can also explain the page you're on, or quiz you on it.`, 'happy');
+        history.forEach(m => addMessage(m.role === 'user' ? 'user' : 'bot', m.content, 'idle'));
     }
 
     async function send(text) {
@@ -2971,21 +3024,35 @@ const Chatbot = (() => {
         $('#chat-send').disabled = true;
         addMessage('user', text);
         history.push({ role: 'user', content: text });
+        saveChat();
         store.set('questionsAsked', store.get('questionsAsked', 0) + 1);
         checkRewards();
-        // Thinking: the light-bulb Scrappy appears while the answer is on its way
+        // Thinking: the light-bulb Scrappy appears until the first words arrive
+        const log = $('#chat-log'), started = Date.now();
         setAvatar('thinking');
         const thinking = document.createElement('div');
         thinking.className = 'msg-row bot thinking-row';
         thinking.innerHTML = `<img class="msg-avatar thinking" src="${POSES.thinking}" alt=""><div class="msg bot"><span class="thinking-label">Scrappy is thinking</span><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
         thinking.setAttribute('aria-label', 'Scrappy is thinking');
-        $('#chat-log').appendChild(thinking);
-        $('#chat-log').scrollTop = $('#chat-log').scrollHeight;
-        const [answer] = await Promise.all([reply(text), new Promise(r => setTimeout(r, 600))]);
-        thinking.remove();
-        setAvatar('idle');
-        addMessage('bot', answer, 'idle');
+        log.appendChild(thinking);
+        log.scrollTop = log.scrollHeight;
+        let bubble = null;
+        const showSoFar = full => {
+            if (!bubble) { thinking.remove(); setAvatar('idle'); bubble = addMessage('bot', '', 'idle').querySelector('.msg'); bubble.setAttribute('aria-busy', 'true'); }
+            bubble.textContent = full;
+            log.scrollTop = log.scrollHeight;
+        };
+        const answer = await reply(text, showSoFar);
+        if (bubble) { bubble.textContent = answer; bubble.removeAttribute('aria-busy'); }
+        else {
+            const wait = 500 - (Date.now() - started);          // a short pause so instant answers still feel natural
+            if (wait > 0) await new Promise(r => setTimeout(r, wait));
+            thinking.remove(); setAvatar('idle');
+            addMessage('bot', answer, 'idle');
+        }
+        log.scrollTop = log.scrollHeight;
         history.push({ role: 'assistant', content: answer });
+        saveChat();
         busy = false;
         $('#chat-send').disabled = false;
         $('#chat-input').focus();

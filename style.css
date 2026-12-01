@@ -2511,3 +2511,14 @@ html.paper-theme .dg .hole { fill: var(--paper); }
 html.paper-theme .dg .ar { stroke: var(--ink); }
 html.paper-theme .dg .ah { fill: var(--ink); }
 html.paper-theme .dd-fold.train { background: #e0f2fe; color: var(--ink); }
+
+/* References: lesson sources (APA list inside each card) */
+.ref-intro { color: #94a3b8; margin: -4px 0 16px; }
+.ref-card ul.ref-list { display: block; margin: 0; padding-left: 18px; font-size: .88rem; line-height: 1.55; }
+.ref-card ul.ref-list li { margin: 0 0 8px; padding-left: 4px; }
+.ref-card ul.ref-list li:last-child { margin-bottom: 0; }
+.lesson-sources .ref-card { scroll-margin-top: 110px; }
+.lesson-sources .ref-card:target { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb),.35); }
+.dd-sources { margin: 26px 0 0; padding-top: 14px; border-top: 1px solid rgba(var(--accent-rgb),.2); font-size: .9rem; }
+.dd-sources a { color: var(--text-accent); font-weight: 700; text-decoration: none; }
+.dd-sources a:hover { text-decoration: underline; }
