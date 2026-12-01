@@ -57,7 +57,7 @@ const Reviews = (() => {
         const old = [...readLocal(), ...legacyCloud].filter(valid).find(r => r.userId === u.id);
         if (!old) return;
         u.review = { stars: old.stars, text: String(old.text).slice(0, MAX_LEN), date: old.date || new Date().toISOString(), edited: !!old.edited };
-        Portal.saveProfile(u);
+        Portal.saveProfile(u, ['review']);
     }
 
     function load() {
@@ -88,7 +88,7 @@ const Reviews = (() => {
         const prev = mine();
         u.review = { stars, text: text.slice(0, MAX_LEN), date: new Date().toISOString(), edited: !!prev };
         clearLegacy(u.id);
-        await Portal.saveProfile(u);   // shows its own warning if the cloud save fails
+        await Portal.saveProfile(u, ['review']);   // shows its own warning if the cloud save fails
         sync();
         toast(prev ? 'Review updated. Thank you!' : 'Thanks for your review! It is now on the Home page.', 'success');
         FX.play('collect');
@@ -100,7 +100,7 @@ const Reviews = (() => {
         if (!u || !mine()) return;
         u.review = null;
         clearLegacy(u.id);
-        await Portal.saveProfile(u);
+        await Portal.saveProfile(u, ['review']);
         sync();
         toast('Your review was removed.', 'info');
     }

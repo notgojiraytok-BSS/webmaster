@@ -2600,3 +2600,8 @@ html[data-theme="bg_default"] #active-profile-view:is(:not([class*="theme-bg_"])
    from under the mouse, flicker between states, and shake the rings. The glow and border stay. */
 #active-profile-view .shop-item:hover, #active-profile-view .directory-row:hover, #active-profile-view .reward-card.unlocked:hover,
 .directory-row.clickable:hover, .directory-row.clickable:focus-visible, .reward-card:hover, .shop-item:hover { transform: none; }
+
+/* References: AI Usage Notice */
+.ai-notice .ref-card p { margin: 0 0 12px; }
+.ai-notice-list { margin: 0 0 14px; padding-left: 20px; line-height: 1.6; font-size: .92rem; }
+.ai-notice-list li { margin-bottom: 6px; }

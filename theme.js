@@ -149,6 +149,9 @@ const PortalTheme = (() => {
         const CELL = 18;
         let drops = [];
         onResize = () => {
+            // The site also fires "resize" when layouts shift (chat panel, carousel); resetting the
+            // canvas then wiped the rain, so only rebuild when the window size really changed
+            if (canvas.width === window.innerWidth && canvas.height === window.innerHeight && drops.length) return;
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             drops = Array.from({ length: Math.ceil(canvas.width / CELL) }, () => Math.random() * -40);
@@ -178,6 +181,9 @@ const PortalTheme = (() => {
     function apply(key) {
         const k = has(key) ? key : 'bg_default';
         const root = document.documentElement;
+        // Already showing this theme: do nothing. Profile syncs call this often, and re-applying
+        // restyled the whole page each time, which made animated backgrounds stutter.
+        if (root.dataset.theme === k && document.getElementById('global-bg')?.dataset.bg === k) return;
         Object.entries(variables(k)).forEach(([name, value]) => root.style.setProperty(name, value));
         root.dataset.theme = k;
         let layer = document.getElementById('global-bg');

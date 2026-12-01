@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>References &amp; Documentation - AI Learning Portal</title>
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-    <link rel="stylesheet" href="style.css?v=46">
+    <link rel="stylesheet" href="style.css?v=47">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Boldonse&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Shippori+Mincho:wght@700;800&family=Patrick+Hand&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body data-page="references">
-    <script src="theme.js?v=46"></script>
+    <script src="theme.js?v=47"></script>
 
     <nav class="navbar" aria-label="Main navigation">
         <a class="logo" href="index.html#home">AI Portal</a>
@@ -174,10 +174,10 @@
             <div class="ref-card">
                 <p style="margin-bottom:10px;">This section documents GenAI usage for this project:</p>
                 <ul>
-                    <li><strong>AI Tools Used:</strong> ChatGPT for concept explanations, Claude for code debugging support.</li>
-                    <li><strong>Purpose:</strong> Ideation, outline generation, and layout architecture assistance.</li>
-                    <li><strong>Ethics:</strong> All code and content has been reviewed, modified, and verified independently.</li>
-                    <li><strong>Reflection:</strong> The AI assisted in structuring modular components and providing syntax guidance, but all final content and design decisions were made by the student team.</li>
+                    <li><strong>AI Tools Used:</strong> Claude (Anthropic) was our main AI tool, for code, content, and debugging. Gemini was used for debugging before Claude was introduced, and to help find sources.</li>
+                    <li><strong>Purpose:</strong> Building hard-to-code features, drafting lesson content and questions, organizing the code into files, and debugging.</li>
+                    <li><strong>Ethics:</strong> All AI-assisted code and content was reviewed, edited, and tested by our team. A file-by-file breakdown is in the AI Usage Notice below.</li>
+                    <li><strong>Reflection:</strong> Our team designed the website and built its foundation by hand. Claude contributed both code and content on top of that foundation, and we directed, reviewed, and edited its work.</li>
                 </ul>
                 <!-- Export the completed official form (4 pages max) to forms/Resources_and_AI_Reflection.pdf -->
                 <div class="pdf-actions">
@@ -187,9 +187,32 @@
                 <iframe class="pdf-frame" src="forms/Resources_and_AI_Reflection.pdf" title="Completed Resources and AI Reflection (PDF)"></iframe>
             </div>
         </section>
+
+        <section class="ai-notice" id="ai-notice" aria-labelledby="h-ai-notice">
+            <h2 id="h-ai-notice">AI Usage Notice</h2>
+            <div class="ref-card">
+                <p>Claude AI was our main AI tool. It was used for several parts of this project that would otherwise have been impossible to finish on time, and it contributed both <strong>code and content</strong> (for example, lesson Deep Dives, quiz and written-response question drafts, and citation lists). It fixed many issues and was our primary debugging tool. Claude was only introduced in the last 4 days of the project; before that, Gemini was used for debugging. Most frameworks were made by hand, including the base website, which was built before Claude. The rundown below explains our AI usage file by file.</p>
+                <ul class="ai-notice-list">
+                    <li><strong>app.js:</strong> A mix of human-made code and Claude debugging. Mostly built through human trial and error, with Claude elements for hard-to-code features.</li>
+                    <li><strong>deepdives.js:</strong> Mostly created by Claude, both the code and the lesson content (reading, diagrams, and activities), with code elements hand-picked by the team. It is a recent addition.</li>
+                    <li><strong>exams.js:</strong> Claude suggested moving the exams from app.js into their own file and made the transfer and the linkage. Most exams were hand-coded, but question types and answers were suggested by Claude. The written-response (FRQ) bank and the AI grading system were created with Claude, and we rewrote the prompts to better fit our lessons.</li>
+                    <li><strong>games.js:</strong> A mix of AI-made and human-designed games. Rocket, Pirate Cannon, and Block Blast were made with AI, then edited and recoded by hand (which caused bugs that Claude later helped fix). The other games were created with Claude, with human editing of sound effects and particle effects.</li>
+                    <li><strong>icons.js:</strong> Coded by Claude. It turns emoji into custom icons. Checked by the team.</li>
+                    <li><strong>index.html:</strong> Hand-coded, with Claude debugging. Claude built the review carousel, the mobile app section, and the footer update. The Ask Scrappy chat panel was built with Claude and then edited by our team to fix issues.</li>
+                    <li><strong>api/ folder (chat.js, grade-frq.js, _guard.js):</strong> Written by Claude: the server code that connects the Ask Scrappy chatbot and the written-response grader to the Claude API, and protects our API credit with rate limits.</li>
+                    <li><strong>package.json:</strong> Created by Claude for the Firebase and API systems.</li>
+                    <li><strong>layouts.js:</strong> Both Claude and human code. Flip cards and data sets are human-made; data and technical visuals are by Claude.</li>
+                    <li><strong>references.html:</strong> The original foundation and design were built by hand. Citations in the Sources List were generated with an MLA citation generator, and Gemini helped find the websites. Claude drafted the Lesson Sources section and the Claude API and Vercel cards, and our team edited the card styling.</li>
+                    <li><strong>reviews.js:</strong> Mostly hand-coded within our Firebase system, with Claude systems added to fix bugs and build an accurate carousel. The home page module is by Claude.</li>
+                    <li><strong>style.css:</strong> Both Claude and human code. Most default icons are human-coded; themes were made by both, with Claude debugging.</li>
+                    <li><strong>theme.js:</strong> All non-animated backgrounds were coded by hand, with Claude polish and gradients. All animated backgrounds were coded by Claude.</li>
+                </ul>
+                <p><strong>Overall:</strong> Claude contributed both code and content. It suggested splitting certain features into individual JavaScript files for organization, and we allowed it to make these transfers, but most of the content was unchanged. Claude was our primary debugger, fixing indentation and JavaScript errors.</p>
+            </div>
+        </section>
     </main>
 
-    <script src="icons.js?v=46"></script>
+    <script src="icons.js?v=47"></script>
     <script>
         (function () {
             var t = document.getElementById('nav-toggle'), l = document.getElementById('nav-links');

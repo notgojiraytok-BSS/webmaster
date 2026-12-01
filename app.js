@@ -2040,24 +2040,43 @@ const Portal = (() => {
         lessonsDone: lessonsDoneCount()
     });
 
-    // Saves the profile only if its progress summary is out of date. Returns true if it saved.
+    // The progress summary only ever grows: badges are combined and counts take the higher value.
+    // Each browser keeps its own lesson progress, so two places signed in to one profile (a phone and
+    // a laptop, or two tabs) used to overwrite each other's summary in a loop, and the screen jittered.
+    const PROGRESS_FIELDS = ['badges', 'modulesDone', 'lessonsDone'];
+    function mergedProgress(u) {
+        const s = progressSnapshot();
+        const cloudBadges = Array.isArray(u.badges) ? u.badges.filter(id => BADGE_MAP.has(id)) : [];
+        return {
+            badges: [...new Set([...cloudBadges, ...s.badges])].sort(),
+            modulesDone: Math.max(Number(u.modulesDone) || 0, s.modulesDone),
+            lessonsDone: Math.max(Number(u.lessonsDone) || 0, s.lessonsDone)
+        };
+    }
+
+    // Saves the profile only if this browser adds something new to its progress summary. Returns true if it saved.
     function syncProfile() {
         const u = getActiveUser();
         if (!u) return false;
-        const snap = progressSnapshot();
+        const merged = mergedProgress(u);
+        const current = { badges: Array.isArray(u.badges) ? [...u.badges].sort() : u.badges, modulesDone: u.modulesDone, lessonsDone: u.lessonsDone };
         const certMissing = !!savedCertificates()[u.id] && !validCertificate(u.certificate);
-        if (!certMissing && JSON.stringify(snap) === JSON.stringify({ badges: u.badges, modulesDone: u.modulesDone, lessonsDone: u.lessonsDone })) return false;
-        persist(u);
+        if (!certMissing && JSON.stringify(merged) === JSON.stringify(current)) return false;
+        Object.assign(u, merged);
+        persist(u, PROGRESS_FIELDS);
         return true;
     }
 
-    async function persist(user) {
+    // Saves a profile. fields: only these fields are written to the cloud (for example ['equipped']),
+    // so a stale copy of the profile open somewhere else can never undo an unrelated change.
+    // Without fields the whole profile is written (new profiles and starter profiles).
+    async function persist(user, fields) {
         // Developer Mode never saves your own profile (other profiles, like the starter seeds, still save)
         if (devMode() && user.id === localStorage.getItem(ID_KEY)) { refreshUI(); return; }
         if (user.id === localStorage.getItem(ID_KEY)) {
-            Object.assign(user, progressSnapshot());
+            if (!fields) Object.assign(user, mergedProgress(user));
             const cert = savedCertificates()[user.id];
-            if (cert && !validCertificate(user.certificate)) user.certificate = cert;
+            if (cert && !validCertificate(user.certificate)) { user.certificate = cert; if (fields) fields = [...fields, 'certificate']; }
         }
         PortalSecurity.validateUserMetrics(user);
         const i = dir.findIndex(u => u.id === user.id);
@@ -2065,7 +2084,8 @@ const Portal = (() => {
         store.set(LOCAL_KEY, dir);
         refreshUI();
         if (db) {
-            try { await db.collection('cadets').doc(user.id).set(user, { merge: true }); }
+            const data = fields ? Object.fromEntries(fields.filter(f => user[f] !== undefined).map(f => [f, user[f]])) : user;
+            try { await db.collection('cadets').doc(user.id).set(data, { merge: true }); }
             catch (err) { console.error('Cloud save failed:', err); toast('Cloud save failed. Your progress is kept on this device.', 'error'); }
         }
     }
@@ -2117,7 +2137,7 @@ const Portal = (() => {
         u.xp = (Number(u.xp) || 0) + xp;
         const capped = Math.min(50000, Math.round(score));     // combo multipliers can push past the cap
         if (capped > (u.scores[game] || 0)) u.scores[game] = capped;
-        persist(u);
+        persist(u, ['xp', 'scores']);
         return true;
     }
 
@@ -2130,7 +2150,7 @@ const Portal = (() => {
         if ((user.xp || 0) < item.cost) { toast(`Not enough XP. You need ${item.cost} XP but have ${user.xp || 0}.`, 'warn'); return; }
         user.xp -= item.cost;
         user.unlocks.push(key);
-        persist(user);
+        persist(user, ['xp', 'unlocks']);
         toast(`Unlocked ${item.name}!`, 'success');
     }
 
@@ -2143,7 +2163,7 @@ const Portal = (() => {
             if (key !== 'bg_default') store.set('usedBackground', true);
             toast('Background applied across the whole portal.', 'success');
         }
-        persist(user);
+        persist(user, ['avatar', 'background']);
         checkRewards();
     }
 
@@ -2170,7 +2190,7 @@ const Portal = (() => {
             // Unequip stores '' (not delete) because Firestore merge saves keep deleted keys
             user.equipped = { ...user.equipped, [reward.type]: on ? '' : id };
         }
-        persist(user);
+        persist(user, ['background', 'equipped']);
         toast(`${reward.name} ${on ? 'unequipped' : 'equipped'}.`, 'success');
         checkRewards();
         $(`#active-profile-view [data-reward="${id}"]`)?.focus({ preventScroll: true });
@@ -2317,7 +2337,7 @@ const Portal = (() => {
         user.background = on ? 'bg_grandmaster' : 'bg_default';
         user.equipped = { ...user.equipped, title: on ? 'title_ai_grandmaster' : '', cursor: on ? 'cursor_grandmaster' : '' };
         if (on) store.set('usedBackground', true);
-        persist(user);
+        persist(user, ['background', 'equipped']);
         toast(on ? 'Grandmaster set equipped.' : 'Grandmaster set unequipped.', 'success');
         checkRewards();
         $('[data-ultimate-all]')?.focus({ preventScroll: true });
@@ -2328,7 +2348,7 @@ const Portal = (() => {
         const u = getActiveUser();
         if (!u) return false;
         u.xp = (Number(u.xp) || 0) + xp;
-        persist(u);
+        persist(u, ['xp']);
         return true;
     }
 
@@ -2451,7 +2471,7 @@ const Portal = (() => {
         const best = bossTime(u);
         if (best && best <= ms) return false;
         u.bossTime = Math.round(ms);
-        persist(u);
+        persist(u, ['bossTime']);
         return true;
     }
     const findCat = key => { const cats = boardCats(); return cats.find(c => c.key === key) || cats[0]; };
@@ -2795,7 +2815,7 @@ const Portal = (() => {
             if (name && dir.some(u => u.id !== user.id && u.username.toLowerCase() === name.toLowerCase())) { toast('That callsign is taken.', 'warn'); return; }
             if (name) user.username = name;
             if (bio) user.bio = bio;
-            persist(user);
+            persist(user, ['username', 'bio']);
             $('#edit-username-input').value = ''; $('#edit-bio-input').value = '';
             toast('Profile updated!', 'success');
         });
@@ -2826,7 +2846,7 @@ const Portal = (() => {
             const rw = e.target.closest('[data-reward]'); if (rw) return toggleReward(rw.dataset.reward);
             const all = e.target.closest('[data-ultimate-all]'); if (all) return setUltimate(all.dataset.ultimateAll === 'on');
             const av = e.target.closest('[data-set-avatar]');
-            if (av) { const u = getActiveUser(); if (u) { u.avatar = av.dataset.setAvatar; persist(u); toast('Avatar equipped.', 'success'); } }
+            if (av) { const u = getActiveUser(); if (u) { u.avatar = av.dataset.setAvatar; persist(u, ['avatar']); toast('Avatar equipped.', 'success'); } }
         });
         // Arrow keys move between the profile tabs
         $('.profile-tabs')?.addEventListener('keydown', e => {
