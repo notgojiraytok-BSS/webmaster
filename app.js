@@ -31,6 +31,14 @@ try {
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+// Replaces an element's HTML only when it actually changed. Lists that are redrawn on every
+// profile sync use this, so animated avatar rings don't restart (which looked like a jitter).
+function setHTML(el, html) {
+    if (!el || el.__html === html) return false;
+    el.__html = html;
+    el.innerHTML = html;
+    return true;
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function shuffle(arr) {
@@ -2208,11 +2216,11 @@ const Portal = (() => {
                 </div>`;
         };
         const cats = UNLOCK_CATEGORIES.filter(c => shopCat === 'all' || c.key === shopCat);
-        root.innerHTML = cats.map(c => {
+        setHTML(root, cats.map(c => {
             // Locked first within a category is noisy; show what you can get soonest: owned last, cheapest first
             const list = items.filter(i => i.cat === c.key).sort((a, b) => (a.owned - b.owned) || ((a.cost || 0) - (b.cost || 0)));
             return list.length ? `<h3 class="locker-group-title">${c.icon} ${c.label} <small>${count(c.key)}</small></h3><div class="reward-grid">${list.map(card).join('')}</div>` : '';
-        }).join('');
+        }).join(''));
     }
 
     function renderInventory(user) {
@@ -2224,14 +2232,14 @@ const Portal = (() => {
         const worn = cat => owned.find(i => i.cat === cat && i.on);
         const slot = (label, item, fallback = 'None') => `<div class="loadout-slot"><span>${label}</span><strong>${item ? esc(item.name) : fallback}</strong></div>`;
         const avatar = worn('avatar');
-        $('#loadout').innerHTML = `
+        setHTML($('#loadout'), `
             <img class="loadout-avatar" src="${esc(user.avatar)}" alt="">
             ${slot('Avatar', avatar, 'Custom')}${slot('Background', worn('bg'), 'Default Dark')}${slot('Border', worn('border'))}
             ${slot('Title', worn('title'))}${slot('Accent', worn('accent'))}${slot('Chat Badge', worn('chat'))}${slot('Effect', worn('cursor'))}
-            ${certificateFor(user) || devMode() ? `<button type="button" class="btn-cyan-primary" data-ultimate-all="${REWARDS.filter(r => r.ultimate).every(r => isEquipped(user, r)) ? 'off' : 'on'}">👑 ${REWARDS.filter(r => r.ultimate).every(r => isEquipped(user, r)) ? 'Unequip' : 'Equip'} Grandmaster Set</button>` : ''}`;
+            ${certificateFor(user) || devMode() ? `<button type="button" class="btn-cyan-primary" data-ultimate-all="${REWARDS.filter(r => r.ultimate).every(r => isEquipped(user, r)) ? 'off' : 'on'}">👑 ${REWARDS.filter(r => r.ultimate).every(r => isEquipped(user, r)) ? 'Unequip' : 'Equip'} Grandmaster Set</button>` : ''}`);
         // Categories with nothing owned yet collapse into one line at the end
         const empty = UNLOCK_CATEGORIES.filter(c => !owned.some(i => i.cat === c.key));
-        root.innerHTML = UNLOCK_CATEGORIES.filter(c => !empty.includes(c)).map(c => {
+        setHTML(root, UNLOCK_CATEGORIES.filter(c => !empty.includes(c)).map(c => {
             const list = owned.filter(i => i.cat === c.key);
             const body = `<div class="reward-grid">${list.map(item => `
                     <div class="reward-card unlocked${item.on ? ' equipped' : ''}">
@@ -2242,7 +2250,7 @@ const Portal = (() => {
             return `<h3 class="locker-group-title">${c.icon} ${c.label} <small>${list.length}</small></h3>${body}`;
         }).join('') + (empty.length ? `
             <div class="inventory-empty"><span>Not unlocked yet:</span>${empty.map(c =>
-                `<button type="button" class="shop-filter" data-ptab="shop" data-shop-jump="${c.key}">${c.icon} ${c.label}</button>`).join('')}</div>` : '');
+                `<button type="button" class="shop-filter" data-ptab="shop" data-shop-jump="${c.key}">${c.icon} ${c.label}</button>`).join('')}</div>` : ''));
     }
 
     // Fast-track buttons at the top of the profile switch panels (remembered for this visit)
@@ -2415,9 +2423,9 @@ const Portal = (() => {
         // Ranks are worked out before searching, so a search never changes anyone's rank
         const rows = ranked(cat).map((u, i) => [u, i + 1])
             .filter(([u]) => u.username.toLowerCase().includes(q) || String(u.bio || '').toLowerCase().includes(q));
-        list.innerHTML = rows.length
+        setHTML(list, rows.length
             ? rows.map(([u, rank]) => boardRow(u, rank, cat, me)).join('')
-            : `<p class="empty-note">No cadets found${q ? ` matching "${esc(q)}"` : ''}.</p>`;
+            : `<p class="empty-note">No cadets found${q ? ` matching "${esc(q)}"` : ''}.</p>`);
     }
 
     function renderDashboardBoard() {
@@ -2429,8 +2437,8 @@ const Portal = (() => {
         const mine = me && all.find(([u]) => u.id === me.id);
         if (mine && mine[1] > DASH_LIMIT) rows.push(mine);
         const focused = document.activeElement?.closest?.('#dash-leaderboard [data-inspect]')?.dataset.inspect;
-        list.innerHTML = rows.length ? rows.map(([u, rank]) => boardRow(u, rank, cat, me)).join('') : '<p class="empty-note">No cadets yet. Create a profile to claim the top spot!</p>';
-        if (focused) $$('[data-inspect]', list).find(el => el.dataset.inspect === focused)?.focus({ preventScroll: true });
+        const changed = setHTML(list, rows.length ? rows.map(([u, rank]) => boardRow(u, rank, cat, me)).join('') : '<p class="empty-note">No cadets yet. Create a profile to claim the top spot!</p>');
+        if (changed && focused) $$('[data-inspect]', list).find(el => el.dataset.inspect === focused)?.focus({ preventScroll: true });
     }
 
     function buildBoardTabs() {
