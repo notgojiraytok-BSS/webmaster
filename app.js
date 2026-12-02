@@ -1974,18 +1974,18 @@ const PortalSecurity = (() => {
 })();
 
 const SHOP = [
-    { key: 'bg_electric_blue', type: 'bg', name: 'Electric Blue Background', desc: 'Sleek electric blue theme.', cost: 50, img: 'images/Designer (5).png' },
-    { key: 'avatar_pixel_orange', type: 'avatar', name: 'Orange Robot Pixelated', desc: 'Retro 8-bit bot avatar.', cost: 250, img: 'images/Designer (4).png' },
-    { key: 'avatar_realistic_scrappy', type: 'avatar', name: 'Realistic Scrappy', desc: 'High-res mascot avatar.', cost: 300, img: 'images/Neon Cyan Floating Robot Mascot.png' },
-    { key: 'avatar_true_gold_scrappy', type: 'avatar', name: 'True Gold Scrappy', desc: 'The ultimate status flex avatar.', cost: 9999, img: 'images/Radiant Golden Robot Mascot Portrait.png', tier: 'gold' },
-    { key: 'avatar_error_hand', type: 'avatar', name: 'Error Hand Avatar', desc: 'System glitch aesthetic.', cost: 150, img: 'images/Glitch Eye Cybernetic Hand.png' },
-    { key: 'avatar_yellow_robot', type: 'avatar', name: 'Yellow Robot', desc: 'Classic designer bot avatar.', cost: 50, img: 'images/Glossy Yellow Robot Mascot Avatar.png' },
-    { key: 'avatar_bagel_robot', type: 'avatar', name: 'Bagel Robot', desc: 'Carb-powered mechanical unit.', cost: 250, img: 'images/generate_image_01.png' },
-    { key: 'bg_robot_painting', type: 'bg', name: 'Robot Painting BG', desc: 'Artistic mechanical backdrop.', cost: 250, img: 'images/Untitled Design (2).png' },
-    { key: 'bg_true_gold', type: 'bg', name: 'True Gold Background', desc: 'Pure luxury profile aesthetic.', cost: 1000, img: 'images/generate_image_02.png', tier: 'gold' },
-    { key: 'bg_deep_space', type: 'bg', name: 'Deep Space Background', desc: 'Cosmic starfield theme.', cost: 100, img: 'images/generate_a_flat_front-facing_full-bleed_deep_space_cosmic_ba.jpg' },
+    { key: 'bg_electric_blue', type: 'bg', name: 'Electric Blue Background', desc: 'Sleek electric blue theme.', cost: 50, img: 'images/Designer (5).webp' },
+    { key: 'avatar_pixel_orange', type: 'avatar', name: 'Orange Robot Pixelated', desc: 'Retro 8-bit bot avatar.', cost: 250, img: 'images/Designer (4).webp' },
+    { key: 'avatar_realistic_scrappy', type: 'avatar', name: 'Realistic Scrappy', desc: 'High-res mascot avatar.', cost: 300, img: 'images/Neon Cyan Floating Robot Mascot.webp' },
+    { key: 'avatar_true_gold_scrappy', type: 'avatar', name: 'True Gold Scrappy', desc: 'The ultimate status flex avatar.', cost: 9999, img: 'images/Radiant Golden Robot Mascot Portrait.webp', tier: 'gold' },
+    { key: 'avatar_error_hand', type: 'avatar', name: 'Error Hand Avatar', desc: 'System glitch aesthetic.', cost: 150, img: 'images/Glitch Eye Cybernetic Hand.webp' },
+    { key: 'avatar_yellow_robot', type: 'avatar', name: 'Yellow Robot', desc: 'Classic designer bot avatar.', cost: 50, img: 'images/Glossy Yellow Robot Mascot Avatar.webp' },
+    { key: 'avatar_bagel_robot', type: 'avatar', name: 'Bagel Robot', desc: 'Carb-powered mechanical unit.', cost: 250, img: 'images/generate_image_01.webp' },
+    { key: 'bg_robot_painting', type: 'bg', name: 'Robot Painting BG', desc: 'Artistic mechanical backdrop.', cost: 250, img: 'images/Untitled Design (2).webp' },
+    { key: 'bg_true_gold', type: 'bg', name: 'True Gold Background', desc: 'Pure luxury profile aesthetic.', cost: 1000, img: 'images/generate_image_02.webp', tier: 'gold' },
+    { key: 'bg_deep_space', type: 'bg', name: 'Deep Space Background', desc: 'Cosmic starfield theme.', cost: 100, img: 'images/generate_a_flat_front-facing_full-bleed_deep_space_cosmic_ba.webp' },
     { key: 'bg_scrappy_console', type: 'bg', name: 'Scrappy on Console BG', desc: 'Arcade workstation setup.', cost: 150, img: 'images/b649ac97-d785-4643-951c-191279da5b6b.jpg' },
-    { key: 'avatar_true_god_scrappy', type: 'avatar', name: 'True God Scrappy', desc: 'Ascended mascot form.', cost: 350, img: 'images/generate_image_01 (1).png', tier: 'purple' },
+    { key: 'avatar_true_god_scrappy', type: 'avatar', name: 'True God Scrappy', desc: 'Ascended mascot form.', cost: 350, img: 'images/generate_image_01 (1).webp', tier: 'purple' },
     { key: 'avatar_angry_red_bot', type: 'avatar', name: 'Angry Red Bot', desc: 'Overheated, steaming and furious. Do not poke.', cost: 75, img: 'images/avatar_angry_red_bot.svg' },
     { key: 'avatar_dj_bot', type: 'avatar', name: 'Neon DJ Bot', desc: 'Drops beats, not packets.', cost: 125, img: 'images/avatar_dj_bot.jpg' },
     { key: 'avatar_icecream_robot', type: 'avatar', name: 'Ice Cream Yellow Robot', desc: 'Brain freeze, but make it cute.', cost: 200, img: 'images/avatar_icecream_robot.jpg' },
@@ -1996,7 +1996,11 @@ const SHOP = [
     { key: 'bg_lofi', type: 'bg', name: 'Lofi Scrappy (Animated)', desc: 'Rainy night, fairy lights and Scrappy vibing to beats. Soft rounded study theme.', cost: 850, img: 'images/bg_lofi.svg' }
 ];
 const AVATAR_MAP = Object.fromEntries(SHOP.filter(i => i.type === 'avatar').map(i => [i.key, i.img]));
-const STARTER_AVATARS = ['images/Designer (1).png', 'images/Designer (2).png', 'images/Designer (3).png'];
+const STARTER_AVATARS = ['images/Designer (1).webp', 'images/Designer (2).webp', 'images/Designer (3).webp'];
+// The avatar art used to be 1-2 MB PNGs and is now small WebP copies. Saved profiles and reviews
+// still hold the old .png paths, so point those at the WebP versions (the PNGs stay as originals).
+const WEBP_ART = /^images\/(Designer \([1-5]\)|Glitch Eye Cybernetic Hand|Glossy Yellow Robot Mascot Avatar|Neon Cyan Floating Robot Mascot|Radiant Golden Robot Mascot Portrait|generate_image_01(?: \(1\))?)\.png$/;
+const upgradeArt = src => (typeof src === 'string' ? src.replace(WEBP_ART, 'images/$1.webp') : src);
 
 const Portal = (() => {
     const ID_KEY = 'ai_portal_active_user_id', LOCAL_KEY = 'ai_portal_local_directory';
@@ -2006,8 +2010,8 @@ const Portal = (() => {
     const DASH_LIMIT = 10;
 
     const SEEDS = [
-        { id: 'seed_1', username: 'NovaPrime', bio: 'Neural network architect & laser ace', avatar: 'images/Designer (1).png', background: 'bg_default', xp: 650, scores: { rocket: 1420, blockblast: 980, pirate: 1100 }, unlocks: ['bg_default'] },
-        { id: 'seed_2', username: 'ByteRunner', bio: 'Prompt engineering speedrunner', avatar: 'images/Designer (2).png', background: 'bg_default', xp: 480, scores: { rocket: 1150, blockblast: 1240, pirate: 890 }, unlocks: ['bg_default'] }
+        { id: 'seed_1', username: 'NovaPrime', bio: 'Neural network architect & laser ace', avatar: 'images/Designer (1).webp', background: 'bg_default', xp: 650, scores: { rocket: 1420, blockblast: 980, pirate: 1100 }, unlocks: ['bg_default'] },
+        { id: 'seed_2', username: 'ByteRunner', bio: 'Prompt engineering speedrunner', avatar: 'images/Designer (2).webp', background: 'bg_default', xp: 480, scores: { rocket: 1150, blockblast: 1240, pirate: 890 }, unlocks: ['bg_default'] }
     ];
 
     function normalize(d) {
@@ -2018,6 +2022,7 @@ const Portal = (() => {
         d.equipped = d.equipped && typeof d.equipped === 'object' ? d.equipped : {};
         // These three avatars switched from drawn SVGs to painted art; carry over anyone already wearing one
         if (typeof d.avatar === 'string') d.avatar = d.avatar.replace(/^images\/(avatar_(?:dj_bot|icecream_robot|samurai_scrappy))\.svg$/, 'images/$1.jpg');
+        d.avatar = upgradeArt(d.avatar);
         d.username = String(d.username || 'Cadet');
         return d;
     }

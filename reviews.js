@@ -16,7 +16,7 @@ const Reviews = (() => {
     // Anything read back from storage is checked before it is shown
     const valid = r => r && typeof r.userId === 'string' && typeof r.username === 'string' && typeof r.text === 'string'
         && Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 5 && r.text.length <= MAX_LEN + 20;
-    const safeAvatar = src => (typeof src === 'string' && /^images\/[\w ().-]+\.(png|jpe?g|svg|webp)$/i.test(src) ? src : 'images/scrappy_sm.webp');
+    const safeAvatar = src => (typeof src === 'string' && /^images\/[\w ().-]+\.(png|jpe?g|svg|webp)$/i.test(src) ? upgradeArt(src) : 'images/scrappy_sm.webp');
     const readLocal = () => { try { return (JSON.parse(localStorage.getItem(LOCAL_KEY)) || []).filter(valid); } catch { return []; } };
     const writeLocal = list => { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); } catch { /* storage blocked */ } };
     const sorted = list => [...list].sort((a, b) => String(b.date).localeCompare(String(a.date)));

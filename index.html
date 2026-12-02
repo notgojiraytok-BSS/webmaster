@@ -11,16 +11,18 @@
     <title>AI Learning Portal - TSA Webmaster Competition</title>
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
     <link rel="stylesheet" href="style.css?v=47">
-    <!-- Fonts: connect early; core fonts block paint, theme-only fonts load in the background -->
+    <!-- Fonts: connect early, and load without blocking the first paint (text shows in a
+         fallback font for a moment, then swaps). Theme-only fonts are in the second request. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://www.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Cinzel:wght@700;800&family=Boldonse&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Bangers&family=Shippori+Mincho:wght@700;800&family=Patrick+Hand&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Boldonse&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Orbitron:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Fredoka:wght@500;700&family=Bangers&family=Shippori+Mincho:wght@700;800&family=Patrick+Hand&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Boldonse&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 </head>
 <body>
     <!-- Must stay first: applies the equipped background before the page is drawn -->
-    <script src="theme.js?v=47"></script>
+    <script src="theme.js?v=48"></script>
     <div id="read-progress" aria-hidden="true"></div>
 
     <!-- Fixed Navbar -->
@@ -277,9 +279,9 @@
                     <div class="form-group">
                         <label id="avatar-label">Select Starting Avatar</label>
                         <div class="avatar-picker-grid" id="create-avatar-picker" role="group" aria-labelledby="avatar-label">
-                            <button type="button" class="avatar-pick selected" data-avatar="images/Designer (1).png" aria-label="Avatar 1"><img src="images/Designer (1).png" alt="" loading="lazy"></button>
-                            <button type="button" class="avatar-pick" data-avatar="images/Designer (2).png" aria-label="Avatar 2"><img src="images/Designer (2).png" alt="" loading="lazy"></button>
-                            <button type="button" class="avatar-pick" data-avatar="images/Designer (3).png" aria-label="Avatar 3"><img src="images/Designer (3).png" alt="" loading="lazy"></button>
+                            <button type="button" class="avatar-pick selected" data-avatar="images/Designer (1).webp" aria-label="Avatar 1"><img src="images/Designer (1).webp" alt="" loading="lazy"></button>
+                            <button type="button" class="avatar-pick" data-avatar="images/Designer (2).webp" aria-label="Avatar 2"><img src="images/Designer (2).webp" alt="" loading="lazy"></button>
+                            <button type="button" class="avatar-pick" data-avatar="images/Designer (3).webp" aria-label="Avatar 3"><img src="images/Designer (3).webp" alt="" loading="lazy"></button>
                         </div>
                     </div>
                     <button type="submit" class="btn-cyan-primary">⚡ Initialize Profile</button>
@@ -429,15 +431,16 @@
         </div>
     </aside>
 
-    <!-- Firebase App + Firestore (Compat SDK): loaded here so it never blocks the first paint -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script src="icons.js?v=47"></script>
-    <script src="app.js?v=47"></script>
-    <script src="games.js?v=47"></script>
-    <script src="layouts.js?v=47"></script>
-    <script src="deepdives.js?v=47"></script>
-    <script src="exams.js?v=47"></script>
-    <script src="reviews.js?v=47"></script>
+    <!-- Firebase App + Firestore (Compat SDK) and the site scripts. "defer" downloads them in
+         parallel and runs them in this order once the page is parsed, before DOMContentLoaded. -->
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script defer src="icons.js?v=48"></script>
+    <script defer src="app.js?v=48"></script>
+    <script defer src="games.js?v=48"></script>
+    <script defer src="layouts.js?v=48"></script>
+    <script defer src="deepdives.js?v=48"></script>
+    <script defer src="exams.js?v=48"></script>
+    <script defer src="reviews.js?v=48"></script>
 </body>
 </html>
