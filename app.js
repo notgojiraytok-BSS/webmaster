@@ -93,7 +93,7 @@ const devMode = () => PortalAccount.devMode();
 const devUnlocked = () => devMode() && !store.get('devLocked', false);
 // Firebase user IDs of the moderators. Keep in step with isAdmin() in firestore.rules.
 // (Only decides who sees the developer commands; the database rules are what protect the data.)
-const ADMIN_UIDS = ['hCfI5cMwK1PlVe31ElcrAXh6Qva2', '5wiGa3Fs0kWk2jZzyee4p9oMx9m1'];
+const ADMIN_UIDS = ['hCfI5cMwK1PlVe31ElcrAXh6Qva2', 'RWMnHKiraKVfb7KqkGQrbgFWz5v2'];
 const isAdminSignedIn = () => !!(fbAuth && fbAuth.currentUser && ADMIN_UIDS.includes(fbAuth.currentUser.uid));
 
 function toast(message, type = 'info') {
