@@ -1,0 +1,78 @@
+rules_version = '2';
+// Scrappy Academy - Firestore security rules
+// Paste into Firebase console > Firestore Database > Rules, test in the Rules Playground, then Publish.
+//
+// Who can do what with a cadet profile (collection "cadets"):
+//   - Anyone can read profiles (the public leaderboards and reviews need this).
+//   - A signed-in student can create their own new profile, linked to their login (uid).
+//   - Only the profile's owner can change it, and never its owner (uid) or ban status.
+//   - An older profile with no owner yet can be linked to a login once (only uid and the old hash change).
+//   - Admins (moderators) can change any profile and delete profiles.
+// Every save is also checked for sensible values: XP and scores are capped, text lengths limited.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Firebase user IDs of the moderators. Find yours in Firebase > Authentication > Users
+    // (the "User UID" column) after logging into your own profile on the site once.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in ['PASTE_ADMIN_UID_HERE'];
+    }
+
+    function okScore(s, k) {
+      return !(k in s) || (s[k] is number && s[k] >= 0 && s[k] <= 50000);
+    }
+
+    function validScores(d) {
+      return !('scores' in d) || (d.scores is map && d.scores.size() <= 12
+        && okScore(d.scores, 'rocket') && okScore(d.scores, 'blockblast')
+        && okScore(d.scores, 'pirate') && okScore(d.scores, 'defense')
+        && okScore(d.scores, 'runner') && okScore(d.scores, 'climb')
+        && okScore(d.scores, 'boss') && okScore(d.scores, 'catcher'));
+    }
+
+    function validCadet(d) {
+      return d.username is string && d.username.size() >= 1 && d.username.size() <= 20
+        && d.xp is number && d.xp >= 0 && d.xp <= 100000
+        && (!('bio' in d) || (d.bio is string && d.bio.size() <= 60))
+        && (!('avatar' in d) || (d.avatar is string && d.avatar.size() <= 120))
+        && (!('unlocks' in d) || (d.unlocks is list && d.unlocks.size() <= 100))
+        && (!('badges' in d) || (d.badges is list && d.badges.size() <= 100))
+        && (!('bossTime' in d) || (d.bossTime is number && d.bossTime >= 5000 && d.bossTime <= 3600000))
+        && validScores(d)
+        && d.size() <= 40;
+    }
+
+    function isOwner() {
+      return request.auth != null && resource.data.get('uid', null) == request.auth.uid;
+    }
+
+    match /cadets/{cadetId} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && cadetId.matches('cadet_[0-9]+')
+        && request.resource.data.uid == request.auth.uid
+        && validCadet(request.resource.data)
+        && request.resource.data.xp <= 1000;
+
+      allow update: if validCadet(request.resource.data) && (
+        isAdmin()
+        // The owner: cannot hand the profile to someone else or lift a ban, and gains at most 2,000 XP per save
+        || (isOwner()
+            && request.resource.data.uid == resource.data.uid
+            && request.resource.data.get('banned', null) == resource.data.get('banned', null)
+            && request.resource.data.xp <= resource.data.xp + 2000)
+        // Linking an older profile that has no owner yet: only the owner field and old password hash change
+        || (request.auth != null
+            && resource.data.get('uid', null) == null
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'auth']))
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Everything else (including the old "reviews" collection) is closed.
+  }
+}

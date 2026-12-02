@@ -18,14 +18,42 @@ const firebaseConfig = {
     appId: "1:257707620893:web:567b9dc9505baa05e464f4"
 };
 
-let db = null;
+let db = null, fbAuth = null;
 try {
     if (typeof firebase !== 'undefined') {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
+        if (typeof firebase.auth === 'function') fbAuth = firebase.auth();
     }
 } catch (err) {
     console.warn('Firebase unavailable, using this device only.', err);
+}
+
+// ---- Firebase Authentication --------------------------------------------------
+// Students log in with a callsign and password. Behind the scenes each profile has a
+// Firebase login whose email is made from the profile id (so renaming a callsign never
+// breaks it). Firebase checks the password on Google's servers, and the database rules
+// only let a signed-in owner change their own profile.
+const AUTH_DOMAIN = 'scrappy-academy.app';
+const authEmail = id => `${String(id).toLowerCase()}@${AUTH_DOMAIN}`;
+// Resolves once Firebase knows whether someone is signed in (restored from the last visit)
+const authReady = fbAuth
+    ? new Promise(resolve => { const stop = fbAuth.onAuthStateChanged(u => { stop(); resolve(u); }); })
+    : Promise.resolve(null);
+function authMessage(err) {
+    const code = err && err.code || '';
+    if (/wrong-password|invalid-credential|invalid-login-credentials|user-not-found/.test(code)) return 'That callsign and password do not match.';
+    if (code === 'auth/too-many-requests') return 'Too many tries. Wait a few minutes, then try again.';
+    if (code === 'auth/weak-password') return 'Choose a password with at least 6 characters.';
+    if (code === 'auth/network-request-failed') return 'No connection to the login server. Check your internet and try again.';
+    if (code === 'auth/operation-not-allowed') return 'Logins are not switched on for this site yet (Firebase Email/Password sign-in is off).';
+    if (code === 'auth/unauthorized-domain') return 'This web address is not allowed to log in. Add it under Firebase > Authentication > Authorized domains.';
+    return 'Could not log in right now. Please try again.';
+}
+// Signs out of Firebase as well as this device, then reloads into the guest view
+async function fullLogOut() {
+    try { if (fbAuth) await fbAuth.signOut(); } catch { /* still log out locally */ }
+    PortalAccount.logOut();
 }
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -2089,6 +2117,11 @@ const Portal = (() => {
         store.set(LOCAL_KEY, dir);
         refreshUI();
         if (db) {
+            // With logins switched on, only a signed-in owner can save; anyone else keeps the change on this device
+            if (fbAuth) {
+                await authReady;
+                if (!fbAuth.currentUser) return;
+            }
             const data = fields ? Object.fromEntries(fields.filter(f => user[f] !== undefined).map(f => [f, user[f]])) : user;
             try { await db.collection('cadets').doc(user.id).set(data, { merge: true }); }
             catch (err) { console.error('Cloud save failed:', err); toast('Cloud save failed. Your progress is kept on this device.', 'error'); }
@@ -2129,6 +2162,33 @@ const Portal = (() => {
         const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
         return { salt, hash: await hashPassword(password, salt) };
     }
+    // Links a Firebase login to an older profile (made before logins existed). The database rules
+    // allow this only while the profile has no owner, and only the owner field and old hash may change.
+    // The old password hash is deleted, since Firebase now keeps the password.
+    async function claimProfile(user, password) {
+        let cred;
+        try { cred = await fbAuth.createUserWithEmailAndPassword(authEmail(user.id), password); }
+        catch (err) {
+            if (err.code !== 'auth/email-already-in-use') { console.warn('Login creation failed:', err); toast(authMessage(err), 'warn'); return; }
+            // A login already exists, for example from an earlier link that did not finish
+            try { cred = await fbAuth.signInWithEmailAndPassword(authEmail(user.id), password); }
+            catch { toast('This profile already has a login with a different password. Ask the site team to reset it.', 'warn'); return; }
+        }
+        try {
+            await db.collection('cadets').doc(user.id).update({ uid: cred.user.uid, auth: firebase.firestore.FieldValue.delete() });
+        } catch (err) {
+            console.error('Could not link the login:', err);
+            toast('Could not link your login to this profile. Please try again.', 'error');
+            try { await fbAuth.signOut(); } catch { /* ignore */ }
+            return;
+        }
+        user.uid = cred.user.uid;
+        delete user.auth;
+        store.set(LOCAL_KEY, dir);
+        toast('Your profile now has a secure login.', 'success');
+        PortalAccount.logIn(user.id);
+    }
+
     // Saves the profile (waiting briefly for the cloud), then reloads into it
     async function saveThenLogIn(user) {
         await Promise.race([persist(user), new Promise(r => setTimeout(r, 4000))]);
@@ -2594,8 +2654,14 @@ const Portal = (() => {
 
     // Developer Mode password reset. Writes only the new password (salt + hash) to the saved profile,
     // directly, because Developer Mode deliberately skips saving your own profile through persist().
+    // With Firebase logins, a website cannot change someone else's Firebase password. Instead the
+    // profile is detached from its old login (uid: null) and given the new password; the player's
+    // next login with it creates a fresh login. The old login must be deleted in the Firebase
+    // console (Authentication > Users) first, or the new one cannot be created.
     async function resetPassword(id, password) {
-        return devPatch(id, { auth: await makeAuth(password) });
+        const patch = { auth: await makeAuth(password) };
+        if (fbAuth) patch.uid = null;
+        return devPatch(id, patch);
     }
 
     // Developer Mode moderation: saves only the given fields to one cadet's shared profile
@@ -2603,6 +2669,11 @@ const Portal = (() => {
         const real = dir.find(u => u.id === id);
         if (!real) { toast('That profile is no longer available.', 'warn'); return false; }
         if (db) {
+            // The database only accepts moderation from a signed-in admin (listed in the Firestore rules)
+            if (fbAuth) {
+                await authReady;
+                if (!fbAuth.currentUser) { toast('Log in to your admin profile first, then turn on Developer Mode.', 'warn'); return false; }
+            }
             try { await db.collection('cadets').doc(id).set(patch, { merge: true }); }
             catch (err) { console.error('Developer change failed:', err); toast('Could not save the change to the cloud. Try again.', 'error'); return false; }
         }
@@ -2630,7 +2701,7 @@ const Portal = (() => {
                 if (password.length < 6) { toast('Use at least 6 characters.', 'warn'); input.focus(); return; }
                 if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open Scrappy Academy from its https address.', 'error'); return; }
                 if (!confirm(`Reset ${user.username}'s password? Their old password will stop working.`)) return;
-                if (await busy(form, () => resetPassword(user.id, password))) { input.value = ''; toast(`Password reset for ${user.username}. They can log in with it from any device.`, 'success'); }
+                if (await busy(form, () => resetPassword(user.id, password))) { input.value = ''; toast(fbAuth ? `Password reset for ${user.username}. Now delete their old login (${authEmail(user.id)}) in Firebase > Authentication > Users so the new password works.` : `Password reset for ${user.username}. They can log in with it from any device.`, 'success'); }
             }
             if (tool === 'rename') {
                 const input = $('#dev-rename', overlay), name = input.value.trim().replace(/\s+/g, ' ');
@@ -2702,7 +2773,7 @@ const Portal = (() => {
     function refreshUI() {
         const user = getActiveUser();
         // A cadet banned while logged in is signed out (the notice shows after the page reloads)
-        if (user && isBanned(user) && !devMode()) { sessionStorage.setItem('ai_portal_ban_notice', '1'); PortalAccount.logOut(); return; }
+        if (user && isBanned(user) && !devMode()) { sessionStorage.setItem('ai_portal_ban_notice', '1'); fullLogOut(); return; }
         if (sessionStorage.getItem('ai_portal_ban_notice')) { sessionStorage.removeItem('ai_portal_ban_notice'); setTimeout(() => toast('Your profile has been suspended by the site team, so you were signed out.', 'error'), 600); }
         const navLabel = $('#nav-username-label'), createView = $('#create-account-view'), activeView = $('#active-profile-view');
         if (navLabel) navLabel.textContent = user ? user.username : 'Create Profile';
@@ -2775,8 +2846,15 @@ const Portal = (() => {
             if (PortalSecurity.containsProfanity(username) || PortalSecurity.containsProfanity(bio)) { toast('Please choose an appropriate callsign and bio.', 'warn'); return; }
             if (dir.some(u => u.username.toLowerCase() === username.toLowerCase())) { toast('That callsign is taken. Try another one.', 'warn'); return; }
             // A brand-new profile starts from zero: no progress from earlier visitors carries over
-            const user = { id: 'cadet_' + Date.now(), username, bio: bio || 'AI Explorer', avatar: createAvatar, background: 'bg_default', xp: 100, scores: {}, unlocks: ['bg_default'], equipped: {}, auth: await makeAuth(password) };
+            const user = { id: 'cadet_' + Date.now(), username, bio: bio || 'AI Explorer', avatar: createAvatar, background: 'bg_default', xp: 100, scores: {}, unlocks: ['bg_default'], equipped: {} };
             GAME_KEYS.forEach(k => { user.scores[k] = 0; });
+            if (fbAuth) {
+                // Firebase keeps the password; the profile only stores which login owns it
+                try { user.uid = (await fbAuth.createUserWithEmailAndPassword(authEmail(user.id), password)).user.uid; }
+                catch (err) { console.warn('Login creation failed:', err); toast(authMessage(err), 'warn'); return; }
+            } else {
+                user.auth = await makeAuth(password);   // Firebase unavailable: device-only password
+            }
             toast(`Welcome aboard, ${username}!`, 'success');
             await saveThenLogIn(user);
         });
@@ -2789,7 +2867,21 @@ const Portal = (() => {
             if (!user) return fail();
             if (isBanned(user) && !devMode()) { toast('This profile has been suspended by the site team. Talk to your teacher or the site team if you think this is a mistake.', 'error'); return; }
             const auth = user.auth;
-            if (auth && typeof auth.salt === 'string' && typeof auth.hash === 'string') {
+            const hasHash = auth && typeof auth.salt === 'string' && typeof auth.hash === 'string';
+            if (fbAuth) {
+                // Linked profile: Firebase checks the password on its servers
+                if (user.uid) {
+                    try { await fbAuth.signInWithEmailAndPassword(authEmail(user.id), password); }
+                    catch (err) { console.warn('Login failed:', err.code); toast(authMessage(err), 'warn'); return; }
+                    return PortalAccount.logIn(user.id);
+                }
+                // Older profile with no Firebase login yet: check its old password once, then link a login
+                if (hasHash) {
+                    if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open Scrappy Academy from its https address.', 'error'); return; }
+                    if (await hashPassword(password, auth.salt) !== auth.hash) return fail();
+                    return claimProfile(user, password);
+                }
+            } else if (hasHash) {
                 if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open Scrappy Academy from its https address.', 'error'); return; }
                 if (await hashPassword(password, auth.salt) !== auth.hash) return fail();
                 return PortalAccount.logIn(user.id);
@@ -2798,6 +2890,7 @@ const Portal = (() => {
             // The password typed now becomes the profile's password.
             if (!PortalAccount.owned().includes(user.id)) { toast('This older profile has no password and was not made on this device, so it cannot be claimed here.', 'warn'); return; }
             if (password.length < 6) { toast('This profile has no password yet. Type a new one (6+ characters) to set it.', 'warn'); return; }
+            if (fbAuth) return claimProfile(user, password);
             if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open Scrappy Academy from its https address.', 'error'); return; }
             user.auth = await makeAuth(password);
             toast('Password set for this profile.', 'success');
@@ -2825,7 +2918,7 @@ const Portal = (() => {
             toast('Profile updated!', 'success');
         });
 
-        $('#btn-switch-profile').addEventListener('click', () => PortalAccount.logOut());
+        $('#btn-switch-profile').addEventListener('click', () => fullLogOut());
 
         $('#btn-edit-profile').addEventListener('click', e => {
             const box = $('#profile-edit'), open = box.hidden;
@@ -2875,6 +2968,20 @@ const Portal = (() => {
         });
         $('#global-profile-search').addEventListener('input', renderDirectory);
         initSync();
+
+        // A profile left logged in from before secure logins (or whose Firebase sign-in has ended)
+        // could no longer save, so it is logged out with a note to log in again.
+        if (fbAuth && PortalAccount.activeId()) {
+            authReady.then(u => {
+                if (u && u.email === authEmail(PortalAccount.activeId())) return;
+                sessionStorage.setItem('ai_portal_relogin', '1');
+                PortalAccount.logOut();
+            });
+        }
+        if (sessionStorage.getItem('ai_portal_relogin')) {
+            sessionStorage.removeItem('ai_portal_relogin');
+            setTimeout(() => toast('Please log in again. Scrappy Academy now uses secure logins.', 'info'), 600);
+        }
     }
 
     return { bind, getActiveUser, getDirectory: () => dir, saveProfile: persist, aiSnapshot, award, addXP, getEquipped, syncProfile, refresh: refreshUI, renderDashboardBoard, recordBossTime, topFor, bossTime, fmtTime };
