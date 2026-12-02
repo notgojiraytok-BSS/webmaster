@@ -16,7 +16,7 @@ service cloud.firestore {
     // Firebase user IDs of the moderators. Find yours in Firebase > Authentication > Users
     // (the "User UID" column) after logging into your own profile on the site once.
     function isAdmin() {
-      return request.auth != null && request.auth.uid in ['PASTE_ADMIN_UID_HERE'];
+      return request.auth != null && request.auth.uid in ['hCfI5cMwK1PlVe31ElcrAXh6Qva2'];
     }
 
     function okScore(s, k) {
