@@ -208,7 +208,7 @@ a { color: inherit; }
     justify-content: center;
     text-align: center;
     padding: 3rem 1.5rem;
-    background: linear-gradient(rgba(5,15,35,.75), rgba(5,15,35,.75)), url("images/Space-Background.webp") center / cover no-repeat;
+    background: linear-gradient(rgba(5,15,35,.75), rgba(5,15,35,.75)), url("images/Space-Background.jpg") center / cover no-repeat;
 }
 .hero-content { max-width: 800px; display: flex; flex-direction: column; align-items: center; animation: fadeUp 1s ease both; }
 .hero-logo { width: 400px; max-width: 90%; height: auto; margin-bottom: 20px; filter: drop-shadow(0 0 15px rgba(var(--accent-rgb),.6)); animation: logoPop 1.2s ease both; }
