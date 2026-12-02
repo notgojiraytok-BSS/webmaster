@@ -10,7 +10,10 @@
     <meta name="description" content="An interactive AI learning portal for high school students: lessons, simulators, arcade quizzes, badges, and an AI study chatbot.">
     <title>AI Learning Portal - TSA Webmaster Competition</title>
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-    <link rel="stylesheet" href="style.css?v=47">
+    <!-- The two biggest things on the first screen: start downloading them before style.css is parsed -->
+    <link rel="preload" as="image" href="images/Space-Background.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="images/scrappy_hero.webp" fetchpriority="high">
+    <link rel="stylesheet" href="style.css?v=49">
     <!-- Fonts: connect early, and load without blocking the first paint (text shows in a
          fallback font for a moment, then swaps). Theme-only fonts are in the second request. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +25,7 @@
 </head>
 <body>
     <!-- Must stay first: applies the equipped background before the page is drawn -->
-    <script src="theme.js?v=48"></script>
+    <script src="theme.js?v=49"></script>
     <div id="read-progress" aria-hidden="true"></div>
 
     <!-- Fixed Navbar -->
@@ -50,6 +53,9 @@
 
         <!-- 1. HOME -->
         <div id="home-page-view" class="view">
+            <!-- Show the home page right away instead of waiting for app.js to load and route,
+                 so phones see the hero sooner. app.js takes over routing once it runs. -->
+            <script>if (!location.hash || location.hash === '#home') document.getElementById('home-page-view').classList.add('is-active');</script>
             <div class="hero">
                 <div class="hero-content">
                     <img src="images/scrappy_hero.webp" alt="Scrappy, the AI Portal robot mascot" class="hero-logo" width="400" height="400" fetchpriority="high">
@@ -431,16 +437,14 @@
         </div>
     </aside>
 
-    <!-- Firebase App + Firestore (Compat SDK) and the site scripts. "defer" downloads them in
+    <!-- Site scripts. "defer" downloads them in
          parallel and runs them in this order once the page is parsed, before DOMContentLoaded. -->
-    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script defer src="icons.js?v=48"></script>
-    <script defer src="app.js?v=48"></script>
-    <script defer src="games.js?v=48"></script>
-    <script defer src="layouts.js?v=48"></script>
-    <script defer src="deepdives.js?v=48"></script>
-    <script defer src="exams.js?v=48"></script>
-    <script defer src="reviews.js?v=48"></script>
+    <script defer src="icons.js?v=49"></script>
+    <script defer src="app.js?v=49"></script>
+    <script defer src="games.js?v=49"></script>
+    <script defer src="layouts.js?v=49"></script>
+    <script defer src="deepdives.js?v=49"></script>
+    <script defer src="exams.js?v=49"></script>
+    <script defer src="reviews.js?v=49"></script>
 </body>
 </html>

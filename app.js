@@ -18,15 +18,34 @@ const firebaseConfig = {
     appId: "1:257707620893:web:567b9dc9505baa05e464f4"
 };
 
+// Firebase is a large download, so it loads after the page has finished loading instead of
+// holding up the first screen. Until then the site runs from this device's saved copy.
+// dbReady resolves to the Firestore database, or to null if Firebase cannot load.
 let db = null;
-try {
-    if (typeof firebase !== 'undefined') {
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-    }
-} catch (err) {
-    console.warn('Firebase unavailable, using this device only.', err);
-}
+const FIREBASE_SDK = ['firebase-app-compat.js', 'firebase-firestore-compat.js'].map(f => `https://www.gstatic.com/firebasejs/9.23.0/${f}`);
+const dbReady = new Promise(resolve => {
+    const init = () => {
+        try {
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+        } catch (err) {
+            console.warn('Firebase unavailable, using this device only.', err);
+        }
+        resolve(db);
+    };
+    const start = () => {
+        let left = FIREBASE_SDK.length;
+        FIREBASE_SDK.forEach(src => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = false;   // run in order: app before firestore
+            s.onload = () => { if (--left === 0) init(); };
+            s.onerror = () => { console.warn('Firebase unavailable, using this device only.'); resolve(null); };
+            document.head.appendChild(s);
+        });
+    };
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+});
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -2088,6 +2107,7 @@ const Portal = (() => {
         if (i >= 0) dir[i] = user; else dir.push(user);
         store.set(LOCAL_KEY, dir);
         refreshUI();
+        const db = await dbReady;
         if (db) {
             const data = fields ? Object.fromEntries(fields.filter(f => user[f] !== undefined).map(f => [f, user[f]])) : user;
             try { await db.collection('cadets').doc(user.id).set(data, { merge: true }); }
@@ -2095,7 +2115,12 @@ const Portal = (() => {
         }
     }
 
-    function initSync() {
+    async function initSync() {
+        // Draw the leaderboards from this device's saved copy right away, then swap in the
+        // cloud copy once Firebase has loaded (nothing is written until then).
+        dir = store.get(LOCAL_KEY, []).map(normalize);
+        if (dir.length) refreshUI();
+        const db = await dbReady;
         if (!db) {
             dir = store.get(LOCAL_KEY, []).map(normalize);
             if (!dir.length) SEEDS.forEach(s => persist(normalize({ ...s })));
@@ -2602,6 +2627,7 @@ const Portal = (() => {
     async function devPatch(id, patch) {
         const real = dir.find(u => u.id === id);
         if (!real) { toast('That profile is no longer available.', 'warn'); return false; }
+        const db = await dbReady;
         if (db) {
             try { await db.collection('cadets').doc(id).set(patch, { merge: true }); }
             catch (err) { console.error('Developer change failed:', err); toast('Could not save the change to the cloud. Try again.', 'error'); return false; }

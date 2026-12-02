@@ -62,12 +62,14 @@ const Reviews = (() => {
 
     function load() {
         sync();
-        if (!db) return;
-        db.collection('reviews').onSnapshot(snap => {
-            legacyCloud = [];
-            snap.forEach(doc => legacyCloud.push({ userId: doc.id, ...doc.data() }));
-            sync();
-        }, () => { /* the old collection is optional; profiles carry reviews now */ });
+        dbReady.then(db => {   // Firebase loads after the page; attach once it is ready
+            if (!db) return;
+            db.collection('reviews').onSnapshot(snap => {
+                legacyCloud = [];
+                snap.forEach(doc => legacyCloud.push({ userId: doc.id, ...doc.data() }));
+                sync();
+            }, () => { /* the old collection is optional; profiles carry reviews now */ });
+        });
     }
 
     // Drop the old copies so they cannot come back after an edit or removal
