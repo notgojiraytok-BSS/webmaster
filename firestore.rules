@@ -8,6 +8,7 @@ rules_version = '2';
 //   - Only the profile's owner can change it, and never its owner (uid) or ban status.
 //   - An older profile with no owner yet can be linked to a login once (only uid and the old hash change).
 //   - Admins (moderators) can change any profile and delete profiles.
+//   - Only admins can wear the moderator avatar, background and title.
 // Every save is also checked for sensible values: XP and scores are capped, text lengths limited.
 
 service cloud.firestore {
@@ -43,6 +44,19 @@ service cloud.firestore {
         && d.size() <= 40;
     }
 
+    // The moderator cosmetics (the "Sentinel" and "Samurai" sets) are for admins only:
+    // avatars, backgrounds, titles, avatar rings and box outlines
+    function noModEquipped(e) {
+      return !(e.get('title', '') in ['title_moderator', 'title_samurai'])
+        && !(e.get('border', '') in ['border_mod_sentinel', 'border_mod_katana'])
+        && !(e.get('outline', '') in ['outline_mod_sentinel', 'outline_mod_samurai']);
+    }
+    function noModCosmetics(d) {
+      return !(d.get('avatar', '') in ['images/avatar_moderator.svg', 'images/avatar_mod_samurai.svg'])
+        && !(d.get('background', '') in ['bg_moderator', 'bg_samurai'])
+        && (!('equipped' in d) || !(d.equipped is map) || noModEquipped(d.equipped));
+    }
+
     function isOwner() {
       return request.auth != null && resource.data.get('uid', null) == request.auth.uid;
     }
@@ -54,9 +68,11 @@ service cloud.firestore {
         && cadetId.matches('cadet_[0-9]+')
         && request.resource.data.uid == request.auth.uid
         && validCadet(request.resource.data)
+        && (isAdmin() || noModCosmetics(request.resource.data))
         && request.resource.data.xp <= 1000;
 
-      allow update: if validCadet(request.resource.data) && (
+      allow update: if validCadet(request.resource.data)
+        && (isAdmin() || noModCosmetics(request.resource.data)) && (
         isAdmin()
         // The owner: cannot hand the profile to someone else or lift a ban, and gains at most 2,000 XP per save
         || (isOwner()

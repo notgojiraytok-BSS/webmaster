@@ -1394,6 +1394,315 @@ a.btn-ghost { font-size: .85rem; }
 }
 #global-bg[data-bg="bg_grandmaster"] { animation: bgDrift 14s ease-in-out infinite alternate; }
 .matrix-rain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .3; }
+
+/* ---- Moderator-only cosmetics (Sentinel set) - Claude coded ----
+   Background: black command deck with a green grid, a scanner line sweeping down, laser-green
+   matrix rain (theme.js) and a faint pair of green eyes that blink now and then. */
+[data-bg="bg_moderator"] {
+    background-color: #000;
+    background-image:
+        radial-gradient(ellipse 70% 38% at 50% 0%, rgba(57,255,136,.16), transparent 70%),
+        radial-gradient(ellipse 90% 50% at 50% 110%, rgba(0,200,83,.16), transparent 60%),
+        linear-gradient(rgba(57,255,136,.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57,255,136,.09) 1px, transparent 1px),
+        linear-gradient(#000, #010a05);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px, 100% 100%;
+}
+#global-bg[data-bg="bg_moderator"] { overflow: hidden; }
+#global-bg[data-bg="bg_moderator"] .matrix-rain { opacity: .2; }
+#global-bg[data-bg="bg_moderator"]::before {
+    content: ''; position: absolute; left: 50%; top: 46%; width: 300px; height: 46px; translate: -50% -50%;
+    background:
+        radial-gradient(ellipse 46px 10px at 27% 50%, #eafff2 0, #39ff88 35%, rgba(57,255,136,.25) 60%, transparent 75%),
+        radial-gradient(ellipse 46px 10px at 73% 50%, #eafff2 0, #39ff88 35%, rgba(57,255,136,.25) 60%, transparent 75%);
+    filter: drop-shadow(0 0 18px #39ff88); opacity: .16;
+    animation: modEyes 9s ease-in-out infinite;
+}
+#global-bg[data-bg="bg_moderator"]::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 140px;
+    background: linear-gradient(transparent, rgba(57,255,136,.07) 80%, rgba(57,255,136,.4) 99%, transparent);
+    animation: modSweep 7s linear infinite;
+}
+@keyframes modSweep { from { transform: translateY(-140px); } to { transform: translateY(100vh); } }
+@keyframes modEyes { 0%, 44%, 50%, 100% { scale: 1 1; opacity: .16; } 47% { scale: 1 .1; opacity: .08; } 70% { opacity: .24; } }
+#global-bg[data-bg="bg_moderator"]::before, #global-bg[data-bg="bg_moderator"]::after { will-change: transform, opacity; }
+
+/* Crimson Moon Dojo motion, done on the GPU: the scene itself (bg_samurai.svg) is a still picture,
+   and these two layers only move (transform/opacity), so nothing has to be redrawn per frame.
+   ::before = a repeating tile of sakura petals sliding down by exactly one tile (seamless loop)
+   ::after  = a wide band of crimson mist drifting side to side near the ground */
+#global-bg[data-bg="bg_samurai"] { overflow: hidden; }
+#global-bg[data-bg="bg_samurai"]::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -360px; height: calc(100% + 360px);
+    background: url("images/fx_petals.svg") 0 0 / 360px 360px repeat; opacity: .8;
+    will-change: transform; animation: dojoPetals 9s linear infinite;
+}
+#global-bg[data-bg="bg_samurai"]::after {
+    content: ''; position: absolute; left: -25%; width: 150%; bottom: 4%; height: 34%;
+    background: radial-gradient(ellipse 45% 50% at 35% 60%, rgba(255,107,120,.13), transparent 70%), radial-gradient(ellipse 40% 45% at 75% 55%, rgba(255,107,120,.1), transparent 70%);
+    will-change: transform, opacity; animation: dojoMist 22s ease-in-out infinite alternate;
+}
+@keyframes dojoPetals { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 360px, 0); } }
+@keyframes dojoMist { from { transform: translate3d(-8%, 0, 0); opacity: .7; } to { transform: translate3d(8%, 0, 0); opacity: 1; } }
+
+/* Title: terminal-green text on black with a glow and a blinking cursor.
+   :root raises it above the paper/skin pill overrides so it looks the same everywhere. */
+:root .title-pill.mod {
+    background: #000 !important; color: #39ff88 !important; border: 1px solid #39ff88 !important;
+    box-shadow: 0 0 12px rgba(57,255,136,.55), inset 0 0 8px rgba(57,255,136,.22) !important;
+    font-family: 'Courier New', ui-monospace, monospace; letter-spacing: .14em; text-shadow: 0 0 6px rgba(57,255,136,.9);
+    animation: none;
+}
+.title-pill.mod::before { content: '◉ '; }
+.title-pill.mod::after { content: '_'; animation: modCaret 1s steps(1) infinite; }
+@keyframes modCaret { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    #global-bg[data-bg="bg_moderator"]::before, #global-bg[data-bg="bg_moderator"]::after, #global-bg[data-bg="bg_samurai"]::before, #global-bg[data-bg="bg_samurai"]::after,
+    :root .title-pill.mod, .title-pill.mod::after { animation: none; }
+}
+
+/* ---- Badge titles: each one gets its own look (the "look" key on the reward) - Claude coded ----
+   .styled opts a title out of the theme/skin pill overrides, so it looks the same to everyone. */
+.title-pill.styled { position: relative; overflow: hidden; vertical-align: middle; }
+
+/* Title text is locked per title, so it reads the same on every background. Paper themes recolour
+   all text dark and swap in a handwriting font, and skins change the heading font; on dark pills that
+   made some titles nearly invisible. Each title sets its text here, and the rule below enforces it
+   (the repeated class only raises specificity above those theme rules). */
+.title-pill.ultimate  { --tp-ink: #12021f; --tp-glow: none; --tp-font: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+.title-pill.mod       { --tp-ink: #39ff88; --tp-glow: 0 0 6px rgba(57,255,136,.9); --tp-font: 'Courier New', ui-monospace, monospace; }
+.title-pill.t-blaze     { --tp-ink: #fff7ed; --tp-glow: 0 1px 2px rgba(124,45,18,.8); --tp-font: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+.title-pill.t-blueprint { --tp-ink: #e0f2fe; --tp-glow: none; --tp-font: 'JetBrains Mono', monospace; }
+.title-pill.t-tactical  { --tp-ink: #fecaca; --tp-glow: none; --tp-font: 'Rajdhani', sans-serif; }
+.title-pill.t-neon      { --tp-ink: #ffe4f3; --tp-glow: 0 0 4px #ff2fb3, 0 0 10px #ff2fb3, 0 0 18px #ff2fb3; --tp-font: 'Orbitron', sans-serif; }
+.title-pill.t-scholar   { --tp-ink: #fde68a; --tp-glow: 0 1px 0 #000; --tp-font: 'Cinzel', serif; }
+.title-pill.t-sky       { --tp-ink: #0c4a6e; --tp-glow: none; --tp-font: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+.title-pill.t-slayer    { --tp-ink: #fff1f2; --tp-glow: 0 0 8px #f43f5e; --tp-font: 'Cinzel', serif; }
+.title-pill.t-arcade    { --tp-ink: #111111; --tp-glow: none; --tp-font: 'Orbitron', sans-serif; }
+.title-pill.t-pixel     { --tp-ink: #ffffff; --tp-glow: 2px 2px 0 #3f2a14; --tp-font: 'JetBrains Mono', monospace; }
+.title-pill.t-diamond   { --tp-ink: #1e293b; --tp-glow: none; --tp-font: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+.title-pill.t-samurai   { --tp-ink: #fff1f2; --tp-glow: 0 0 6px #ff1f2d, 0 1px 0 #000; --tp-font: 'Cinzel', serif; }
+.title-pill.styled.styled.styled.styled.styled {
+    color: var(--tp-ink) !important; -webkit-text-fill-color: var(--tp-ink) !important;
+    text-shadow: var(--tp-glow) !important; font-family: var(--tp-font) !important;
+    font-size: .72rem !important; font-weight: 800 !important; text-transform: uppercase !important; opacity: 1 !important;
+}
+.title-pill.t-blueprint.styled.styled.styled.styled { text-transform: none !important; }
+.title-pill.styled::before { margin-right: 5px; }
+
+/* Trailblazer: an ember-orange arrow tag with a moving flame shimmer */
+.title-pill.t-blaze {
+    color: #fff7ed; background: linear-gradient(100deg, #9a3412, #ea580c, #f59e0b, #ea580c, #9a3412); background-size: 250% 100%;
+    border: 0; border-radius: 3px; padding-right: 18px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%);
+    text-shadow: 0 1px 2px rgba(124,45,18,.8); box-shadow: none; animation: titleFlow 3s linear infinite;
+}
+.title-pill.t-blaze::before { content: '➶'; }
+
+/* Alignment Architect: a blueprint card with a grid, dashed border and drafting font */
+.title-pill.t-blueprint {
+    color: #e0f2fe; font-family: 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: none;
+    background-color: #0c3a75; background-image: linear-gradient(rgba(186,230,253,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(186,230,253,.18) 1px, transparent 1px);
+    background-size: 8px 8px; border: 1px dashed #7dd3fc; border-radius: 2px; box-shadow: 0 0 0 2px #0c3a75;
+}
+.title-pill.t-blueprint::before { content: '⌖'; color: #7dd3fc; }
+
+/* Precision Operative: a tactical tag, black with red corner brackets and a crosshair */
+.title-pill.t-tactical {
+    color: #fecaca; font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: .22em; background: #0b0b0d; border: 0; border-radius: 0;
+    box-shadow: none; padding: 3px 12px;
+    background-image: linear-gradient(#ef4444, #ef4444), linear-gradient(#ef4444, #ef4444), linear-gradient(#ef4444, #ef4444), linear-gradient(#ef4444, #ef4444),
+        linear-gradient(#ef4444, #ef4444), linear-gradient(#ef4444, #ef4444), linear-gradient(#ef4444, #ef4444), linear-gradient(#ef4444, #ef4444);
+    background-repeat: no-repeat;
+    background-size: 7px 2px, 2px 7px, 7px 2px, 2px 7px, 7px 2px, 2px 7px, 7px 2px, 2px 7px;
+    background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%;
+}
+.title-pill.t-tactical::before { content: '◎'; color: #ef4444; letter-spacing: 0; }
+
+/* Neon Legend: a glowing pink neon sign that flickers now and then */
+.title-pill.t-neon {
+    color: #ffe4f3; font-family: 'Orbitron', sans-serif; letter-spacing: .1em; background: #16001a;
+    border: 1.5px solid #ff2fb3; border-radius: 999px;
+    text-shadow: 0 0 4px #ff2fb3, 0 0 10px #ff2fb3, 0 0 18px #ff2fb3;
+    box-shadow: 0 0 8px #ff2fb3, inset 0 0 8px rgba(255,47,179,.5); animation: titleFlicker 5s linear infinite;
+}
+.title-pill.t-neon::before { content: '★'; }
+
+/* Quiz Grandmaster: a scholarly plaque, deep navy with gold serif lettering and a double border */
+.title-pill.t-scholar {
+    color: #fde68a; font-family: 'Cinzel', serif; font-weight: 800; letter-spacing: .1em;
+    background: linear-gradient(#172554, #0b1437); border: 3px double #d4a62a; border-radius: 4px;
+    box-shadow: 0 0 10px rgba(212,166,42,.35); text-shadow: 0 1px 0 #000;
+}
+.title-pill.t-scholar::before { content: '✦'; }
+
+/* Sky Climber: a bright daytime-sky pill with dark text and a drifting cloud sheen */
+.title-pill.t-sky {
+    color: #0c4a6e; font-weight: 800; border: 1px solid #fff; border-radius: 999px;
+    background: radial-gradient(ellipse 30% 70% at 20% 120%, rgba(255,255,255,.9), transparent 70%), radial-gradient(ellipse 30% 70% at 75% 115%, rgba(255,255,255,.8), transparent 70%), linear-gradient(180deg, #38bdf8, #bae6fd);
+    background-size: 200% 100%, 200% 100%, 100% 100%; box-shadow: 0 2px 10px rgba(56,189,248,.5); animation: titleClouds 8s ease-in-out infinite alternate;
+}
+.title-pill.t-sky::before { content: '▲'; color: #0369a1; }
+
+/* Godslayer: a slanted blood-red blade with a glowing edge */
+.title-pill.t-slayer {
+    color: #fff1f2; font-family: 'Cinzel', serif; font-weight: 800; letter-spacing: .14em; transform: skewX(-12deg);
+    background: linear-gradient(135deg, #1a0003, #7f1d1d 55%, #450a0a); border: 1px solid #f43f5e; border-radius: 2px;
+    text-shadow: 0 0 8px #f43f5e; box-shadow: 0 0 12px rgba(244,63,94,.55), inset 0 0 6px rgba(0,0,0,.8);
+}
+.title-pill.t-slayer::before { content: '⚔'; }
+
+/* Combo Commander: an arcade hazard stripe, bold italic and loud */
+.title-pill.t-arcade {
+    color: #111; font-family: 'Orbitron', sans-serif; font-weight: 800; font-style: italic; letter-spacing: .06em;
+    background: repeating-linear-gradient(-45deg, #facc15 0 10px, #fde047 10px 20px); background-size: 200% 100%;
+    border: 2px solid #111; border-radius: 4px; box-shadow: 3px 3px 0 #111; animation: titleFlow 4s linear infinite;
+}
+.title-pill.t-arcade::before { content: '⚡'; font-style: normal; }
+
+/* World Builder: a blocky pixel-art tile of grass over dirt */
+.title-pill.t-pixel {
+    color: #fff; font-family: 'JetBrains Mono', monospace; font-weight: 700; letter-spacing: .04em; text-shadow: 2px 2px 0 #3f2a14;
+    background: linear-gradient(#4ade80 0 4px, #16a34a 4px 6px, #8b5a2b 6px); border: 0; border-radius: 0;
+    box-shadow: 0 0 0 2px #2b1b0b, 3px 3px 0 2px #2b1b0b;
+}
+.title-pill.t-pixel::before { content: '▦'; }
+
+/* Flawless Scholar: polished white diamond with a light sweeping across it */
+.title-pill.t-diamond {
+    color: #1e293b; font-weight: 800; letter-spacing: .1em; border: 1px solid #fff; border-radius: 6px;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.95) 50%, transparent 65%), linear-gradient(135deg, #e0f2fe, #f5f3ff 50%, #fce7f3);
+    background-size: 250% 100%, 100% 100%; box-shadow: 0 0 12px rgba(224,242,254,.7); animation: titleGlint 3.5s ease-in-out infinite;
+}
+.title-pill.t-diamond::before { content: '◆'; color: #6366f1; }
+
+@keyframes titleFlow { from { background-position: 0% 0; } to { background-position: 250% 0; } }
+@keyframes titleClouds { from { background-position: 0% 0, 100% 0, 0 0; } to { background-position: 100% 0, 0% 0, 0 0; } }
+@keyframes titleGlint { 0%, 55% { background-position: 150% 0, 0 0; } 100% { background-position: -100% 0, 0 0; } }
+@keyframes titleFlicker { 0%, 91%, 95%, 100% { opacity: 1; } 92%, 94% { opacity: .55; } 93% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) {
+    .title-pill.styled { animation: none; }
+}
+
+/* Samurai Scripter (moderators): black-to-crimson lacquer with a gold edge, a 侍 crest and a blade glint */
+.title-pill.t-samurai {
+    letter-spacing: .16em; padding: 3px 12px; border: 1px solid #d4a62a; border-radius: 2px;
+    background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.5) 50%, transparent 60%), linear-gradient(90deg, #0a0002, #3b0006 30%, #7f0a14 50%, #3b0006 70%, #0a0002);
+    background-size: 300% 100%, 100% 100%; box-shadow: 0 0 0 1px #000, 0 0 12px rgba(225,29,42,.6); animation: titleGlint 4s ease-in-out infinite;
+}
+.title-pill.t-samurai::before { content: '侍'; color: #f5d36b; text-shadow: 0 0 6px rgba(245,211,107,.6); letter-spacing: 0; }
+
+/* ---- Moderator avatar rings - Claude coded ----
+   Built for the GPU: the ring itself is painted once, and every moving part is a pseudo-element
+   that only rotates (transform/opacity animations run on the compositor, with no repainting).
+   Circles look the same at any angle, so a rotating circular mask is all the motion we need. */
+:is(.profile-avatar-ring, .dir-avatar, .frame-swatch).has-frame:is(.frame-sentinel, .frame-katana) { position: relative; overflow: visible; --ring-w: 3px; }
+.profile-avatar-ring.has-frame:is(.frame-sentinel, .frame-katana) { --ring-w: 5px; }
+:is(.profile-avatar-ring, .dir-avatar, .frame-swatch).has-frame:is(.frame-sentinel, .frame-katana)::before,
+:is(.profile-avatar-ring, .dir-avatar, .frame-swatch).has-frame:is(.frame-sentinel, .frame-katana)::after {
+    content: ''; position: absolute; border-radius: 50%; pointer-events: none; will-change: transform;
+}
+/* ::before sits exactly on the ring (the border) and spins */
+.has-frame:is(.frame-sentinel, .frame-katana)::before {
+    inset: calc(-1 * var(--ring-w));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-w)), #000 calc(100% - var(--ring-w) + .5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-w)), #000 calc(100% - var(--ring-w) + .5px));
+}
+/* ::after floats just outside the ring and turns the other way */
+.has-frame:is(.frame-sentinel, .frame-katana)::after { inset: -16%; }
+@keyframes ringTurn { to { transform: rotate(360deg); } }
+
+/* Sentinel Radar: a radar sweep on the ring, an outer tick dial and a glowing green "eye" on it */
+.profile-avatar-ring.has-frame.frame-sentinel, .dir-avatar.has-frame.frame-sentinel, .frame-swatch.has-frame.frame-sentinel {
+    background: #000 padding-box, #021208 border-box; box-shadow: 0 0 12px rgba(57,255,136,.5), inset 0 0 10px rgba(57,255,136,.3); animation: none;
+}
+.has-frame.frame-sentinel::before {
+    background: conic-gradient(#39ff88, rgba(57,255,136,.35) 40deg, rgba(2,18,8,0) 120deg, rgba(2,18,8,0) 300deg, #39ff88);
+    animation: ringTurn 2.2s linear infinite;
+}
+.has-frame.frame-sentinel::after {
+    background: radial-gradient(circle at 50% 4%, #eafff2 0 2px, #39ff88 3px 4px, transparent 6px), repeating-conic-gradient(rgba(57,255,136,.75) 0 3deg, transparent 3deg 12deg);
+    -webkit-mask: radial-gradient(circle at 50% 4%, #000 7px, transparent 8px), radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    mask: radial-gradient(circle at 50% 4%, #000 7px, transparent 8px), radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    filter: drop-shadow(0 0 3px #39ff88); animation: ringTurn 9s linear infinite reverse;
+}
+
+/* Katana Arc: red lacquer ring with a gold rim; two blade glints spin on it, and crimson slash arcs
+   with a pair of sakura petals circle the other way */
+.profile-avatar-ring.has-frame.frame-katana, .dir-avatar.has-frame.frame-katana, .frame-swatch.has-frame.frame-katana {
+    background: #0a0003 padding-box, #6e0a12 border-box; box-shadow: 0 0 0 2px #d4a62a, 0 0 16px rgba(225,29,42,.6); animation: none;
+}
+.has-frame.frame-katana::before {
+    background: conic-gradient(#3b0006, #e11d2a 60deg, #fff 70deg, #e11d2a 80deg, #3b0006 180deg, #e11d2a 240deg, #fff 250deg, #e11d2a 260deg, #3b0006);
+    animation: ringTurn 3s linear infinite;
+}
+.has-frame.frame-katana::after {
+    background:
+        radial-gradient(ellipse 5px 3px at 50% 3%, #ff8a95 80%, transparent), radial-gradient(ellipse 4px 2.5px at 50% 97%, #ffd2d5 80%, transparent),
+        conic-gradient(transparent 0 15deg, rgba(255,59,71,0) 15deg, #ff3b47 68deg, #fff 70deg, transparent 71deg 195deg, rgba(255,59,71,0) 195deg, #ff3b47 248deg, #fff 250deg, transparent 251deg);
+    -webkit-mask: radial-gradient(circle at 50% 3%, #000 6px, transparent 7px), radial-gradient(circle at 50% 97%, #000 6px, transparent 7px), radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    mask: radial-gradient(circle at 50% 3%, #000 6px, transparent 7px), radial-gradient(circle at 50% 97%, #000 6px, transparent 7px), radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    filter: drop-shadow(0 0 3px #ff1f2d); animation: ringTurn 2.6s linear infinite reverse;
+}
+
+/* ---- Moderator box outlines - Claude coded ----
+   Built for the GPU: ::after is the border (painted once; only its opacity pulses) and ::before is
+   a small glowing comet that travels along the box edge on a motion path (it only moves, never repaints). */
+:is(#active-profile-view.outline-sentinel .profile-card-container, .inspect-card.outline-sentinel, .outline-swatch.outline-sentinel,
+    #active-profile-view.outline-samurai .profile-card-container, .inspect-card.outline-samurai, .outline-swatch.outline-samurai) { position: relative; }
+:is(#active-profile-view.outline-sentinel .profile-card-container, .inspect-card.outline-sentinel, .outline-swatch.outline-sentinel,
+    #active-profile-view.outline-samurai .profile-card-container, .inspect-card.outline-samurai, .outline-swatch.outline-samurai)::after {
+    content: ''; position: absolute; inset: -2px; z-index: 2; border-radius: inherit; padding: 2px; pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    will-change: opacity; animation: olPulse 3s ease-in-out infinite;
+}
+:is(#active-profile-view.outline-sentinel .profile-card-container, .inspect-card.outline-sentinel, .outline-swatch.outline-sentinel,
+    #active-profile-view.outline-samurai .profile-card-container, .inspect-card.outline-samurai, .outline-swatch.outline-samurai)::before {
+    content: ''; position: absolute; top: 0; left: 0; z-index: 3; width: 64px; height: 3px; border-radius: 3px; pointer-events: none;
+    offset-path: border-box; offset-rotate: auto; offset-anchor: 100% 50%;
+    will-change: transform, offset-distance; animation: olRun 6s linear infinite;
+}
+@keyframes olRun { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes olPulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+
+/* Sentinel Scanline: bright green corners on a green edge, with a scanner comet racing around it */
+:is(#active-profile-view.outline-sentinel .profile-card-container, .inspect-card.outline-sentinel, .outline-swatch.outline-sentinel) { border-color: rgba(57,255,136,.12) !important; }
+:is(#active-profile-view.outline-sentinel .profile-card-container, .inspect-card.outline-sentinel, .outline-swatch.outline-sentinel)::after {
+    background:
+        linear-gradient(#39ff88, #39ff88) 0 0 / 46px 46px no-repeat, linear-gradient(#39ff88, #39ff88) 100% 0 / 46px 46px no-repeat,
+        linear-gradient(#39ff88, #39ff88) 0 100% / 46px 46px no-repeat, linear-gradient(#39ff88, #39ff88) 100% 100% / 46px 46px no-repeat,
+        linear-gradient(rgba(57,255,136,.3), rgba(57,255,136,.3));
+}
+:is(#active-profile-view.outline-sentinel .profile-card-container, .inspect-card.outline-sentinel, .outline-swatch.outline-sentinel)::before {
+    background: linear-gradient(90deg, transparent, rgba(57,255,136,.5) 60%, #39ff88 92%, #eafff2);
+    box-shadow: 0 0 10px #39ff88, 0 0 20px rgba(57,255,136,.6);
+}
+
+/* Blood Moon Blade: gold corners on a crimson edge, with a crimson-to-white blade streak racing around it */
+:is(#active-profile-view.outline-samurai .profile-card-container, .inspect-card.outline-samurai, .outline-swatch.outline-samurai) { border-color: rgba(225,29,42,.15) !important; }
+:is(#active-profile-view.outline-samurai .profile-card-container, .inspect-card.outline-samurai, .outline-swatch.outline-samurai)::after {
+    background:
+        linear-gradient(#d4a62a, #f5d36b) 0 0 / 40px 40px no-repeat, linear-gradient(#d4a62a, #f5d36b) 100% 0 / 40px 40px no-repeat,
+        linear-gradient(#d4a62a, #f5d36b) 0 100% / 40px 40px no-repeat, linear-gradient(#d4a62a, #f5d36b) 100% 100% / 40px 40px no-repeat,
+        linear-gradient(rgba(225,29,42,.35), rgba(225,29,42,.35));
+    animation-duration: 3.6s;
+}
+:is(#active-profile-view.outline-samurai .profile-card-container, .inspect-card.outline-samurai, .outline-swatch.outline-samurai)::before {
+    width: 76px; background: linear-gradient(90deg, transparent, #7f0000 40%, #ff3b47 85%, #fff);
+    box-shadow: 0 0 10px #ff1f2d, 0 0 22px rgba(225,29,42,.6); animation-duration: 5s;
+}
+
+/* Inventory preview tile for an outline */
+.outline-swatch { display: block; width: 86px; height: 56px; border-radius: 12px; background: linear-gradient(145deg, #0d1322, #080b14); border: 2px solid transparent; }
+.outline-swatch:is(.outline-samurai, .outline-sentinel)::after { background-size: 14px 14px, 14px 14px, 14px 14px, 14px 14px, auto !important; }
+.outline-swatch:is(.outline-samurai, .outline-sentinel)::before { width: 22px !important; animation-duration: 3s !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    .has-frame:is(.frame-sentinel, .frame-katana)::before, .has-frame:is(.frame-sentinel, .frame-katana)::after,
+    [class*="outline-"]::before, [class*="outline-"]::after,
+    [class*="outline-"] .profile-card-container::before, [class*="outline-"] .profile-card-container::after { animation: none !important; }
+}
 .cursor-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40000; }
 
 @media (max-width: 600px) {
@@ -1433,6 +1742,23 @@ a.btn-ghost { font-size: .85rem; }
 .dev-card input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 15px rgba(var(--accent-rgb),.25); }
 .dev-banner { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10004; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); padding: 10px 12px 10px 18px; background: rgba(10,14,26,.94); border: 1px solid #f59e0b; border-radius: 14px; color: #fde68a; font-size: .88rem; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
 .dev-banner .btn-ghost { padding: 6px 14px; white-space: nowrap; }
+/* Developer commands console (moderators only, opened from the Developer Mode bar or the ` key) */
+.dev-console { position: fixed; right: 16px; bottom: 78px; z-index: 10005; width: min(460px, calc(100% - 32px)); max-height: min(72vh, 580px); display: flex; flex-direction: column; background: rgba(8,12,24,.97); border: 1px solid rgba(var(--accent-rgb),.45); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.55); color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; }
+.dev-console[hidden] { display: none; }
+.dev-console-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px 6px 16px; }
+.dev-console-head strong { font-size: 15px; color: #fff; }
+.dev-console-close { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.2); color: #fff; cursor: pointer; }
+.dev-console-note { margin: 0 16px 8px; font-size: 12.5px; color: #94a3b8; }
+.dev-console-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
+.dev-console-quick button { padding: 5px 10px; font: 700 12.5px 'Inter', system-ui, sans-serif; border-radius: 8px; background: rgba(var(--accent-rgb),.12); border: 1px solid rgba(var(--accent-rgb),.35); color: #a5f3fc; cursor: pointer; }
+.dev-console-quick button:hover, .dev-console-quick button:focus-visible { background: rgba(var(--accent-rgb),.25); outline: none; }
+.dev-console-out { flex: 1; min-height: 130px; overflow: auto; margin: 0 16px; padding: 10px 12px; background: #040811; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; font: 12.5px/1.55 'JetBrains Mono', Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: #cbd5e1; }
+.dev-console-out .dc-cmd { color: #67e8f9; margin-top: 6px; }
+.dev-console-out .dc-err { color: #fca5a5; }
+.dev-console-form { display: flex; gap: 8px; align-items: center; padding: 10px 16px 14px; }
+.dev-console-prompt { font: 700 15px 'JetBrains Mono', monospace; color: #67e8f9; }
+.dev-console-form input { flex: 1; min-width: 0; padding: 9px 10px; background: #040811; border: 1px solid rgba(var(--accent-rgb),.35); border-radius: 8px; color: #fff; font: 14px 'JetBrains Mono', Consolas, monospace; }
+.dev-console-form .btn-cyan-primary { width: auto; padding: 9px 16px; }
 
 /* ==================================================
    ICONS (icons.js swaps emoji for these line icons)
@@ -1490,6 +1816,7 @@ a.btn-ghost { font-size: .85rem; }
 .src-xp { color: #fbbf24; border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.08); }
 .src-badge { color: #67e8f9; border-color: rgba(103,232,249,.45); background: rgba(103,232,249,.08); }
 .src-exam { color: #e9d5ff; border-color: rgba(192,132,252,.55); background: rgba(168,85,247,.12); }
+.src-mod { color: #39ff88; border-color: rgba(57,255,136,.55); background: rgba(0,0,0,.6); text-shadow: 0 0 6px rgba(57,255,136,.6); }
 .unlock-state { font-size: .75rem; font-weight: 800; margin: 0 0 8px; }
 .unlock-state.owned { color: #34d399; }
 .unlock-how { font-size: .78rem; margin: 0 0 10px; }
@@ -1576,7 +1903,7 @@ html.paper-theme .achv:not(.unlocked), html.paper-theme .reward-card.locked { bo
 html.paper-theme :is(.achv.unlocked, .reward-card.equipped, .directory-row.is-me) { background: #fef9c3 !important; }
 
 /* Pills and chips: outlined in ink */
-html.paper-theme :is(.lesson-chip, .unit-chip, .title-pill, .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) {
+html.paper-theme :is(.lesson-chip, .unit-chip, .title-pill:not(.styled), .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) {
     background: var(--paper-2) !important; border: 1.5px solid var(--ink) !important; box-shadow: none !important; border-radius: 999px;
 }
 html.paper-theme :is(.lesson-chip.done, .unit-chip.done) { background: #dcfce7 !important; }
@@ -1732,7 +2059,7 @@ html[data-skin="electric"] :where(main, .navbar) :where(.btn-cyan-secondary, .bt
     font-family: 'Rajdhani', sans-serif; font-weight: 700; letter-spacing: .06em; animation: none !important;
 }
 html[data-skin="electric"] :is(.lb-tab.active, .profile-tab.active, .shop-filter.active) { background: #4cc9ff !important; color: #02102e !important; box-shadow: 0 0 18px rgba(76,201,255,.6) !important; }
-html[data-skin="electric"] :is(.lesson-chip, .unit-chip, .title-pill, .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) { border-radius: 3px !important; border: 1px solid rgba(76,201,255,.55) !important; background: rgba(2,12,40,.75) !important; font-family: 'Rajdhani', sans-serif; letter-spacing: .06em; }
+html[data-skin="electric"] :is(.lesson-chip, .unit-chip, .title-pill:not(.styled), .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) { border-radius: 3px !important; border: 1px solid rgba(76,201,255,.55) !important; background: rgba(2,12,40,.75) !important; font-family: 'Rajdhani', sans-serif; letter-spacing: .06em; }
 html[data-skin="electric"] :is(main, .inspect-overlay) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]), textarea, select) { background: rgba(1,8,28,.85) !important; border: 1px solid rgba(76,201,255,.5) !important; border-radius: 3px !important; }
 html[data-skin="electric"] #active-profile-view { --t-card: linear-gradient(160deg, rgba(5,20,58,.9), rgba(2,8,26,.93)); --t-border: rgba(76,201,255,.45); --t-head: #e0f6ff; --t-head-glow: 0 0 12px rgba(76,201,255,.7); --t-accent: #4cc9ff; --t-btn-border: #4cc9ff; --t-btn-text: #bfe9ff; --t-font: 'Rajdhani', sans-serif; }
 
@@ -1781,7 +2108,7 @@ html[data-skin="cosmic"] :where(main, .navbar) :where(.btn-cyan-secondary, .btn-
     border: 1px solid transparent !important; color: #f5e8ff !important; animation: none !important;
 }
 html[data-skin="cosmic"] :is(.lb-tab.active, .profile-tab.active, .shop-filter.active) { background: linear-gradient(120deg, #f0abfc, #a78bfa) !important; color: #1a0630 !important; }
-html[data-skin="cosmic"] :is(.lesson-chip, .unit-chip, .title-pill, .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) { border-radius: 999px !important; background: rgba(40,14,80,.6) !important; border: 1px solid rgba(240,171,252,.45) !important; }
+html[data-skin="cosmic"] :is(.lesson-chip, .unit-chip, .title-pill:not(.styled), .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) { border-radius: 999px !important; background: rgba(40,14,80,.6) !important; border: 1px solid rgba(240,171,252,.45) !important; }
 html[data-skin="cosmic"] :is(main, .inspect-overlay) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]), textarea, select) { background: rgba(14,6,34,.7) !important; border: 1px solid rgba(240,171,252,.4) !important; border-radius: 14px !important; }
 html[data-skin="cosmic"] #active-profile-view { --t-card: linear-gradient(150deg, rgba(34,14,68,.62), rgba(10,6,28,.7)); --t-border: rgba(240,171,252,.45); --t-head: #fdf4ff; --t-head-glow: 0 0 16px rgba(224,139,255,.55); --t-accent: #f0abfc; --t-btn-border: #e08bff; --t-btn-text: #fdf4ff; --t-font: 'Space Grotesk', sans-serif; }
 
@@ -1840,10 +2167,143 @@ html[data-skin="gold"] :where(main, .navbar) :where(.btn-cyan-secondary, .btn-gh
     border: 1px solid transparent !important; color: #f9e08a !important; font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: .04em; animation: none !important;
 }
 html[data-skin="gold"] :is(.lb-tab.active, .profile-tab.active, .shop-filter.active) { background: linear-gradient(180deg, #fff3c4, #d4af37 60%, #a67c00) !important; color: #1c1300 !important; }
-html[data-skin="gold"] :is(.lesson-chip, .unit-chip, .title-pill, .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) { background: linear-gradient(rgba(20,15,3,.9), rgba(20,15,3,.9)) padding-box, var(--gold-leaf) border-box !important; border: 1px solid transparent !important; color: #f9e08a !important; }
+html[data-skin="gold"] :is(.lesson-chip, .unit-chip, .title-pill:not(.styled), .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) { background: linear-gradient(rgba(20,15,3,.9), rgba(20,15,3,.9)) padding-box, var(--gold-leaf) border-box !important; border: 1px solid transparent !important; color: #f9e08a !important; }
 html[data-skin="gold"] :is(main, .inspect-overlay) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]), textarea, select) { background: rgba(12,9,2,.9) !important; border: 1px solid rgba(212,175,55,.55) !important; border-radius: 8px !important; color: #fff8e1 !important; }
 html[data-skin="gold"] .nav-links a.active, html[data-skin="gold"] .nav-links a:hover { color: #f9e08a !important; }
 html[data-skin="gold"] #active-profile-view { --t-card: linear-gradient(165deg, rgba(30,23,6,.94), rgba(9,7,2,.96)); --t-border: #d4af37; --t-head: #f9e08a; --t-head-glow: 0 0 14px rgba(212,175,55,.5); --t-accent: #f9e08a; --t-btn-border: #d4af37; --t-btn-text: #f9e08a; --t-font: 'Cinzel', serif; }
+
+/* ---------- SENTINEL OVERWATCH (moderators): "Overwatch Terminal" - Claude coded ----------
+   A hacker terminal: black glass panels with scanlines, laser-green corner brackets,
+   monospace headings with a green glow and square controls. Panels are static (no repainting) to keep it smooth. */
+html[data-skin="sentinel"] { --font-heading: 'JetBrains Mono', ui-monospace, monospace; --sent: #39ff88; --sent-dim: rgba(57,255,136,.35); }
+html[data-skin="sentinel"] body { caret-color: #39ff88; }
+html[data-skin="sentinel"] :is(main, .navbar, footer) :is(h1, h2, h3, h4, .page-title, .vault-heading, .directory-title, .sub-heading, .locker-group-title, .badge-category, .profile-main-title, .lesson-kicker, .logo) {
+    font-family: 'JetBrains Mono', ui-monospace, monospace !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+html[data-skin="sentinel"] :is(.page-title, .hero h1, .profile-main-title, .exam-panel h2) {
+    color: #d9ffe8 !important; -webkit-text-fill-color: #d9ffe8; background: none; text-shadow: 0 0 6px rgba(57,255,136,.9), 0 0 22px rgba(57,255,136,.45), 0 2px 3px #000;
+    animation: sentFlicker 6s linear infinite;
+}
+html[data-skin="sentinel"] .page-title::before { content: '> '; color: #39ff88; }
+@keyframes sentFlicker { 0%, 30%, 33%, 76%, 78%, 100% { opacity: 1; } 31%, 77% { opacity: .6; } 32% { opacity: .9; } }
+html[data-skin="sentinel"] .navbar { background: linear-gradient(180deg, rgba(0,0,0,.97), rgba(2,14,7,.95)) !important; border-bottom: 1px solid rgba(57,255,136,.4); }
+html[data-skin="sentinel"] .navbar::after { background: linear-gradient(90deg, transparent, #39ff88 20%, #eafff2 25%, #39ff88 30%, transparent 50%, transparent) 0 0 / 200% 100% !important; animation: voltRun 2.8s linear infinite !important; opacity: 1; }
+html[data-skin="sentinel"] .nav-links a { font-family: 'JetBrains Mono', monospace; letter-spacing: .04em; }
+html[data-skin="sentinel"] .nav-links a.active, html[data-skin="sentinel"] .nav-links a:hover { color: #39ff88 !important; text-shadow: 0 0 8px rgba(57,255,136,.7); }
+html[data-skin="sentinel"] :is(.profile-card-container, .panel, .stat-card, .module-card, .achv, .reward-card, .p-stat-box, .directory-row, .next-reward,
+    .paradigm-row-card, .video-box, .simulator-box, .simulator-output-row, .prompt-preview, .sim-lock-msg, .external-article-card, .nn-option,
+    .arcade-launch, .chat-shell, .inspect-card, .exam-panel, .exam-question, .final-banner, .tab-panel, .step-card, .acc-item, .lx-spotlight,
+    .flip-front, .flip-back, .ultimate-list li, .loadout, .profile-tabs, .ref-card, .loadout-slot, .arcade-card, .frq-results > li, #active-module-content .lesson-article-container) {
+    background:
+        linear-gradient(var(--sent), var(--sent)) 0 0 / 16px 2px no-repeat padding-box, linear-gradient(var(--sent), var(--sent)) 0 0 / 2px 16px no-repeat padding-box,
+        linear-gradient(var(--sent), var(--sent)) 100% 0 / 16px 2px no-repeat padding-box, linear-gradient(var(--sent), var(--sent)) 100% 0 / 2px 16px no-repeat padding-box,
+        linear-gradient(var(--sent), var(--sent)) 0 100% / 16px 2px no-repeat padding-box, linear-gradient(var(--sent), var(--sent)) 0 100% / 2px 16px no-repeat padding-box,
+        linear-gradient(var(--sent), var(--sent)) 100% 100% / 16px 2px no-repeat padding-box, linear-gradient(var(--sent), var(--sent)) 100% 100% / 2px 16px no-repeat padding-box,
+        linear-gradient(180deg, transparent 0 46%, rgba(57,255,136,.08) 50%, transparent 54% 100%) 0 -100% / 100% 300% no-repeat padding-box,
+        repeating-linear-gradient(180deg, rgba(57,255,136,.035) 0 1px, transparent 1px 4px) padding-box,
+        linear-gradient(160deg, rgba(2,12,6,.93), rgba(0,0,0,.95)) padding-box !important;
+    border: 1px solid rgba(57,255,136,.28) !important; border-radius: 4px !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,.6), inset 0 0 26px rgba(57,255,136,.05) !important; backdrop-filter: none !important;
+}
+html[data-skin="sentinel"] :is(.module-card, .arcade-card, .stat-card, .reward-card):hover { border-color: #39ff88 !important; box-shadow: 0 0 0 1px #39ff88, 0 0 26px rgba(57,255,136,.4), inset 0 0 30px rgba(57,255,136,.1) !important; }
+html[data-skin="sentinel"] :is(.btn-cyan-primary, .btn-explore, .btn-launch, .btn-continue-shop) {
+    background: #39ff88 !important; color: #001a0b !important; border: 0 !important; border-radius: 0 !important;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    font-family: 'JetBrains Mono', monospace !important; font-weight: 700 !important; letter-spacing: .08em; text-transform: uppercase;
+    box-shadow: 0 0 18px rgba(57,255,136,.45) !important; animation: none !important;
+}
+html[data-skin="sentinel"] :is(.btn-cyan-primary, .btn-explore, .btn-launch, .btn-continue-shop):hover:not(:disabled) { background: #eafff2 !important; box-shadow: 0 0 28px rgba(57,255,136,.8) !important; }
+html[data-skin="sentinel"] :where(main, .navbar) :where(.btn-cyan-secondary, .btn-ghost, .back-to-modules-btn, .lb-tab, .profile-tab, .shop-filter) {
+    border-radius: 0 !important; border: 1px solid rgba(57,255,136,.55) !important; background: rgba(0,10,4,.8) !important; color: #a7ffcb !important;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; letter-spacing: .04em; animation: none !important;
+}
+html[data-skin="sentinel"] :where(main, .navbar) :where(.btn-cyan-secondary, .btn-ghost, .back-to-modules-btn, .lb-tab, .profile-tab, .shop-filter):hover:not(:disabled) { background: rgba(57,255,136,.14) !important; color: #eafff2 !important; }
+html[data-skin="sentinel"] :is(.lb-tab.active, .profile-tab.active, .shop-filter.active) { background: #39ff88 !important; color: #001a0b !important; box-shadow: 0 0 18px rgba(57,255,136,.55) !important; }
+html[data-skin="sentinel"] :is(.lesson-chip, .unit-chip, .title-pill:not(.styled), .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) {
+    border-radius: 0 !important; border: 1px solid rgba(57,255,136,.55) !important; background: rgba(0,10,4,.85) !important; color: #a7ffcb !important; font-family: 'JetBrains Mono', monospace;
+}
+html[data-skin="sentinel"] :is(main, .inspect-overlay) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]), textarea, select) {
+    background: rgba(0,6,2,.92) !important; border: 1px solid rgba(57,255,136,.5) !important; border-radius: 0 !important; color: #d9ffe8 !important; font-family: 'JetBrains Mono', monospace;
+}
+html[data-skin="sentinel"] :is(.progress-fill, .meter > div, .quiz-progress > div) { background: #39ff88 !important; box-shadow: 0 0 10px rgba(57,255,136,.7); }
+html[data-skin="sentinel"] #active-profile-view { --t-card: linear-gradient(160deg, rgba(2,12,6,.93), rgba(0,0,0,.95)); --t-border: rgba(57,255,136,.45); --t-head: #d9ffe8; --t-head-glow: 0 0 12px rgba(57,255,136,.7); --t-accent: #39ff88; --t-btn-border: #39ff88; --t-btn-text: #a7ffcb; --t-font: 'JetBrains Mono', monospace; }
+html[data-skin="sentinel"] .module-card { animation: cardPopUp .7s cubic-bezier(.16,1,.3,1) var(--pop-delay, 0s) forwards !important; }
+html[data-skin="sentinel"] main .quiz-btn:not(:disabled) {
+    background: #39ff88 !important; color: #001a0b !important; border: 0 !important; border-radius: 0 !important;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); font-family: 'JetBrains Mono', monospace !important; font-weight: 700 !important;
+}
+
+/* ---------- CRIMSON MOON DOJO (moderators): "Crimson Dojo" - Claude coded ----------
+   Black lacquer panels with a crimson-to-gold edge and a red hanko seal in the corner,
+   Japanese-serif headings and sharp, lacquered controls. Panels are static (no repainting) to keep it smooth. */
+html[data-skin="samurai"] { --font-heading: 'Shippori Mincho', 'Cinzel', serif; --dojo-edge: linear-gradient(135deg, #d4a62a, #7f0a14 30%, #e11d2a 55%, #3b0006 78%, #d4a62a); }
+html[data-skin="samurai"] :is(main, .navbar, footer) :is(h1, h2, h3, h4, .page-title, .vault-heading, .directory-title, .sub-heading, .locker-group-title, .badge-category, .profile-main-title, .lesson-kicker, .logo) {
+    font-family: 'Shippori Mincho', 'Cinzel', serif !important; font-weight: 800; letter-spacing: .05em;
+}
+html[data-skin="samurai"] :is(.page-title, .hero h1, .profile-main-title, .exam-panel h2) {
+    background: linear-gradient(100deg, #fff1f2 0%, #ffb3b8 30%, #fff 45%, #ff3b47 52%, #fff1f2 62%, #ffb3b8 100%) 0 0 / 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; text-shadow: none;
+    filter: drop-shadow(0 0 10px rgba(225,29,42,.55)) drop-shadow(0 2px 2px #000);
+}
+html[data-skin="samurai"] .page-title::before { content: '侍 '; -webkit-text-fill-color: #d4a62a; color: #d4a62a; }
+html[data-skin="samurai"] .navbar { background: linear-gradient(180deg, rgba(8,0,2,.97), rgba(30,2,6,.95)) !important; border-bottom: 1px solid rgba(212,166,42,.45); }
+html[data-skin="samurai"] .navbar::after { background: linear-gradient(90deg, transparent, #7f0a14 15%, #ff3b47 28%, #fff 32%, #d4a62a 40%, transparent 55%, transparent) 0 0 / 220% 100% !important; animation: voltRun 3.6s linear infinite !important; opacity: 1; }
+html[data-skin="samurai"] .nav-links a { font-family: 'Shippori Mincho', serif; font-weight: 700; }
+html[data-skin="samurai"] .nav-links a.active, html[data-skin="samurai"] .nav-links a:hover { color: #ff6b78 !important; text-shadow: 0 0 10px rgba(225,29,42,.6); }
+html[data-skin="samurai"] :is(.profile-card-container, .panel, .stat-card, .module-card, .achv, .reward-card, .p-stat-box, .directory-row, .next-reward,
+    .paradigm-row-card, .video-box, .simulator-box, .simulator-output-row, .prompt-preview, .sim-lock-msg, .external-article-card, .nn-option,
+    .arcade-launch, .chat-shell, .inspect-card, .exam-panel, .exam-question, .final-banner, .tab-panel, .step-card, .acc-item, .lx-spotlight,
+    .flip-front, .flip-back, .ultimate-list li, .loadout, .profile-tabs, .ref-card, .loadout-slot, .arcade-card, .frq-results > li, #active-module-content .lesson-article-container) {
+    background:
+        linear-gradient(115deg, transparent 0 46%, rgba(255,59,71,.18) 49%, rgba(255,255,255,.28) 50%, transparent 51.5% 100%) 150% 0 / 300% 100% no-repeat padding-box,
+        linear-gradient(#b91c1c, #b91c1c) calc(100% - 10px) 10px / 9px 9px no-repeat padding-box,
+        radial-gradient(ellipse at 100% 0%, rgba(225,29,42,.16), transparent 55%) padding-box,
+        linear-gradient(165deg, rgba(26,2,6,.94), rgba(8,0,2,.96)) padding-box,
+        var(--dojo-edge) 0 0 / 200% 200% border-box !important;
+    border: 1.5px solid transparent !important; border-radius: 3px !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.65), inset 0 0 0 1px rgba(0,0,0,.7), inset 0 0 0 4px rgba(212,166,42,.08) !important; backdrop-filter: none !important;
+}
+html[data-skin="samurai"] :is(.module-card, .arcade-card, .stat-card, .reward-card):hover { box-shadow: 0 0 0 1px #ff3b47, 0 0 28px rgba(225,29,42,.45), 0 14px 36px rgba(0,0,0,.6) !important; }
+html[data-skin="samurai"] :is(.btn-cyan-primary, .btn-explore, .btn-launch, .btn-continue-shop) {
+    background: linear-gradient(115deg, transparent 0 42%, rgba(255,255,255,.45) 50%, transparent 58% 100%) 150% 0 / 300% 100% no-repeat, linear-gradient(180deg, #ff3b47, #b91c1c 55%, #6e0a12) !important;
+    color: #fff1f2 !important; border: 1px solid #d4a62a !important; border-radius: 2px !important;
+    box-shadow: 0 0 18px rgba(225,29,42,.45), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.4) !important;
+    font-family: 'Shippori Mincho', serif !important; font-weight: 800 !important; letter-spacing: .06em; text-shadow: 0 1px 1px rgba(0,0,0,.6);
+    animation: none !important;
+}
+html[data-skin="samurai"] :is(.btn-cyan-primary, .btn-explore, .btn-launch, .btn-continue-shop):hover:not(:disabled) { box-shadow: 0 0 30px rgba(255,59,71,.75), inset 0 1px 0 rgba(255,255,255,.5) !important; }
+html[data-skin="samurai"] :where(main, .navbar) :where(.btn-cyan-secondary, .btn-ghost, .back-to-modules-btn, .lb-tab, .profile-tab, .shop-filter) {
+    border-radius: 2px !important; background: linear-gradient(rgba(14,1,4,.9), rgba(14,1,4,.9)) padding-box, var(--dojo-edge) border-box !important;
+    border: 1px solid transparent !important; color: #ffd2d5 !important; font-family: 'Shippori Mincho', serif; font-weight: 700; letter-spacing: .04em; animation: none !important;
+}
+html[data-skin="samurai"] :where(main, .navbar) :where(.btn-cyan-secondary, .btn-ghost, .back-to-modules-btn, .lb-tab, .profile-tab, .shop-filter):hover:not(:disabled) { color: #fff !important; box-shadow: 0 0 16px rgba(225,29,42,.45); }
+html[data-skin="samurai"] :is(.lb-tab.active, .profile-tab.active, .shop-filter.active) { background: linear-gradient(180deg, #ff3b47, #b91c1c 60%, #6e0a12) !important; color: #fff1f2 !important; }
+html[data-skin="samurai"] :is(.lesson-chip, .unit-chip, .title-pill:not(.styled), .chat-badge, .locker-count, .profile-rank-pill, .game-tag, .lx-tag, .ultimate-state, .unlock-source, .profile-badge-tag) {
+    border-radius: 2px !important; background: linear-gradient(rgba(20,1,5,.9), rgba(20,1,5,.9)) padding-box, var(--dojo-edge) border-box !important; border: 1px solid transparent !important; color: #ffd2d5 !important;
+}
+html[data-skin="samurai"] :is(main, .inspect-overlay) :is(input:not([type="range"]):not([type="radio"]):not([type="checkbox"]), textarea, select) {
+    background: rgba(12,0,3,.92) !important; border: 1px solid rgba(225,29,42,.55) !important; border-radius: 2px !important; color: #fff1f2 !important;
+}
+html[data-skin="samurai"] :is(.progress-fill, .meter > div, .quiz-progress > div) { background: linear-gradient(90deg, #7f0a14, #e11d2a 70%, #d4a62a) !important; }
+html[data-skin="samurai"] #active-profile-view { --t-card: linear-gradient(165deg, rgba(26,2,6,.94), rgba(8,0,2,.96)); --t-border: #b91c1c; --t-head: #fff1f2; --t-head-glow: 0 0 14px rgba(225,29,42,.55); --t-accent: #ff6b78; --t-btn-border: #d4a62a; --t-btn-text: #ffd2d5; --t-font: 'Shippori Mincho', serif; }
+html[data-skin="samurai"] .module-card { animation: cardPopUp .7s cubic-bezier(.16,1,.3,1) var(--pop-delay, 0s) forwards !important; }
+html[data-skin="samurai"] main .quiz-btn:not(:disabled) {
+    background: linear-gradient(180deg, #ff3b47, #b91c1c 55%, #6e0a12) !important; color: #fff1f2 !important; border: 1px solid #d4a62a !important; border-radius: 2px !important;
+    font-family: 'Shippori Mincho', serif !important; font-weight: 800 !important; box-shadow: 0 0 16px rgba(225,29,42,.4) !important;
+}
+
+/* Home reviews, the Scrappy chat tab/drawer and scrollbars for both moderator skins */
+html[data-skin="sentinel"] .review-card { border-radius: 4px; background: linear-gradient(160deg, rgba(2,12,6,.93), rgba(0,0,0,.95)); border-color: rgba(57,255,136,.4); }
+html[data-skin="sentinel"] :is(.home-section-head h2, .app-copy h2, .review-who strong, .scrappy-tab span, .scrappy-drawer .chat-head h2) { font-family: 'JetBrains Mono', monospace; color: #d9ffe8; letter-spacing: .04em; }
+html[data-skin="sentinel"] .scrappy-tab { border-radius: 0; background: #000; border-color: rgba(57,255,136,.7); color: #39ff88; }
+html[data-skin="sentinel"] .scrappy-drawer .msg { border-radius: 0; }
+html[data-skin="sentinel"] .scrappy-drawer .msg.bot { background: rgba(57,255,136,.07); border-color: rgba(57,255,136,.3); }
+html[data-skin="sentinel"] ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #39ff88, #00a651); }
+html[data-skin="samurai"] .review-card { border-radius: 3px; background: linear-gradient(165deg, rgba(26,2,6,.94), rgba(8,0,2,.96)) padding-box, var(--dojo-edge) border-box; border: 1.5px solid transparent; }
+html[data-skin="samurai"] :is(.home-section-head h2, .app-copy h2, .review-who strong, .scrappy-tab span, .scrappy-drawer .chat-head h2) { font-family: 'Shippori Mincho', serif; color: #ffd2d5; }
+html[data-skin="samurai"] .scrappy-tab { background: linear-gradient(180deg, rgba(30,2,6,.96), rgba(8,0,2,.96)); border-color: rgba(212,166,42,.7); color: #ffd2d5; }
+html[data-skin="samurai"] .scrappy-drawer .msg.bot { background: rgba(225,29,42,.08); border-color: rgba(225,29,42,.3); }
+html[data-skin="samurai"] ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #e11d2a, #6e0a12); }
 
 @media (prefers-reduced-motion: reduce) {
     html[data-skin] #global-bg::before, html[data-skin] #global-bg::after,
@@ -2543,7 +3003,7 @@ html[data-theme="bg_default"] :is(
     .lesson-chip, .spam-badge-pill, .chat-badge, .locker-count, .chip, .inspect-badges li, .game-tag, .flip-btn, .tab-btn,
     .missed-concept, .unit-chip, .grad-ribbon, .device-profile, .profile-tab, .shop-filter, .unlock-source,
     .frq-points, .frq-score, .review-summary, .review-you, .ban-tag, .ladder-step, .dd-chip, .ph-streak, .profile-rank-pill,
-    .article-badge, .title-pill:not(.ultimate), .btn-cyan-primary, .btn-cyan-secondary, .btn-ghost, .lb-tab, .read-article-btn, .btn-launch,
+    .article-badge, .title-pill:not(.ultimate):not(.mod):not(.styled), .btn-cyan-primary, .btn-cyan-secondary, .btn-ghost, .lb-tab, .read-article-btn, .btn-launch,
     #btn-start-mission, .btn-continue-shop, .chat-form button, .chat-form input, .game-btn, .quiz-btn, .lesson-tabs button,
     .store-btn, .dd-step, .dd-sort-item, .dd-msg, .dd-resp, .dd-plan-step, .dd-stats > div, .dd-output, .dd-formula, .dd-card,
     .grading-card, .exam-question, .frq-devtools, .inspect-dev, .review-preview, .mastery-mult
@@ -2574,7 +3034,7 @@ html[data-theme="bg_default"] :is(
 ) { background: var(--accent); box-shadow: none; }
 html[data-theme="bg_default"] :is(.progress-fill, .meter > div)::after { display: none; }
 html[data-theme="bg_default"] .nav-links a::after { background: var(--accent); box-shadow: none; }
-html[data-theme="bg_default"] .title-pill:not(.ultimate) { background: #2e2a6b; box-shadow: none; }
+html[data-theme="bg_default"] .title-pill:not(.ultimate):not(.mod):not(.styled) { background: #2e2a6b; box-shadow: none; }
 
 /* Solid card surfaces instead of tinted gradients */
 html[data-theme="bg_default"] :is(

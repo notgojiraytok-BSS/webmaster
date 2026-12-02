@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Moderator avatar: armoured samurai with red blocky eyes under a blood moon">
+  <!-- Moderator-only avatar (Samurai set): full-body samurai, red blocky eyes, blood moon. A still image on purpose: animated SVG avatars are redrawn by the CPU every frame - Claude coded -->
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#3a0309"/>
+      <stop offset=".55" stop-color="#140104"/>
+      <stop offset="1" stop-color="#050001"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="45%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#c92a33"/>
+      <stop offset=".7" stop-color="#7d0a13"/>
+      <stop offset="1" stop-color="#3e0308"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset=".55" stop-color="#ff2a36" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ff2a36" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lacquer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8202b"/>
+      <stop offset="1" stop-color="#6e0a12"/>
+    </linearGradient>
+    <linearGradient id="iron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2226"/>
+      <stop offset="1" stop-color="#0c0809"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a6512"/>
+      <stop offset=".5" stop-color="#f5d36b"/>
+      <stop offset="1" stop-color="#8a6512"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9aa3ad"/>
+      <stop offset=".5" stop-color="#f4f7fb"/>
+      <stop offset="1" stop-color="#9aa3ad"/>
+    </linearGradient>
+    <filter id="eyeGlow" x="-100%" y="-200%" width="300%" height="500%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="256" height="256" fill="url(#sky)"/>
+
+  <!-- Blood moon -->
+  <circle class="halo" cx="128" cy="92" r="84" fill="url(#halo)"/>
+  <circle cx="128" cy="92" r="60" fill="url(#moon)"/>
+  <circle cx="108" cy="78" r="9" fill="#a50d17" opacity=".35"/>
+  <circle cx="150" cy="108" r="13" fill="#a50d17" opacity=".3"/>
+
+  <!-- Ground: a low ridge -->
+  <path d="M0 236 Q64 222 128 230 T256 228 V256 H0z" fill="#0a0002"/>
+
+  <!-- Flowing red sash behind the shoulders -->
+  <path class="sash" d="M140 100 C170 96 196 106 226 96 C214 110 196 114 178 114 C200 118 214 128 232 124 C210 138 176 124 146 112z" fill="#d11a26" opacity=".95"/>
+
+  <!-- Katana: held low in the right hand, blade sweeping down-right -->
+  <g>
+    <path d="M166 160 L224 222 L220 226 L162 164z" fill="url(#blade)"/>
+    <rect x="152" y="146" width="7" height="22" rx="2" transform="rotate(-43 155 157)" fill="#1a0c0f" stroke="#d4a62a" stroke-width="1"/>
+    <ellipse cx="163" cy="161" rx="6" ry="2.5" transform="rotate(-43 163 161)" fill="url(#gold)"/>
+    <rect x="186" y="186" width="14" height="3" rx="1.5" transform="rotate(47 193 187)" fill="#fff"/>
+  </g>
+
+  <!-- Legs: wide hakama trousers and sandals -->
+  <path d="M104 166 L96 222 L120 222 L127 176 L134 222 L158 222 L150 166z" fill="#1b1013"/>
+  <path d="M112 176 L106 220 M146 176 L150 220" stroke="#2c1c20" stroke-width="2"/>
+  <rect x="92" y="220" width="30" height="8" rx="3" fill="#0a0506"/>
+  <rect x="132" y="220" width="30" height="8" rx="3" fill="#0a0506"/>
+  <!-- Shin guards -->
+  <rect x="100" y="196" width="18" height="22" rx="3" fill="url(#iron)" stroke="#5a1015" stroke-width="1"/>
+  <rect x="136" y="196" width="18" height="22" rx="3" fill="url(#iron)" stroke="#5a1015" stroke-width="1"/>
+
+  <!-- Skirt plates (kusazuri) with lacing -->
+  <g fill="url(#lacquer)" stroke="#2a0306" stroke-width="1">
+    <path d="M98 142 h20 l-2 30 h-22z"/>
+    <path d="M118 142 h20 l1 32 h-22z"/>
+    <path d="M138 142 h20 l4 30 h-22z"/>
+  </g>
+  <g stroke="#f5d36b" stroke-width="1" opacity=".75">
+    <path d="M96 152 h22 M95 162 h22 M118 152 h20 M118 163 h21 M138 152 h21 M139 162 h22"/>
+  </g>
+
+  <!-- Arms -->
+  <path d="M90 104 C82 124 84 140 92 156 L102 152 C98 138 98 124 102 110z" fill="#1b1013"/>
+  <path d="M166 104 C174 122 172 140 166 156 L156 150 C160 138 160 124 156 110z" fill="#1b1013"/>
+  <!-- Hands -->
+  <circle cx="96" cy="156" r="6" fill="#2a1a1d"/>
+  <circle cx="160" cy="156" r="6" fill="#2a1a1d"/>
+
+  <!-- Chest armour (do) -->
+  <path d="M104 98 h48 l4 46 h-56z" fill="url(#lacquer)" stroke="#2a0306" stroke-width="1.5"/>
+  <g stroke="#f5d36b" stroke-width="1.2" opacity=".85">
+    <path d="M103 110 h50 M102 120 h52 M101 130 h54"/>
+  </g>
+  <path d="M120 100 L128 140 L136 100" fill="none" stroke="#3b0408" stroke-width="2"/>
+  <rect x="100" y="138" width="56" height="6" fill="#0d0507"/>
+  <rect x="100" y="139" width="56" height="2" fill="url(#gold)"/>
+
+  <!-- Shoulder plates (sode), layered -->
+  <g stroke="#2a0306" stroke-width="1">
+    <path d="M78 96 L104 94 L104 128 L82 132z" fill="url(#lacquer)"/>
+    <path d="M178 96 L152 94 L152 128 L174 132z" fill="url(#lacquer)"/>
+  </g>
+  <g stroke="#f5d36b" stroke-width="1" opacity=".8">
+    <path d="M79 106 L104 104 M80 116 L104 114 M81 125 L104 123"/>
+    <path d="M177 106 L152 104 M176 116 L152 114 M175 125 L152 123"/>
+  </g>
+
+  <!-- Neck guard and helmet flaps -->
+  <path d="M100 76 L156 76 L166 96 L90 96z" fill="url(#iron)" stroke="#5a1015" stroke-width="1"/>
+  <path d="M96 84 h64 M93 90 h70" stroke="#c8202b" stroke-width="1.5"/>
+  <path d="M100 66 L86 82 L96 86 L104 72z M156 66 L170 82 L160 86 L152 72z" fill="url(#lacquer)" stroke="#2a0306" stroke-width="1"/>
+
+  <!-- Face: black iron mask (mempo) -->
+  <rect x="110" y="62" width="36" height="24" rx="6" fill="#0b0607"/>
+  <path d="M116 80 h24" stroke="#3a2a2e" stroke-width="1.5"/>
+  <path d="M118 83 h4 M126 83 h4 M134 83 h4" stroke="#3a2a2e" stroke-width="1"/>
+
+  <!-- Red blocky eyes: little pixel steps, angled down toward the nose -->
+  <g class="eyes" filter="url(#eyeGlow)" fill="#ff1f2d">
+    <rect x="112" y="65" width="5" height="5"/>
+    <rect x="117" y="67" width="5" height="5"/>
+    <rect x="122" y="69" width="5" height="5"/>
+    <rect x="129" y="69" width="5" height="5"/>
+    <rect x="134" y="67" width="5" height="5"/>
+    <rect x="139" y="65" width="5" height="5"/>
+    <rect x="118" y="68" width="3" height="3" fill="#ffd2d5"/>
+    <rect x="135" y="68" width="3" height="3" fill="#ffd2d5"/>
+  </g>
+
+  <!-- Helmet (kabuto) with gold crest -->
+  <path d="M104 64 C104 42 152 42 152 64z" fill="url(#iron)" stroke="#5a1015" stroke-width="1.2"/>
+  <path d="M110 58 C116 50 140 50 146 58" fill="none" stroke="#c8202b" stroke-width="1.5"/>
+  <rect x="102" y="62" width="52" height="5" rx="2" fill="#140b0e"/>
+  <path d="M128 54 C116 44 104 32 94 18 C110 28 122 36 128 46 C134 36 146 28 162 18 C152 32 140 44 128 54z" fill="url(#gold)"/>
+  <circle cx="128" cy="55" r="4" fill="#d11a26" stroke="#f5d36b" stroke-width="1"/>
+</svg>

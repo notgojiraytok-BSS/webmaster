@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
+  <title>Crimson Moon Dojo (moderators only)</title>
+  <!-- Samurai set background: blood moon, pagoda and torii silhouettes, a watching samurai with red
+       blocky eyes and mist. Static on purpose; the moving parts are GPU layers in style.css - Claude coded -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#030001"/>
+      <stop offset=".55" stop-color="#1c0206"/>
+      <stop offset=".8" stop-color="#3d050c"/>
+      <stop offset="1" stop-color="#120103"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="44%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#e0303a"/>
+      <stop offset=".7" stop-color="#9b0d17"/>
+      <stop offset="1" stop-color="#55040b"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset=".5" stop-color="#ff2a36" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ff2a36" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff6b78" stop-opacity=".18"/>
+      <stop offset=".6" stop-color="#ff6b78" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#ff6b78" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="petal" d="M0 0 q9 -7 16 0 q-7 9 -16 0z"/>
+    <!-- No animation in here: an animated full-screen SVG is redrawn by the CPU every frame. The falling
+         petals and drifting mist are GPU layers in style.css (#global-bg[data-bg="bg_samurai"]). -->
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+
+  <!-- Faint stars -->
+  <g fill="#ffd2d5">
+    <circle class="tw" cx="180" cy="90" r="2"/><circle class="tw" cx="420" cy="160" r="1.6" style="animation-delay:-1s"/>
+    <circle class="tw" cx="700" cy="60" r="1.8" style="animation-delay:-2s"/><circle class="tw" cx="960" cy="140" r="1.4" style="animation-delay:-.5s"/>
+    <circle class="tw" cx="1750" cy="110" r="2" style="animation-delay:-1.6s"/><circle class="tw" cx="1860" cy="260" r="1.5" style="animation-delay:-2.6s"/>
+    <circle class="tw" cx="560" cy="300" r="1.4" style="animation-delay:-3s"/><circle class="tw" cx="90" cy="330" r="1.7" style="animation-delay:-1.2s"/>
+  </g>
+
+  <!-- Blood moon -->
+  <circle class="halo" cx="1340" cy="400" r="380" fill="url(#halo)"/>
+  <circle cx="1340" cy="400" r="250" fill="url(#moon)"/>
+  <circle cx="1270" cy="340" r="34" fill="#6e0710" opacity=".35"/>
+  <circle cx="1420" cy="470" r="52" fill="#6e0710" opacity=".3"/>
+  <circle cx="1390" cy="300" r="18" fill="#6e0710" opacity=".3"/>
+
+  <!-- Far mountains -->
+  <path d="M0 760 L180 620 L320 700 L520 540 L700 690 L860 600 L1040 720 L1240 610 L1420 700 L1600 580 L1780 680 L1920 620 V1080 H0z" fill="#22030a"/>
+  <!-- Mist band 1 -->
+  <ellipse class="mist m1" cx="700" cy="725" rx="700" ry="60" fill="url(#mist)"/>
+  <!-- Near hills -->
+  <path d="M0 860 Q240 780 480 830 T960 820 T1440 840 T1920 800 V1080 H0z" fill="#110104"/>
+
+  <!-- Pagoda on the left hill -->
+  <g fill="#0a0002">
+    <rect x="236" y="560" width="16" height="280"/>
+    <path d="M150 820 L338 820 L310 790 L178 790z"/>
+    <path d="M170 760 L318 760 L298 734 L190 734z"/>
+    <path d="M186 704 L302 704 L286 682 L202 682z"/>
+    <path d="M200 654 L288 654 L276 636 L212 636z"/>
+    <path d="M212 612 L276 612 L266 598 L222 598z"/>
+    <rect x="190" y="790" width="108" height="40"/>
+    <rect x="202" y="734" width="84" height="30"/>
+    <rect x="212" y="682" width="64" height="26"/>
+    <rect x="220" y="636" width="48" height="22"/>
+  </g>
+  <g class="lantern" fill="#ff3b47" filter="url(#glow)">
+    <rect x="236" y="800" width="16" height="20" rx="3"/>
+    <rect x="236" y="742" width="12" height="14" rx="3"/>
+  </g>
+
+  <!-- Torii gate in the middle distance -->
+  <g fill="#14020a">
+    <rect x="760" y="700" width="18" height="160"/>
+    <rect x="902" y="700" width="18" height="160"/>
+    <path d="M724 676 Q840 660 956 676 L960 692 Q840 680 720 692z"/>
+    <rect x="740" y="712" width="200" height="12"/>
+  </g>
+  <g class="lantern" fill="#ff3b47" filter="url(#glow)" style="animation-delay:-1.2s">
+    <rect x="752" y="760" width="12" height="16" rx="3"/>
+    <rect x="916" y="760" width="12" height="16" rx="3"/>
+  </g>
+
+  <!-- Mist band 2 -->
+  <ellipse class="mist m2" cx="800" cy="875" rx="800" ry="70" fill="url(#mist)"/>
+
+  <!-- Foreground cliff with the watching samurai, silhouetted against the moon -->
+  <path d="M1080 1080 L1140 880 L1260 860 L1420 870 L1500 900 L1560 1080z" fill="#050001"/>
+  <g fill="#050001">
+    <!-- sash flowing in the wind -->
+    <path class="sash" d="M1352 640 C1420 630 1470 650 1540 628 C1514 660 1470 668 1430 668 C1478 676 1510 696 1552 690 C1500 718 1430 690 1360 664z" fill="#9b0d17"/>
+    <!-- helmet crest -->
+    <path d="M1320 572 C1300 556 1282 532 1268 508 C1292 524 1308 538 1320 552 C1332 538 1348 524 1372 508 C1358 532 1340 556 1320 572z" fill="#2a1a08"/>
+    <!-- helmet, shoulders, body -->
+    <path d="M1294 600 C1294 566 1346 566 1346 600z"/>
+    <path d="M1286 606 L1354 606 L1364 632 L1276 632z"/>
+    <rect x="1300" y="598" width="40" height="38" rx="6"/>
+    <path d="M1250 640 L1300 632 L1340 632 L1390 640 L1384 700 L1360 704 L1356 760 L1284 760 L1280 704 L1256 700z"/>
+    <path d="M1278 756 L1362 756 L1372 810 L1268 810z"/>
+    <path d="M1276 806 L1300 806 L1306 872 L1280 872z M1340 806 L1364 806 L1360 872 L1334 872z"/>
+    <!-- katana held low -->
+    <path d="M1374 742 L1470 850 L1464 856 L1368 748z" fill="#3a3036"/>
+  </g>
+  <!-- red blocky eyes -->
+  <g class="eyes" fill="#ff1f2d" filter="url(#glow)">
+    <rect x="1304" y="608" width="7" height="7"/><rect x="1311" y="611" width="7" height="7"/>
+    <rect x="1322" y="611" width="7" height="7"/><rect x="1329" y="608" width="7" height="7"/>
+  </g>
+
+  <!-- Mist band 3, in front of everything -->
+  <ellipse class="mist m3" cx="900" cy="1020" rx="900" ry="80" fill="url(#mist)"/>
+</svg>

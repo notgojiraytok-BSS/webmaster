@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Moderator avatar: glowing green laser eyes in the dark">
+  <!-- Moderator-only avatar: black void, a barely-visible hooded head, and two green laser eyes. A still image on purpose: animated SVG avatars are redrawn by the CPU every frame - Claude coded -->
+  <defs>
+    <radialGradient id="void" cx="50%" cy="45%" r="70%">
+      <stop offset="0" stop-color="#06140c"/>
+      <stop offset=".55" stop-color="#020604"/>
+      <stop offset="1" stop-color="#000"/>
+    </radialGradient>
+    <radialGradient id="hood" cx="50%" cy="40%" r="55%">
+      <stop offset="0" stop-color="#0b1f14"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#b6ffd2" stop-opacity=".95"/>
+      <stop offset=".25" stop-color="#39ff88" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#39ff88" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beamL" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#d9ffe8"/>
+      <stop offset=".15" stop-color="#39ff88" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#39ff88" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9ffe8"/>
+      <stop offset=".15" stop-color="#39ff88" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#39ff88" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#39ff88" opacity=".05"/>
+    </pattern>
+  </defs>
+
+  <rect width="256" height="256" fill="url(#void)"/>
+
+  <!-- Hooded head, just a shade lighter than the dark around it -->
+  <path d="M128 40c-46 0-74 34-74 80 0 30 10 52 22 70l-26 66h156l-26-66c12-18 22-40 22-70 0-46-28-80-74-80z" fill="url(#hood)"/>
+  <path d="M128 52c-36 0-58 28-58 66 0 22 6 40 16 54 12 16 26 24 42 24s30-8 42-24c10-14 16-32 16-54 0-38-22-66-58-66z" fill="#010302"/>
+
+  <!-- Laser beams fanning out from each eye -->
+  <g filter="url(#bloom)" opacity=".9">
+    <polygon points="98,120 0,96 0,112" fill="url(#beamL)"/>
+    <polygon points="98,122 0,132 0,140" fill="url(#beamL)" opacity=".55"/>
+    <polygon points="158,120 256,96 256,112" fill="url(#beamR)"/>
+    <polygon points="158,122 256,132 256,140" fill="url(#beamR)" opacity=".55"/>
+  </g>
+
+  <!-- Eye glow halos -->
+  <g>
+    <circle cx="100" cy="121" r="26" fill="url(#glow)"/>
+    <circle cx="156" cy="121" r="26" fill="url(#glow)"/>
+  </g>
+
+  <!-- The eyes: narrow, angled slits -->
+  <g filter="url(#bloom)">
+    <path d="M78 112 Q100 106 120 122 Q98 126 78 112z" fill="#39ff88"/>
+    <path d="M178 112 Q156 106 136 122 Q158 126 178 112z" fill="#39ff88"/>
+    <ellipse cx="102" cy="118" rx="6.5" ry="2.6" transform="rotate(14 102 118)" fill="#eafff2"/>
+    <ellipse cx="154" cy="118" rx="6.5" ry="2.6" transform="rotate(-14 154 118)" fill="#eafff2"/>
+  </g>
+
+  <!-- Faint green light spilling onto the cheeks -->
+  <ellipse cx="128" cy="140" rx="46" ry="14" fill="#39ff88" opacity=".07"/>
+
+  <rect width="256" height="256" fill="url(#scan)"/>
+</svg>

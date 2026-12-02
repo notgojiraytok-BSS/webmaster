@@ -88,6 +88,13 @@ const store = {
 };
 // Developer Mode: everything unlocked, nothing saved to the profile or the leaderboards - Claude
 const devMode = () => PortalAccount.devMode();
+// Developer Mode unlocks everything, unless the "unlock off" developer command switched that off
+// so real progression (locks, badges, rewards) can be tested inside the sandbox
+const devUnlocked = () => devMode() && !store.get('devLocked', false);
+// Firebase user IDs of the moderators. Keep in step with isAdmin() in firestore.rules.
+// (Only decides who sees the developer commands; the database rules are what protect the data.)
+const ADMIN_UIDS = ['hCfI5cMwK1PlVe31ElcrAXh6Qva2'];
+const isAdminSignedIn = () => !!(fbAuth && fbAuth.currentUser && ADMIN_UIDS.includes(fbAuth.currentUser.uid));
 
 function toast(message, type = 'info') {
     const wrap = $('#toast-wrap');
@@ -572,7 +579,7 @@ function earnedUnlock() {
     while (n < 6 && unitPassed(n)) n++;
     return n;
 }
-const maxUnlocked = () => previewMode() || devMode() ? 6 : earnedUnlock();
+const maxUnlocked = () => previewMode() || devUnlocked() ? 6 : earnedUnlock();
 const saveMaxUnlocked = () => store.set('maxUnlockedModule', earnedUnlock());
 const lockedMessage = m => `Module ${m} is locked. Pass the Module ${m - 1} Unit Test (80% or higher) to unlock it.`;
 function completeLesson(m, s) {
@@ -617,7 +624,7 @@ function renderModulesGrid() {
     }).join('');
     const banner = $('#final-banner');
     if (banner) {
-        const cert = activeCertificate(), ready = allUnitsPassed() || devMode();
+        const cert = activeCertificate(), ready = allUnitsPassed() || devUnlocked();
         banner.className = 'final-banner' + (ready || cert ? ' ready' : '');
         banner.innerHTML = `<div><h3>🎓 Course Final Exam</h3><p>${cert ? 'Course completed. Your certificate is ready.' : ready ? 'All Unit Tests passed. The Final Exam is unlocked!' : `🔒 Pass all 6 Module Unit Tests to unlock (${unitsPassedCount()} of 6 passed).`}</p></div>
             <a class="${ready || cert ? 'btn-cyan-primary' : 'btn-ghost'}" href="#final-exam">${cert ? 'View Results' : ready ? 'Take the Final Exam' : 'See Requirements'}</a>`;
@@ -707,44 +714,44 @@ const REWARD_TYPES = [
 // "colors" are used by borders (two-color ring), "anim" animates a border, - Claude coded
 // "rgb" is used by theme accents, and "bg" names a background from theme.js - Claude coded
 const REWARDS = [
-    { id: 'title_trailblazer', type: 'title', badge: 'first_steps', icon: '🏷️', name: 'Trailblazer' },
+    { id: 'title_trailblazer', type: 'title', badge: 'first_steps', icon: '🏷️', name: 'Trailblazer', look: 'blaze' },
     { id: 'border_pioneer', type: 'border', badge: 'pioneer', icon: '⭕', name: 'Ion Ring', colors: ['#00f2fe', '#2563eb'] },
     { id: 'chat_prompt', type: 'chat', badge: 'prompt', icon: '⌨️', name: 'Prompt Smith' },
     { id: 'accent_ethics', type: 'accent', badge: 'ethics', icon: '🎨', name: 'Emerald Circuit', rgb: '52,211,153' },
     { id: 'accent_data', type: 'accent', badge: 'data', icon: '🎨', name: 'Solar Data', rgb: '251,191,36' },
     { id: 'border_governance', type: 'border', badge: 'governance', icon: '⭕', name: 'Sentinel Shield', colors: ['#34d399', '#38bdf8'] },
-    { id: 'title_alignment', type: 'title', badge: 'alignment', icon: '🏷️', name: 'Alignment Architect' },
+    { id: 'title_alignment', type: 'title', badge: 'alignment', icon: '🏷️', name: 'Alignment Architect', look: 'blueprint' },
     { id: 'chat_quiz', type: 'chat', badge: 'quiz_ace', icon: '🧠', name: 'Big Brain' },
     { id: 'accent_arcade', type: 'accent', badge: 'arcade_pro', icon: '🎨', name: 'Synthwave Magenta', rgb: '244,114,182' },
     { id: 'chat_arcade', type: 'chat', badge: 'triple_threat', icon: '👾', name: 'Arcade Elite' },
     { id: 'border_flawless', type: 'border', badge: 'flawless', icon: '⭕', name: 'Prism Edge', colors: ['#f472b6', '#00f2fe'] },
-    { id: 'title_sharpshooter', type: 'title', badge: 'sharpshooter', icon: '🏷️', name: 'Precision Operative' },
-    { id: 'title_streak', type: 'title', badge: 'streak', icon: '🏷️', name: 'Neon Legend' },
+    { id: 'title_sharpshooter', type: 'title', badge: 'sharpshooter', icon: '🏷️', name: 'Precision Operative', look: 'tactical' },
+    { id: 'title_streak', type: 'title', badge: 'streak', icon: '🏷️', name: 'Neon Legend', look: 'neon' },
     { id: 'border_legend', type: 'border', badge: 'streak', icon: '⭕', name: 'Legendary Plasma', colors: ['#ffd700', '#a855f7'], anim: 'pulse' },
     { id: 'accent_legend', type: 'accent', badge: 'streak', icon: '🎨', name: 'Ultraviolet Core', rgb: '192,132,252' },
 
     { id: 'bg_reward_aurora', type: 'bg', badge: 'quiz_scholar', icon: '🌌', name: 'Quantum Aurora', bg: 'bg_aurora' },
-    { id: 'title_grandmaster', type: 'title', badge: 'quiz_grandmaster', icon: '🏷️', name: 'Quiz Grandmaster' },
+    { id: 'title_grandmaster', type: 'title', badge: 'quiz_grandmaster', icon: '🏷️', name: 'Quiz Grandmaster', look: 'scholar' },
     { id: 'border_singularity', type: 'border', badge: 'quiz_grandmaster', icon: '⭕', name: 'Singularity', colors: ['#ffffff', '#6366f1'], anim: 'spin' },
     { id: 'chat_warden', type: 'chat', badge: 'tower_guardian', icon: '🛡️', name: 'Firewall Warden' },
     { id: 'bg_reward_synthwave', type: 'bg', badge: 'neon_racer', icon: '🌌', name: 'Synthwave Sunset', bg: 'bg_synthwave' },
-    { id: 'title_vault', type: 'title', badge: 'vault_cracker', icon: '🏷️', name: 'Sky Climber' },
+    { id: 'title_vault', type: 'title', badge: 'vault_cracker', icon: '🏷️', name: 'Sky Climber', look: 'sky' },
     { id: 'chat_wrangler', type: 'chat', badge: 'data_diver', icon: '📦', name: 'Data Wrangler' },
-    { id: 'title_slayer', type: 'title', badge: 'boss_slayer', icon: '🏷️', name: 'Godslayer' },
+    { id: 'title_slayer', type: 'title', badge: 'boss_slayer', icon: '🏷️', name: 'Godslayer', look: 'slayer' },
     { id: 'border_flame', type: 'border', badge: 'boss_slayer', icon: '⭕', name: 'Overlord Flame', colors: ['#fb923c', '#ef4444'], anim: 'flicker' },
     { id: 'bg_reward_plasma', type: 'bg', badge: 'arcade_legend', icon: '🌌', name: 'Plasma Core', bg: 'bg_plasma' },
     { id: 'border_spectrum', type: 'border', badge: 'arcade_legend', icon: '⭕', name: 'Hyperspectrum', colors: ['#00f2fe', '#f472b6'], anim: 'rainbow' },
     { id: 'chat_fire', type: 'chat', badge: 'hot_streak', icon: '🔥', name: 'On Fire' },
     { id: 'bg_reward_grid', type: 'bg', badge: 'unstoppable', icon: '🌌', name: 'Neon Horizon Grid', bg: 'bg_neon_grid' },
     { id: 'border_orbit', type: 'border', badge: 'unstoppable', icon: '⭕', name: 'Orbit Drive', colors: ['#00f2fe', '#a855f7'], anim: 'spin' },
-    { id: 'title_combo', type: 'title', badge: 'chain_reaction', icon: '🏷️', name: 'Combo Commander' },
+    { id: 'title_combo', type: 'title', badge: 'chain_reaction', icon: '🏷️', name: 'Combo Commander', look: 'arcade' },
     { id: 'bg_reward_circuit', type: 'bg', badge: 'explorer', icon: '🌌', name: 'Living Circuit', bg: 'bg_circuit' },
     { id: 'chat_networker', type: 'chat', badge: 'networker', icon: '🤝', name: 'Networker' },
-    { id: 'title_builder', type: 'title', badge: 'world_builder', icon: '🏷️', name: 'World Builder' },
+    { id: 'title_builder', type: 'title', badge: 'world_builder', icon: '🏷️', name: 'World Builder', look: 'pixel' },
     { id: 'bg_reward_rain', type: 'bg', badge: 'curious_mind', icon: '🌌', name: 'Data Rain', bg: 'bg_data_rain' },
 
     { id: 'chat_testpilot', type: 'chat', badge: 'test_pilot', icon: '📝', name: 'Test Pilot' },
-    { id: 'title_perfect', type: 'title', badge: 'perfect_unit', icon: '🏷️', name: 'Flawless Scholar' },
+    { id: 'title_perfect', type: 'title', badge: 'perfect_unit', icon: '🏷️', name: 'Flawless Scholar', look: 'diamond' },
     { id: 'accent_champion', type: 'accent', badge: 'unit_champion', icon: '🎨', name: 'Champion Gold', rgb: '250,204,21' },
 
     // The ultimate rewards: managed from their own panel on the Profile page - Claude coded
@@ -753,7 +760,36 @@ const REWARDS = [
     { id: 'cursor_grandmaster', type: 'cursor', badge: 'graduate', icon: '✨', name: 'Quantum Particle Cursor', ultimate: true }
 ];
 const REWARD_MAP = new Map(REWARDS.map(r => [r.id, r]));
-const rewardUnlocked = r => devMode() || badgeProgress(BADGE_MAP.get(r.badge)).done;
+
+// Moderator-only cosmetics. They are kept out of REWARDS so badge counts, the reward summary and
+// the AI tutor never list them, and Developer Mode does not unlock them. A profile counts as a
+// moderator's when its login (uid) is in ADMIN_UIDS; the Firestore rules enforce the same thing. - Claude coded
+// Two sets: "Sentinel" (laser-green eyes in the dark) and "Samurai" (crimson moon, red blocky eyes).
+// "outline" is a moderator-only reward type: an animated border around the profile boxes.
+const MOD_AVATARS = [
+    { id: 'avatar_moderator', img: 'images/avatar_moderator.svg', name: 'Sentinel Eyes', desc: 'Laser-green eyes watching from the dark.' },
+    { id: 'avatar_mod_samurai', img: 'images/avatar_mod_samurai.svg', name: 'Samurai Scripter', desc: 'A full-armoured samurai with red blocky eyes under a blood moon.' }
+];
+const MOD_AVATAR_IMGS = MOD_AVATARS.map(a => a.img);
+const MOD_BGS = ['bg_moderator', 'bg_samurai'];
+const MOD_REWARDS = [
+    { id: 'title_moderator', type: 'title', mod: true, icon: '🛡️', name: 'System Sentinel' },
+    { id: 'bg_reward_moderator', type: 'bg', mod: true, icon: '👁️', name: 'Sentinel Overwatch', bg: 'bg_moderator' },
+    { id: 'border_mod_sentinel', type: 'border', mod: true, icon: '⭕', name: 'Sentinel Radar', colors: ['#39ff88', '#00c853'], anim: 'sentinel' },
+    { id: 'outline_mod_sentinel', type: 'outline', mod: true, icon: '🔲', name: 'Sentinel Scanline', look: 'sentinel' },
+    { id: 'title_samurai', type: 'title', mod: true, icon: '侍', name: 'Samurai Scripter', look: 'samurai' },
+    { id: 'bg_reward_samurai', type: 'bg', mod: true, icon: '🌕', name: 'Crimson Moon Dojo', bg: 'bg_samurai', preview: 'images/bg_samurai.svg' },
+    { id: 'border_mod_katana', type: 'border', mod: true, icon: '⭕', name: 'Katana Arc', colors: ['#e11d2a', '#d4a62a'], anim: 'katana' },
+    { id: 'outline_mod_samurai', type: 'outline', mod: true, icon: '🔲', name: 'Blood Moon Blade', look: 'samurai' }
+];
+MOD_REWARDS.forEach(r => REWARD_MAP.set(r.id, r));
+const isModProfile = u => !!(u && typeof u.uid === 'string' && ADMIN_UIDS.includes(u.uid));
+// ".mod" is the green Sentinel pill; other moderator titles use their own "look" instead
+const titlePillClass = r => 'title-pill' + (r.ultimate ? ' ultimate' : '') + (r.mod && !r.look ? ' mod' : '') + (r.look ? ` t-${r.look}` : '') + (r.ultimate || r.mod || r.look ? ' styled' : '');
+const outlineClass = r => r ? ` outline-${r.look}` : '';
+
+const rewardUnlocked = r => r.mod ? isModProfile(Portal.getActiveUser())
+    : devUnlocked() || badgeProgress(BADGE_MAP.get(r.badge)).done;
 const rewardsFor = badgeId => REWARDS.filter(r => r.badge === badgeId);
 const rewardTypeName = r => REWARD_TYPES.find(t => t.key === r.type).single;
 
@@ -1302,7 +1338,7 @@ function creditNote(streak) {
 }
 
 // ---- ARCADE: unlimited replays of finished games once the Final Exam is passed
-const arcadeOpen = () => !!activeCertificate() || devMode();
+const arcadeOpen = () => !!activeCertificate() || devUnlocked();
 const lessonsFor = key => Object.keys(GAME_ROTATION).filter(l => GAME_ROTATION[l] === key);
 const gameBlurb = key => (GAMES[key].rules.match(/<strong>Objective:<\/strong>\s*([^<]*)/) || [])[1] || '';
 
@@ -1327,7 +1363,7 @@ function renderArcade() {
     const best = key => !me ? '—' : key === 'boss' ? (Portal.bossTime(me) ? Portal.fmtTime(Portal.bossTime(me)) : 'Not defeated') : `${Number(me.scores[key]) || 0} pts`;
     const open = arcadeOpen();
     const cards = GAME_KEYS.map(k => {
-        const ready = open && (played[k] || devMode());
+        const ready = open && (played[k] || devUnlocked());
         const where = lessonsFor(k).map(l => `Lesson ${l}`).join(' or ');
         return `
             <div class="arcade-card${ready ? '' : ' locked'}">
@@ -1350,7 +1386,7 @@ function renderArcade() {
 }
 
 function launchArcadeGame(key) {
-    if (!arcadeOpen() || !(store.get('gamesPlayed', {})[key] || devMode())) { toast('That game is still locked.', 'warn'); return; }
+    if (!arcadeOpen() || !(store.get('gamesPlayed', {})[key] || devUnlocked())) { toast('That game is still locked.', 'warn'); return; }
     // Each run draws its questions from a random lesson, so every module comes up
     const [m, s] = LESSON_ORDER[Math.floor(Math.random() * LESSON_ORDER.length)];
     arcadeRun = { game: key };
@@ -2051,6 +2087,11 @@ const Portal = (() => {
         // These three avatars switched from drawn SVGs to painted art; carry over anyone already wearing one
         if (typeof d.avatar === 'string') d.avatar = d.avatar.replace(/^images\/(avatar_(?:dj_bot|icecream_robot|samurai_scrappy))\.svg$/, 'images/$1.jpg');
         d.avatar = upgradeArt(d.avatar);
+        // The moderator avatar and background only stay on a moderator's profile
+        if (!isModProfile(d)) {
+            if (MOD_AVATAR_IMGS.includes(d.avatar)) d.avatar = STARTER_AVATARS[0];
+            if (MOD_BGS.includes(d.background)) d.background = 'bg_default';
+        }
         d.username = String(d.username || 'Cadet');
         return d;
     }
@@ -2210,7 +2251,7 @@ const Portal = (() => {
         const user = getActiveUser(), item = SHOP.find(i => i.key === key);
         if (!user) { toast('Create or select a profile first!', 'warn'); return; }
         if (!item) return;
-        if (devMode()) return equip(key);     // try anything on, free and unsaved
+        if (devUnlocked()) return equip(key);     // try anything on, free and unsaved
         if (user.unlocks.includes(key)) { toast('You already unlocked this item.', 'warn'); return; }
         if ((user.xp || 0) < item.cost) { toast(`Not enough XP. You need ${item.cost} XP but have ${user.xp || 0}.`, 'warn'); return; }
         user.xp -= item.cost;
@@ -2239,6 +2280,7 @@ const Portal = (() => {
         if (!r || r.type !== type) return null;
         const me = getActiveUser();
         if (me && me.id === user.id) return rewardUnlocked(r) ? r : null;
+        if (r.mod) return isModProfile(user) ? r : null;
         // Another player's ultimate reward only shows if their profile carries a certificate
         return r.ultimate && !validCertificate(user.certificate) ? null : r;
     }
@@ -2246,7 +2288,7 @@ const Portal = (() => {
     function toggleReward(id) {
         const user = getActiveUser(), reward = REWARD_MAP.get(id);
         if (!user || !reward) return;
-        if (!rewardUnlocked(reward)) { toast(`Locked. Earn the ${BADGE_MAP.get(reward.badge).name} badge to unlock it.`, 'warn'); return; }
+        if (!rewardUnlocked(reward)) { toast(reward.mod ? 'Moderators only.' : `Locked. Earn the ${BADGE_MAP.get(reward.badge).name} badge to unlock it.`, 'warn'); return; }
         const on = isEquipped(user, reward);
         if (reward.type === 'bg') {
             user.background = on ? 'bg_default' : reward.bg;
@@ -2272,9 +2314,12 @@ const Portal = (() => {
         { key: 'title', label: 'Titles', icon: '🏷️' },
         { key: 'accent', label: 'Theme Accents', icon: '🎨' },
         { key: 'chat', label: 'Chat Badges', icon: '💬' },
-        { key: 'cursor', label: 'Effects', icon: '✨' }
+        { key: 'cursor', label: 'Effects', icon: '✨' },
+        { key: 'outline', label: 'Box Outlines', icon: '🔲', mod: true }
     ];
-    const SOURCE_TAG = { starter: 'Starter', xp: 'XP Item', badge: 'Badge Reward', exam: 'Grandmaster' };
+    // Moderator-only categories (Box Outlines) are hidden from everyone else
+    const unlockCats = user => UNLOCK_CATEGORIES.filter(c => !c.mod || isModProfile(user));
+    const SOURCE_TAG = { starter: 'Starter', xp: 'XP Item', badge: 'Badge Reward', exam: 'Grandmaster', mod: '🛡️ Moderator' };
 
     // Everything that can be owned, in one list. Each entry knows how it is unlocked and equipped.
     function catalog(user) {
@@ -2282,7 +2327,7 @@ const Portal = (() => {
         STARTER_AVATARS.forEach((img, i) => items.push({ id: `starter_${i}`, cat: 'avatar', name: `Starter Bot ${i + 1}`, source: 'starter', img, owned: true, on: user.avatar === img, equip: `data-set-avatar="${esc(img)}"` }));
         items.push({ id: 'bg_default', cat: 'bg', name: 'Default Dark', source: 'starter', bg: 'bg_default', owned: true, on: !user.background || user.background === 'bg_default', equip: 'data-equip="bg_default"' });
         SHOP.forEach(s => {
-            const owned = devMode() || user.unlocks.includes(s.key);
+            const owned = devUnlocked() || user.unlocks.includes(s.key);
             const on = s.type === 'bg' ? user.background === s.key : user.avatar === s.img;
             items.push({ id: s.key, cat: s.type === 'bg' ? 'bg' : 'avatar', name: s.name, desc: s.desc, source: 'xp', cost: s.cost, img: s.img, owned, on, equip: `data-equip="${s.key}"` });
         });
@@ -2290,6 +2335,11 @@ const Portal = (() => {
             const owned = rewardUnlocked(r);
             items.push({ id: r.id, cat: r.type, name: r.name, source: r.ultimate ? 'exam' : 'badge', reward: r, bg: r.bg, owned, on: owned && isEquipped(user, r), equip: `data-reward="${r.id}"`, toggles: r.type !== 'bg' });
         });
+        // Moderators also get their own set; nobody else sees these listed at all
+        if (isModProfile(user)) {
+            MOD_AVATARS.forEach(a => items.push({ id: a.id, cat: 'avatar', name: a.name, desc: a.desc, source: 'mod', img: a.img, owned: true, on: user.avatar === a.img, equip: `data-set-avatar="${a.img}"` }));
+            MOD_REWARDS.forEach(r => items.push({ id: r.id, cat: r.type, name: r.name, source: 'mod', reward: r, bg: r.bg, img: r.preview, owned: true, on: isEquipped(user, r), equip: `data-reward="${r.id}"`, toggles: r.type !== 'bg' }));
+        }
         return items;
     }
 
@@ -2299,10 +2349,11 @@ const Portal = (() => {
         if (item.cat === 'bg') return item.img ? `<img class="unlock-bg" src="${esc(item.img)}" alt="" loading="lazy">` : `<span class="bg-swatch" data-bg="${item.bg}"></span>`;
         return {
             border: () => `<span class="frame-swatch${frameClass(r)}" style="${frameStyle(r)}"><img src="${esc(user.avatar)}" alt=""></span>`,
-            title: () => `<span class="title-pill${r.ultimate ? ' ultimate' : ''}">${esc(r.name)}</span>`,
+            title: () => `<span class="${titlePillClass(r)}">${esc(r.name)}</span>`,
             accent: () => `<span class="accent-swatch" style="--r-rgb:${r.rgb}"></span>`,
             chat: () => `<span class="chat-badge">${r.icon} ${esc(r.name)}</span>`,
-            cursor: () => `<span class="cursor-swatch">✨</span>`
+            cursor: () => `<span class="cursor-swatch">✨</span>`,
+            outline: () => `<span class="outline-swatch${outlineClass(r)}"></span>`
         }[item.cat]();
     }
 
@@ -2311,9 +2362,9 @@ const Portal = (() => {
         const root = $('#unlock-shop');
         if (!root) return;
         const items = catalog(user).filter(i => i.source !== 'starter');
-        $('#shop-xp').textContent = devMode() ? '🛠 Developer Mode: everything unlocked' : `${num(user.xp)} XP to spend`;
+        $('#shop-xp').textContent = devUnlocked() ? '🛠 Developer Mode: everything unlocked' : `${num(user.xp)} XP to spend`;
         const count = cat => { const list = items.filter(i => cat === 'all' || i.cat === cat); return `${list.filter(i => i.owned).length}/${list.length}`; };
-        $('#shop-filters').innerHTML = [{ key: 'all', label: 'All', icon: '' }, ...UNLOCK_CATEGORIES].map(c =>
+        $('#shop-filters').innerHTML = [{ key: 'all', label: 'All', icon: '' }, ...unlockCats(user)].map(c =>
             `<button type="button" class="shop-filter${shopCat === c.key ? ' active' : ''}" data-shop-cat="${c.key}" aria-pressed="${shopCat === c.key}">${c.icon} ${c.label} <small>${count(c.key)}</small></button>`).join('');
 
         const card = item => {
@@ -2341,7 +2392,7 @@ const Portal = (() => {
                     ${status}
                 </div>`;
         };
-        const cats = UNLOCK_CATEGORIES.filter(c => shopCat === 'all' || c.key === shopCat);
+        const cats = unlockCats(user).filter(c => shopCat === 'all' || c.key === shopCat);
         setHTML(root, cats.map(c => {
             // Locked first within a category is noisy; show what you can get soonest: owned last, cheapest first
             const list = items.filter(i => i.cat === c.key).sort((a, b) => (a.owned - b.owned) || ((a.cost || 0) - (b.cost || 0)));
@@ -2361,11 +2412,11 @@ const Portal = (() => {
         setHTML($('#loadout'), `
             <img class="loadout-avatar" src="${esc(user.avatar)}" alt="">
             ${slot('Avatar', avatar, 'Custom')}${slot('Background', worn('bg'), 'Default Dark')}${slot('Border', worn('border'))}
-            ${slot('Title', worn('title'))}${slot('Accent', worn('accent'))}${slot('Chat Badge', worn('chat'))}${slot('Effect', worn('cursor'))}
-            ${certificateFor(user) || devMode() ? `<button type="button" class="btn-cyan-primary" data-ultimate-all="${REWARDS.filter(r => r.ultimate).every(r => isEquipped(user, r)) ? 'off' : 'on'}">👑 ${REWARDS.filter(r => r.ultimate).every(r => isEquipped(user, r)) ? 'Unequip' : 'Equip'} Grandmaster Set</button>` : ''}`);
+            ${slot('Title', worn('title'))}${isModProfile(user) ? slot('Box Outline', worn('outline')) : ''}${slot('Accent', worn('accent'))}${slot('Chat Badge', worn('chat'))}${slot('Effect', worn('cursor'))}
+            ${certificateFor(user) || devUnlocked() ? `<button type="button" class="btn-cyan-primary" data-ultimate-all="${REWARDS.filter(r => r.ultimate).every(r => isEquipped(user, r)) ? 'off' : 'on'}">👑 ${REWARDS.filter(r => r.ultimate).every(r => isEquipped(user, r)) ? 'Unequip' : 'Equip'} Grandmaster Set</button>` : ''}`);
         // Categories with nothing owned yet collapse into one line at the end
-        const empty = UNLOCK_CATEGORIES.filter(c => !owned.some(i => i.cat === c.key));
-        setHTML(root, UNLOCK_CATEGORIES.filter(c => !empty.includes(c)).map(c => {
+        const empty = unlockCats(user).filter(c => !owned.some(i => i.cat === c.key));
+        setHTML(root, unlockCats(user).filter(c => !empty.includes(c)).map(c => {
             const list = owned.filter(i => i.cat === c.key);
             const body = `<div class="reward-grid">${list.map(item => `
                     <div class="reward-card unlocked${item.on ? ' equipped' : ''}">
@@ -2398,7 +2449,7 @@ const Portal = (() => {
 
     function setUltimate(on) {
         const user = getActiveUser();
-        if (!user || !(certificateFor(user) || devMode())) return;
+        if (!user || !(certificateFor(user) || devUnlocked())) return;
         user.background = on ? 'bg_grandmaster' : 'bg_default';
         user.equipped = { ...user.equipped, title: on ? 'title_ai_grandmaster' : '', cursor: on ? 'cursor_grandmaster' : '' };
         if (on) store.set('usedBackground', true);
@@ -2427,7 +2478,7 @@ const Portal = (() => {
         const titleEl = $('#dash-title'), chatEl = $('#dash-chat-badge');
         titleEl.hidden = !title;
         titleEl.textContent = title ? title.name : '';
-        titleEl.classList.toggle('ultimate', !!title?.ultimate);
+        titleEl.className = title ? titlePillClass(title) : 'title-pill';
         chatEl.hidden = !chat;
         chatEl.textContent = chat ? `${chat.icon} ${chat.name}` : '';
         const view = $('#active-profile-view');
@@ -2456,7 +2507,7 @@ const Portal = (() => {
 
     const flairHTML = u => {
         const title = getEquipped(u, 'title'), chat = getEquipped(u, 'chat');
-        return (title ? `<span class="title-pill${title.ultimate ? ' ultimate' : ''}">${esc(title.name)}</span>` : '') + (chat ? `<span class="chat-badge">${chat.icon} ${esc(chat.name)}</span>` : '');
+        return (title ? `<span class="${titlePillClass(title)}">${esc(title.name)}</span>` : '') + (chat ? `<span class="chat-badge">${chat.icon} ${esc(chat.name)}</span>` : '');
     };
 
     function boardRow(u, rank, cat, me) {
@@ -2505,7 +2556,7 @@ const Portal = (() => {
                 courseGraduate: validCertificate(me.certificate)
             };
             // Style: what they wear, what they own, and what the shop sells, so Scrappy can suggest looks
-            const owns = key => devMode() || (Array.isArray(me.unlocks) && me.unlocks.includes(key));
+            const owns = key => devUnlocked() || (Array.isArray(me.unlocks) && me.unlocks.includes(key));
             const avatarItem = SHOP.find(i => i.type === 'avatar' && i.img === me.avatar);
             const bgItem = SHOP.find(i => i.type === 'bg' && i.key === me.background);
             const unlocked = REWARDS.filter(rewardUnlocked);
@@ -2593,7 +2644,7 @@ const Portal = (() => {
         const best = Math.max(1, ...GAME_KEYS.map(k => num(u.scores[k])));
         const stat = (label, value) => `<div class="p-stat-box"><span class="p-stat-label">${label}</span><span class="p-stat-num">${value}</span></div>`;
         return `
-            <div class="inspect-card" role="dialog" aria-modal="true" aria-labelledby="inspect-name" tabindex="-1" style="${accent ? '--i-rgb:' + accent.rgb : ''}">
+            <div class="inspect-card${outlineClass(getEquipped(u, 'outline'))}" role="dialog" aria-modal="true" aria-labelledby="inspect-name" tabindex="-1" style="${accent ? '--i-rgb:' + accent.rgb : ''}">
                 <button type="button" class="inspect-close" aria-label="Close profile">✕</button>
                 <div class="inspect-head">
                     <div class="profile-avatar-ring${frameClass(border)}" style="${frameStyle(border)}"><img src="${esc(u.avatar)}" alt=""></div>
@@ -2793,6 +2844,10 @@ const Portal = (() => {
             // classList (not className) keeps the equipped accent class
             [...activeView.classList].filter(c => c.startsWith('theme-')).forEach(c => activeView.classList.remove(c));
             activeView.classList.add(theme === 'bg_default' ? 'theme-default' : `theme-${theme}`);
+            // Moderator box outline: an animated border around every profile box
+            [...activeView.classList].filter(c => c.startsWith('outline-')).forEach(c => activeView.classList.remove(c));
+            const outline = user && getEquipped(user, 'outline');
+            if (outline) activeView.classList.add(`outline-${outline.look}`);
         }
         if (!user) {
             if (createView) createView.style.display = 'block';
@@ -2944,7 +2999,7 @@ const Portal = (() => {
             const rw = e.target.closest('[data-reward]'); if (rw) return toggleReward(rw.dataset.reward);
             const all = e.target.closest('[data-ultimate-all]'); if (all) return setUltimate(all.dataset.ultimateAll === 'on');
             const av = e.target.closest('[data-set-avatar]');
-            if (av) { const u = getActiveUser(); if (u) { u.avatar = av.dataset.setAvatar; persist(u, ['avatar']); toast('Avatar equipped.', 'success'); } }
+            if (av) { const u = getActiveUser(); if (MOD_AVATAR_IMGS.includes(av.dataset.setAvatar) && !isModProfile(u)) return toast('Moderators only.', 'warn'); if (u) { u.avatar = av.dataset.setAvatar; persist(u, ['avatar']); toast('Avatar equipped.', 'success'); } }
         });
         // Arrow keys move between the profile tabs
         $('.profile-tabs')?.addEventListener('keydown', e => {
@@ -3416,8 +3471,263 @@ const DevMode = (() => {
         bar.innerHTML = '<span>🛠 <strong>Developer Mode</strong>: everything unlocked · nothing is saved to your profile or the leaderboards</span><button type="button" class="btn-ghost">Exit</button>';
         $('button', bar).addEventListener('click', () => PortalAccount.setDevMode(false));
         document.body.appendChild(bar);
+        // Developer commands are only offered to a moderator's signed-in account
+        authReady.then(() => { if (isAdminSignedIn()) DevConsole.attach(bar); });
     }
     return { bind };
+})();
+
+// ============================================================================
+// 8b. DEVELOPER COMMANDS (moderators only, inside Developer Mode)
+// A small command console for testing. Every command changes only the Developer Mode
+// sandbox: the real profile and the leaderboards are never touched, and the sandbox is
+// wiped each time Developer Mode starts. XP, score and boss changes last until the page
+// reloads; lesson, test, exam and reward changes last until Developer Mode is restarted.
+// Open it with the "Commands" button on the Developer Mode bar, or the ` key.
+// ============================================================================
+const DevConsole = (() => {
+    let panel = null, out = null, input = null;
+    const past = [];
+    let pastAt = 0;
+    const aiEndpoints = {};
+
+    const HELP = [
+        'help                     this list',
+        'state                    what the sandbox looks like now',
+        'xp <n>                   add XP (use a minus number to remove)',
+        'setxp <n>                set XP to an exact number',
+        'lesson <m.s>             complete one lesson, e.g. lesson 2.3',
+        'lessons all | reset      complete or clear every lesson',
+        'unit <m> | all | reset   pass a module unit test (or all, or clear them)',
+        'final | final reset      pass the final exam and get the certificate',
+        'score <game> <n>         set an arcade best, e.g. score rocket 12000',
+        'boss <seconds>           set a boss defeat time',
+        'played all               mark every arcade game as played',
+        'unlock on | off          everything unlocked, or test real progression',
+        'rewards replay           announce every unlocked reward again',
+        'toast <type> <text>      show a message (info, success, warn, error)',
+        'ai local | cloud         use the built-in tutor/grader, or Claude again',
+        'goto <page | m.s | test m>  home, modules, dashboard, final, arcade, profile',
+        'reset                    wipe the sandbox and start fresh',
+        'clear                    clear this output'
+    ];
+    const QUICK = [
+        ['+500 XP', 'xp 500'], ['All lessons', 'lessons all'], ['Pass all tests', 'unit all'],
+        ['Pass final', 'final'], ['Unlock on/off', 'unlock toggle'], ['Replay rewards', 'rewards replay'],
+        ['AI local/cloud', 'ai toggle'], ['State', 'state'], ['Reset sandbox', 'reset']
+    ];
+
+    const print = (text, kind = '') => {
+        if (!out) return;
+        const line = document.createElement('div');
+        if (kind) line.className = 'dc-' + kind;
+        line.textContent = text;
+        out.appendChild(line);
+        out.scrollTop = out.scrollHeight;
+    };
+    const fail = msg => { throw new Error(msg); };
+    const needUser = () => Portal.getActiveUser() || fail('Log into a profile first.');
+    const int = (v, what) => { const n = Number(v); if (!Number.isFinite(n)) fail(`${what} must be a number.`); return Math.round(n); };
+    const moduleNum = v => { const m = int(v, 'Module'); if (m < 1 || m > 6) fail('Modules are 1 to 6.'); return m; };
+
+    // Redraws everything a command can change, and announces any rewards it unlocked
+    function refresh() {
+        saveMaxUnlocked();
+        renderModulesGrid();
+        checkRewards();
+        Portal.refresh();
+        route();
+    }
+    function setUnit(m, passed) {
+        const r = store.get('unitTests', {});
+        r[m] = passed ? { best: 100, passed: true, attempts: ((r[m] && r[m].attempts) || 0) + 1 } : { best: 0, passed: false, attempts: 0 };
+        store.set('unitTests', r);
+    }
+    function setAi(local) {
+        if (!('chat' in aiEndpoints)) { aiEndpoints.chat = CHATBOT_CONFIG.endpoint; aiEndpoints.grade = FRQ_GRADER_CONFIG.endpoint; }
+        CHATBOT_CONFIG.endpoint = local ? '' : aiEndpoints.chat;
+        FRQ_GRADER_CONFIG.endpoint = local ? '' : aiEndpoints.grade;
+        return local ? 'AI set to local: Ask Scrappy and the grader use their built-in versions (until reload).'
+            : (aiEndpoints.chat ? 'AI set to cloud: Ask Scrappy and the grader use Claude again.' : 'This copy of the site has no cloud AI (local testing), so it stays local.');
+    }
+    function state() {
+        const u = Portal.getActiveUser();
+        const lessons = LESSON_ORDER.filter(([m, s]) => lessonDone(m, s)).length;
+        return [
+            `Profile: ${u ? u.username : '(not logged in)'}${u ? ` · ${Number(u.xp) || 0} XP` : ''}`,
+            `Lessons: ${lessons} of ${LESSON_ORDER.length} · Unit tests passed: ${unitsPassedCount()} of 6`,
+            `Final exam: ${finalRecord().passed ? 'passed' : 'not passed'} · Certificate: ${activeCertificate() ? 'yes' : 'no'}`,
+            `Unlock everything: ${devUnlocked() ? 'on' : 'off'} · AI: ${CHATBOT_CONFIG.endpoint ? 'cloud' : 'local'}`,
+            u ? `Scores: ${GAME_KEYS.filter(k => k !== 'boss').map(k => `${k} ${(u.scores && u.scores[k]) || 0}`).join(', ')}` : ''
+        ].filter(Boolean).join('\n');
+    }
+
+    const COMMANDS = {
+        help: () => HELP.join('\n'),
+        clear: () => { out.textContent = ''; return ''; },
+        state,
+        xp: ([n]) => {
+            const u = needUser();
+            u.xp = clamp((Number(u.xp) || 0) + int(n, 'XP'), 0, 100000);
+            Portal.refresh(); checkRewards();
+            return `XP is now ${u.xp}.`;
+        },
+        setxp: ([n]) => {
+            const u = needUser();
+            u.xp = clamp(int(n, 'XP'), 0, 100000);
+            Portal.refresh(); checkRewards();
+            return `XP is now ${u.xp}.`;
+        },
+        lesson: ([key]) => {
+            const m = /^([1-6])\.([1-3])$/.exec(key || '') || fail('Use lesson <module>.<lesson>, e.g. lesson 2.3');
+            completeLesson(+m[1], +m[2]);
+            refresh();
+            return `Lesson ${key} complete.`;
+        },
+        lessons: ([what]) => {
+            if (what === 'all') { LESSON_ORDER.forEach(([m, s]) => completeLesson(m, s)); refresh(); return 'All 18 lessons complete.'; }
+            if (what === 'reset') { Object.keys(completed).forEach(k => delete completed[k]); store.set('completedLessons', completed); refresh(); return 'All lessons cleared.'; }
+            return fail('Use lessons all or lessons reset.');
+        },
+        unit: ([what]) => {
+            if (what === 'all') { [1, 2, 3, 4, 5, 6].forEach(m => setUnit(m, true)); refresh(); return 'All six unit tests passed (100%).'; }
+            if (what === 'reset') { store.set('unitTests', {}); refresh(); return 'All unit test results cleared.'; }
+            const m = moduleNum(what);
+            setUnit(m, true); refresh();
+            return `Module ${m} unit test passed (100%).`;
+        },
+        final: ([what]) => {
+            const u = needUser();
+            if (what === 'reset') {
+                store.set('finalExam', { best: 0, passed: false, attempts: 0 });
+                const certs = savedCertificates(); delete certs[u.id]; store.set('certificates', certs);
+                refresh();
+                return u.certificate ? 'Final exam cleared. (Your real profile already has a certificate, so it still shows.)' : 'Final exam and certificate cleared.';
+            }
+            store.set('finalExam', { best: 100, passed: true, attempts: (finalRecord().attempts || 0) + 1 });
+            issueCertificate(u, 100);
+            refresh();
+            return 'Final exam passed (100%). The sandbox certificate is on your profile.';
+        },
+        score: ([game, n]) => {
+            if (!GAME_KEYS.includes(game)) fail(`Games: ${GAME_KEYS.join(', ')}`);
+            const u = needUser();
+            u.scores = u.scores || {};
+            u.scores[game] = clamp(int(n, 'Score'), 0, 50000);
+            markPlayed(game);
+            Portal.refresh(); checkRewards();
+            return `${GAMES[game].name} best is now ${u.scores[game]}.`;
+        },
+        boss: ([sec]) => {
+            const u = needUser();
+            u.bossTime = clamp(int(sec, 'Seconds') * 1000, 5000, 3600000);
+            store.set('bossDefeated', true);
+            markPlayed('boss');
+            Portal.refresh(); checkRewards();
+            return `Boss defeat time set to ${u.bossTime / 1000} seconds.`;
+        },
+        played: ([what]) => {
+            if (what !== 'all') fail('Use played all');
+            GAME_KEYS.forEach(markPlayed);
+            refresh();
+            return 'Every arcade game is marked as played.';
+        },
+        unlock: ([what]) => {
+            const locked = what === 'toggle' ? devUnlocked() : what === 'off' ? true : what === 'on' ? false : fail('Use unlock on or unlock off.');
+            store.set('devLocked', locked);
+            refresh();
+            return locked ? 'Unlock everything is OFF: locks, badges and rewards now work like a real student (still sandboxed).' : 'Unlock everything is ON.';
+        },
+        rewards: ([what]) => {
+            if (what !== 'replay') fail('Use rewards replay');
+            store.set('seenRewards', []);
+            const fresh = checkRewards();
+            return fresh.length ? `Announced ${fresh.length} rewards.` : 'No rewards are unlocked right now.';
+        },
+        toast: ([type, ...words]) => {
+            if (!['info', 'success', 'warn', 'error'].includes(type)) fail('Types: info, success, warn, error');
+            toast(words.join(' ') || 'Test message', type);
+            return 'Shown.';
+        },
+        ai: ([what]) => {
+            const local = what === 'toggle' ? !!CHATBOT_CONFIG.endpoint : what === 'local' ? true : what === 'cloud' ? false : fail('Use ai local or ai cloud.');
+            return setAi(local);
+        },
+        goto: ([where, extra]) => {
+            if (VIEWS[where] || ALIASES[where]) { showPage(where); return `Opened ${where}.`; }
+            if (/^[1-6]\.[1-3]$/.test(where || '')) { const [m, s] = where.split('.'); location.hash = `#module-${m}-${s}`; return `Opened lesson ${where}.`; }
+            if (where === 'test') { location.hash = `#module-${moduleNum(extra)}-test`; return `Opened the Module ${extra} unit test.`; }
+            return fail('Use goto home|modules|dashboard|final|arcade|profile, goto 2.3, or goto test 4');
+        },
+        reset: () => { PortalAccount.setDevMode(true); return 'Resetting...'; }
+    };
+
+    function run(line) {
+        const text = line.trim();
+        if (!text) return;
+        past.push(text); pastAt = past.length;
+        print('> ' + text, 'cmd');
+        const [name, ...args] = text.split(/\s+/);
+        const key = name.toLowerCase(), cmd = COMMANDS[key];
+        if (!cmd) { print(`Unknown command "${name}". Type help for the list.`, 'err'); return; }
+        // Commands ignore capitals, except the words of a toast message
+        const words = key === 'toast' ? [String(args[0] || '').toLowerCase(), ...args.slice(1)] : args.map(a => a.toLowerCase());
+        try { const result = cmd(words); if (result) print(result); }
+        catch (err) { print(err.message || String(err), 'err'); }
+    }
+
+    function toggle(open = panel.hidden) {
+        panel.hidden = !open;
+        if (open) input.focus();
+    }
+
+    function attach(bar) {
+        if (panel) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-ghost';
+        btn.textContent = 'Commands';
+        btn.addEventListener('click', () => toggle());
+        bar.insertBefore(btn, bar.lastElementChild);
+
+        panel = document.createElement('div');
+        panel.className = 'dev-console';
+        panel.hidden = true;
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-label', 'Developer commands');
+        panel.innerHTML = `
+            <div class="dev-console-head"><strong>Developer commands</strong><button type="button" class="dev-console-close" aria-label="Close">✕</button></div>
+            <p class="dev-console-note">Changes stay in the Developer Mode sandbox. Your real profile and the leaderboards are never touched.</p>
+            <div class="dev-console-quick">${QUICK.map(([label, cmd]) => `<button type="button" data-cmd="${esc(cmd)}">${esc(label)}</button>`).join('')}</div>
+            <div class="dev-console-out" aria-live="polite"></div>
+            <form class="dev-console-form" autocomplete="off">
+                <label for="dev-console-input" class="dev-console-prompt">&gt;</label>
+                <input id="dev-console-input" type="text" spellcheck="false" placeholder="Type a command, or help">
+                <button type="submit" class="btn-cyan-primary">Run</button>
+            </form>`;
+        document.body.appendChild(panel);
+        out = $('.dev-console-out', panel);
+        input = $('#dev-console-input', panel);
+        print('Type help to see every command. Up and down arrows repeat earlier ones.');
+
+        $('.dev-console-close', panel).addEventListener('click', () => toggle(false));
+        $('.dev-console-quick', panel).addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (b) run(b.dataset.cmd); });
+        $('.dev-console-form', panel).addEventListener('submit', e => { e.preventDefault(); run(input.value); input.value = ''; });
+        input.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp' && pastAt > 0) { e.preventDefault(); input.value = past[--pastAt]; }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); pastAt = Math.min(past.length, pastAt + 1); input.value = past[pastAt] || ''; }
+            else if (e.key === 'Escape') toggle(false);
+        });
+        // The ` key opens and closes the console, except while typing in a field
+        document.addEventListener('keydown', e => {
+            if (e.key !== '`' || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+            e.preventDefault();
+            toggle();
+        });
+    }
+
+    return { attach, run };
 })();
 
 // ============================================================================

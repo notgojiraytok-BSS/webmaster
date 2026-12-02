@@ -93,7 +93,11 @@ const PortalTheme = (() => {
         bg_plasma: { name: 'Plasma Core', palette: { accent: '#ff7ac6', accent2: '#6d28d9', soft: '#f472b6', alt: '#818cf8', btn: ['#f9a8d4', '#a78bfa'], ink: '#1f0418', nav: ['#0e0316', '#26083a', '#3d0d59'] } },
         bg_synthwave: { name: 'Synthwave Sunset', palette: { accent: '#ff9e64', accent2: '#be185d', soft: '#f472b6', alt: '#a855f7', btn: ['#fdba74', '#f472b6'], ink: '#240616', nav: ['#0b0420', '#2a0a4a', '#4a0f5e'] } },
         // The ultimate reward for passing the Final Exam
-        bg_grandmaster: { name: 'Grandmaster Holo-Matrix', matrix: true, palette: { accent: '#7dfcff', accent2: '#a855f7', soft: '#f0abfc', alt: '#fde68a', btn: ['#7dfcff', '#f0abfc'], ink: '#12021f', nav: ['#03040d', '#130a2b', '#241046'] } }
+        bg_grandmaster: { name: 'Grandmaster Holo-Matrix', matrix: true, palette: { accent: '#7dfcff', accent2: '#a855f7', soft: '#f0abfc', alt: '#fde68a', btn: ['#7dfcff', '#f0abfc'], ink: '#12021f', nav: ['#03040d', '#130a2b', '#241046'] } },
+        // Moderators only: black command deck, green grid, scanner sweep and laser-green rain - Claude coded
+        // Moderators only (Samurai set): blood moon, pagoda, torii and a watching samurai - Claude coded
+        bg_samurai: { name: 'Crimson Moon Dojo', img: 'images/bg_samurai.svg', shade: [.4, .58], skin: 'samurai', palette: { accent: '#ff3b47', accent2: '#b91c1c', soft: '#fca5a5', alt: '#d4a62a', btn: ['#ff3b47', '#d4a62a'], ink: '#1a0003', nav: ['#050001', '#1a0205', '#2e0409'] } },
+        bg_moderator: { name: 'Sentinel Overwatch', matrix: 'green', skin: 'sentinel', palette: { accent: '#39ff88', accent2: '#00c853', soft: '#a7ffcb', alt: '#d9ffe8', btn: ['#39ff88', '#00e676'], ink: '#001a0b', nav: ['#000000', '#020d06', '#03180c'] } }
     };
 
     const has = key => Object.prototype.hasOwnProperty.call(BACKGROUNDS, key);
@@ -138,7 +142,7 @@ const PortalTheme = (() => {
         if (matrixCanvas) matrixCanvas.remove();
         matrixCanvas = null;
     }
-    function startMatrix(layer) {
+    function startMatrix(layer, mode) {
         stopMatrix();
         const canvas = document.createElement('canvas');
         canvas.className = 'matrix-rain';
@@ -146,14 +150,18 @@ const PortalTheme = (() => {
         matrixCanvas = canvas;
         const ctx = canvas.getContext('2d');
         const GLYPHS = '01<>[]{}=+*AIΣλπΔ∇';
-        const CELL = 18;
+        // The moderator (green) rain is drawn at half resolution and stretched by the GPU: a quarter of
+        // the pixels to draw each frame, and at its low opacity the softer glyphs look the same
+        const RES = mode === 'green' ? .5 : 1;
+        const CELL = 18 * RES;
         let drops = [];
         onResize = () => {
             // The site also fires "resize" when layouts shift (chat panel, carousel); resetting the
             // canvas then wiped the rain, so only rebuild when the window size really changed
-            if (canvas.width === window.innerWidth && canvas.height === window.innerHeight && drops.length) return;
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            const w = Math.ceil(window.innerWidth * RES), h = Math.ceil(window.innerHeight * RES);
+            if (canvas.width === w && canvas.height === h && drops.length) return;
+            canvas.width = w;
+            canvas.height = h;
             drops = Array.from({ length: Math.ceil(canvas.width / CELL) }, () => Math.random() * -40);
         };
         onResize();
@@ -169,7 +177,8 @@ const PortalTheme = (() => {
             ctx.font = `${CELL - 3}px monospace`;
             hue = (hue + 1) % 360;
             drops.forEach((y, i) => {
-                ctx.fillStyle = `hsl(${(hue + i * 4) % 360} 90% 65%)`;
+                // "green" rain (moderator background) stays in laser green; the default cycles the rainbow
+                ctx.fillStyle = mode === 'green' ? `hsl(${140 + (i * 7) % 16} 100% ${55 + Math.random() * 25}%)` : `hsl(${(hue + i * 4) % 360} 90% 65%)`;
                 ctx.fillText(GLYPHS[Math.floor(Math.random() * GLYPHS.length)], i * CELL, y * CELL);
                 drops[i] = y * CELL > canvas.height && Math.random() > 0.975 ? 0 : y + 1;
             });
@@ -205,7 +214,7 @@ const PortalTheme = (() => {
         // The dark shade keeps text readable on top of bright pictures (darker scenes can use a lighter shade)
         layer.style.backgroundImage = img && !paper ? `linear-gradient(rgba(8,8,18,${shade[0]}), rgba(8,8,18,${shade[1]})), url("${img}")` : '';
         root.classList.toggle('has-global-bg', k !== 'bg_default');
-        if (BACKGROUNDS[k].matrix) startMatrix(layer); else stopMatrix();
+        if (BACKGROUNDS[k].matrix) startMatrix(layer, BACKGROUNDS[k].matrix); else stopMatrix();
     }
 
     function set(key) {
