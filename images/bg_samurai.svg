@@ -106,11 +106,7 @@
     <!-- katana held low -->
     <path d="M1374 742 L1470 850 L1464 856 L1368 748z" fill="#3a3036"/>
   </g>
-  <!-- red blocky eyes -->
-  <g class="eyes" fill="#ff1f2d" filter="url(#glow)">
-    <rect x="1304" y="608" width="7" height="7"/><rect x="1311" y="611" width="7" height="7"/>
-    <rect x="1322" y="611" width="7" height="7"/><rect x="1329" y="608" width="7" height="7"/>
-  </g>
+  <!-- The red blocky eyes are a separate layer (fx_samurai_eyes.svg) so they can blink -->
 
   <!-- Mist band 3, in front of everything -->
   <ellipse class="mist m3" cx="900" cy="1020" rx="900" ry="80" fill="url(#mist)"/>

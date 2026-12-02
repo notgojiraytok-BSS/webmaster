@@ -96,7 +96,7 @@ const PortalTheme = (() => {
         bg_grandmaster: { name: 'Grandmaster Holo-Matrix', matrix: true, palette: { accent: '#7dfcff', accent2: '#a855f7', soft: '#f0abfc', alt: '#fde68a', btn: ['#7dfcff', '#f0abfc'], ink: '#12021f', nav: ['#03040d', '#130a2b', '#241046'] } },
         // Moderators only: black command deck, green grid, scanner sweep and laser-green rain - Claude coded
         // Moderators only (Samurai set): blood moon, pagoda, torii and a watching samurai - Claude coded
-        bg_samurai: { name: 'Crimson Moon Dojo', img: 'images/bg_samurai.svg', shade: [.4, .58], skin: 'samurai', palette: { accent: '#ff3b47', accent2: '#b91c1c', soft: '#fca5a5', alt: '#d4a62a', btn: ['#ff3b47', '#d4a62a'], ink: '#1a0003', nav: ['#050001', '#1a0205', '#2e0409'] } },
+        bg_samurai: { name: 'Crimson Moon Dojo', img: 'images/bg_samurai.svg', eyes: 'images/fx_samurai_eyes.svg', shade: [.4, .58], skin: 'samurai', palette: { accent: '#ff3b47', accent2: '#b91c1c', soft: '#fca5a5', alt: '#d4a62a', btn: ['#ff3b47', '#d4a62a'], ink: '#1a0003', nav: ['#050001', '#1a0205', '#2e0409'] } },
         bg_moderator: { name: 'Sentinel Overwatch', matrix: 'green', skin: 'sentinel', palette: { accent: '#39ff88', accent2: '#00c853', soft: '#a7ffcb', alt: '#d9ffe8', btn: ['#39ff88', '#00e676'], ink: '#001a0b', nav: ['#000000', '#020d06', '#03180c'] } }
     };
 
@@ -215,6 +215,14 @@ const PortalTheme = (() => {
         layer.style.backgroundImage = img && !paper ? `linear-gradient(rgba(8,8,18,${shade[0]}), rgba(8,8,18,${shade[1]})), url("${img}")` : '';
         root.classList.toggle('has-global-bg', k !== 'bg_default');
         if (BACKGROUNDS[k].matrix) startMatrix(layer, BACKGROUNDS[k].matrix); else stopMatrix();
+        // Blinking eyes: a separate still picture over the scene that only fades (GPU opacity), so nothing is redrawn
+        layer.querySelector('.bg-eyes')?.remove();
+        if (BACKGROUNDS[k].eyes) {
+            const eyes = document.createElement('div');
+            eyes.className = 'bg-eyes';
+            eyes.style.backgroundImage = `url("${BACKGROUNDS[k].eyes}")`;
+            layer.append(eyes);
+        }
     }
 
     function set(key) {

@@ -1,17 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
-  <!-- Static, seamlessly tiling sakura petals for the Crimson Moon Dojo background. The page moves
-       this tile with a GPU transform, so nothing is redrawn while the petals fall. - Claude coded -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560">
+  <!-- Static, seamlessly tiling sakura petals for the Crimson Moon Dojo background (a sparse tile, so only
+       a few petals are on screen). The page moves this tile with a GPU transform, so nothing is redrawn. - Claude coded -->
   <defs><path id="p" d="M0 0 q9 -7 16 0 q-7 9 -16 0z"/></defs>
   <g fill="#ff6b78">
-    <use href="#p" x="30" y="40" transform="rotate(25 38 40)" opacity=".85"/>
-    <use href="#p" x="210" y="20" transform="rotate(-40 218 20)" opacity=".6"/>
-    <use href="#p" x="120" y="130" transform="rotate(70 128 130)" opacity=".75"/>
-    <use href="#p" x="300" y="170" transform="rotate(10 308 170)" opacity=".9"/>
-    <use href="#p" x="60" y="250" transform="rotate(-20 68 250)" opacity=".55"/>
-    <use href="#p" x="250" y="300" transform="rotate(55 258 300)" opacity=".7"/>
+    <use href="#p" x="70" y="60" transform="rotate(25 78 60)" opacity=".8"/>
+    <use href="#p" x="400" y="230" transform="rotate(10 408 230)" opacity=".7"/>
+    <use href="#p" x="180" y="420" transform="rotate(-30 188 420)" opacity=".6"/>
   </g>
   <g fill="#ffd2d5">
-    <use href="#p" x="170" y="230" transform="rotate(-65 178 230) scale(.8)" opacity=".5"/>
-    <use href="#p" x="330" y="80" transform="rotate(35 338 80) scale(.7)" opacity=".45"/>
+    <use href="#p" x="490" y="470" transform="rotate(50 498 470) scale(.8)" opacity=".45"/>
   </g>
 </svg>

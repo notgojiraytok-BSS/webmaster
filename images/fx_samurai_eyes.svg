@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
+  <!-- Just the samurai's red blocky eyes, lined up exactly over bg_samurai.svg (same size and crop).
+       Kept separate so the page can make them blink by fading this layer (GPU opacity, no redraw). - Claude coded -->
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g fill="#ff1f2d" filter="url(#glow)">
+    <rect x="1304" y="608" width="7" height="7"/><rect x="1311" y="611" width="7" height="7"/>
+    <rect x="1322" y="611" width="7" height="7"/><rect x="1329" y="608" width="7" height="7"/>
+  </g>
+</svg>

@@ -1433,16 +1433,19 @@ a.btn-ghost { font-size: .85rem; }
    ::after  = a wide band of crimson mist drifting side to side near the ground */
 #global-bg[data-bg="bg_samurai"] { overflow: hidden; }
 #global-bg[data-bg="bg_samurai"]::before {
-    content: ''; position: absolute; left: 0; right: 0; top: -360px; height: calc(100% + 360px);
-    background: url("images/fx_petals.svg") 0 0 / 360px 360px repeat; opacity: .8;
-    will-change: transform; animation: dojoPetals 9s linear infinite;
+    content: ''; position: absolute; left: 0; right: 0; top: -560px; height: calc(100% + 560px);
+    background: url("images/fx_petals.svg") 0 0 / 560px 560px repeat; opacity: .7;
+    will-change: transform; animation: dojoPetals 14s linear infinite;
 }
 #global-bg[data-bg="bg_samurai"]::after {
     content: ''; position: absolute; left: -25%; width: 150%; bottom: 4%; height: 34%;
     background: radial-gradient(ellipse 45% 50% at 35% 60%, rgba(255,107,120,.13), transparent 70%), radial-gradient(ellipse 40% 45% at 75% 55%, rgba(255,107,120,.1), transparent 70%);
     will-change: transform, opacity; animation: dojoMist 22s ease-in-out infinite alternate;
 }
-@keyframes dojoPetals { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 360px, 0); } }
+@keyframes dojoPetals { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 560px, 0); } }
+/* The samurai's red eyes (their own layer, added by theme.js) blink now and then: opacity only, on the GPU */
+#global-bg .bg-eyes { position: absolute; inset: 0; background: center / cover no-repeat; will-change: opacity; animation: eyeBlink 5s linear infinite; }
+@keyframes eyeBlink { 0%, 84%, 89%, 92%, 97%, 100% { opacity: 1; } 86%, 87%, 94%, 95% { opacity: 0; } }
 @keyframes dojoMist { from { transform: translate3d(-8%, 0, 0); opacity: .7; } to { transform: translate3d(8%, 0, 0); opacity: 1; } }
 
 /* Title: terminal-green text on black with a glow and a blinking cursor.
@@ -1458,7 +1461,7 @@ a.btn-ghost { font-size: .85rem; }
 @keyframes modCaret { 50% { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-    #global-bg[data-bg="bg_moderator"]::before, #global-bg[data-bg="bg_moderator"]::after, #global-bg[data-bg="bg_samurai"]::before, #global-bg[data-bg="bg_samurai"]::after,
+    #global-bg[data-bg="bg_moderator"]::before, #global-bg[data-bg="bg_moderator"]::after, #global-bg[data-bg="bg_samurai"]::before, #global-bg[data-bg="bg_samurai"]::after, #global-bg .bg-eyes,
     :root .title-pill.mod, .title-pill.mod::after { animation: none; }
 }
 
@@ -1661,10 +1664,12 @@ a.btn-ghost { font-size: .85rem; }
     #active-profile-view.outline-samurai .profile-card-container, .inspect-card.outline-samurai, .outline-swatch.outline-samurai)::before {
     content: ''; position: absolute; top: 0; left: 0; z-index: 3; width: 64px; height: 3px; border-radius: 3px; pointer-events: none;
     offset-path: border-box; offset-rotate: auto; offset-anchor: 100% 50%;
-    will-change: transform, offset-distance; animation: olRun 6s linear infinite;
+    will-change: transform, offset-distance, opacity; animation: olRun 6s linear infinite, olBlink 2.2s linear infinite;
 }
 @keyframes olRun { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes olPulse { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+/* The comet blinks out twice and back as it runs (opacity only) */
+@keyframes olBlink { 0%, 70%, 76%, 82%, 100% { opacity: 1; } 72%, 74%, 78%, 80% { opacity: .08; } }
 
 /* Sentinel Scanline: bright green corners on a green edge, with a scanner comet racing around it */
 :is(#active-profile-view.outline-sentinel .profile-card-container, .inspect-card.outline-sentinel, .outline-swatch.outline-sentinel) { border-color: rgba(57,255,136,.12) !important; }
@@ -1690,13 +1695,13 @@ a.btn-ghost { font-size: .85rem; }
 }
 :is(#active-profile-view.outline-samurai .profile-card-container, .inspect-card.outline-samurai, .outline-swatch.outline-samurai)::before {
     width: 76px; background: linear-gradient(90deg, transparent, #7f0000 40%, #ff3b47 85%, #fff);
-    box-shadow: 0 0 10px #ff1f2d, 0 0 22px rgba(225,29,42,.6); animation-duration: 5s;
+    box-shadow: 0 0 10px #ff1f2d, 0 0 22px rgba(225,29,42,.6); animation-duration: 5s, 1.8s;
 }
 
 /* Inventory preview tile for an outline */
 .outline-swatch { display: block; width: 86px; height: 56px; border-radius: 12px; background: linear-gradient(145deg, #0d1322, #080b14); border: 2px solid transparent; }
 .outline-swatch:is(.outline-samurai, .outline-sentinel)::after { background-size: 14px 14px, 14px 14px, 14px 14px, 14px 14px, auto !important; }
-.outline-swatch:is(.outline-samurai, .outline-sentinel)::before { width: 22px !important; animation-duration: 3s !important; }
+.outline-swatch:is(.outline-samurai, .outline-sentinel)::before { width: 22px !important; animation-duration: 3s, 1.8s !important; }
 
 @media (prefers-reduced-motion: reduce) {
     .has-frame:is(.frame-sentinel, .frame-katana)::before, .has-frame:is(.frame-sentinel, .frame-katana)::after,
