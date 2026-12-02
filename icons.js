@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================================
-   AI LEARNING PORTAL - icons.js
+   SCRAPPY ACADEMY - icons.js
    One hand-drawn SVG icon set (24 x 24 line icons) used across the site in
    place of emoji. Page text and templates can keep their emoji as plain
    markers: this file swaps each one for its matching icon as content is

@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================================
-   AI LEARNING PORTAL - app.js
+   SCRAPPY ACADEMY - app.js
    TSA Webmaster Competition | Hand-coded HTML5, CSS3, modern JavaScript
    Sections:  1 Setup  2 Simulators  3 Lessons  4 Progress & Router
               5 Quizzes  6 Arcade games  7 Profiles & leaderboard  8 Chatbot  9 Init
@@ -503,7 +503,7 @@ const LESSONS = {
                     hdr('Capstone & Future', 'Future Horizons & Responsible Innovation', 'Look ahead at autonomous AI agents, multimodal systems, and how the next generation of student innovators can build safe, human-centered technology.'),
                     h3('1. Agentic Workflows & Human-in-the-Loop Design'),
                     para('AI is rapidly evolving from single-turn chatbots into <strong>multimodal agents</strong> capable of reasoning across text, code, audio, and live video while using external software tools. As autonomy grows, keeping <strong>Humans-in-the-Loop (HITL)</strong> for high-impact approvals ensures technology amplifies human creativity rather than replacing human accountability.'),
-                    para('Congratulations on completing the full AI Learning Portal curriculum! By combining technical literacy, rigorous evaluation metrics, and strong ethical guardrails, you are ready to lead responsibly in an AI-powered world.'),
+                    para('Congratulations on completing the full Scrappy Academy curriculum! By combining technical literacy, rigorous evaluation metrics, and strong ethical guardrails, you are ready to lead responsibly in an AI-powered world.'),
                     takeaway(`The future of AI isn't automatic—it is shaped by the engineers, policymakers, and students who insist on transparency, fairness, and human oversight.`)
                 )
             }
@@ -2588,7 +2588,7 @@ const Portal = (() => {
                     <p class="form-hint">Changes save to the shared database right away. XP, badges and scores are never touched.</p>
                 </div>` : ''}
                 <h3>Portal Review</h3>
-                ${(window.Reviews && Reviews.cardFor(u.id)) || `<p class="empty-note">${isMe ? 'You have not reviewed the portal yet. Write one from the ⭐ Write a Review tab.' : 'This cadet has not reviewed the portal yet.'}</p>`}
+                ${(window.Reviews && Reviews.cardFor(u.id)) || `<p class="empty-note">${isMe ? 'You have not reviewed Scrappy Academy yet. Write one from the ⭐ Write a Review tab.' : 'This cadet has not reviewed the portal yet.'}</p>`}
             </div>`;
     }
 
@@ -2628,7 +2628,7 @@ const Portal = (() => {
             if (tool === 'password') {
                 const input = $('#dev-reset-pw', overlay), password = input.value;
                 if (password.length < 6) { toast('Use at least 6 characters.', 'warn'); input.focus(); return; }
-                if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open the portal from its https address.', 'error'); return; }
+                if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open Scrappy Academy from its https address.', 'error'); return; }
                 if (!confirm(`Reset ${user.username}'s password? Their old password will stop working.`)) return;
                 if (await busy(form, () => resetPassword(user.id, password))) { input.value = ''; toast(`Password reset for ${user.username}. They can log in with it from any device.`, 'success'); }
             }
@@ -2645,7 +2645,7 @@ const Portal = (() => {
                     if (!confirm(`Unban ${user.username}? They will show on leaderboards and can log in again.`)) return;
                     if (await busy(form, () => devPatch(user.id, { banned: null }))) { toast(`${user.username} is unbanned.`, 'success'); reopen(); }
                 } else {
-                    const reason = ($('#dev-ban-reason', overlay).value || '').trim().slice(0, 80) || 'Broke the portal rules';
+                    const reason = ($('#dev-ban-reason', overlay).value || '').trim().slice(0, 80) || 'Broke the Scrappy Academy rules';
                     if (!confirm(`Ban ${user.username}? They will be hidden from leaderboards and reviews and cannot log in.`)) return;
                     if (await busy(form, () => devPatch(user.id, { banned: { reason, at: new Date().toISOString() } }))) { toast(`${user.username} is banned.`, 'success'); reopen(); }
                 }
@@ -2771,7 +2771,7 @@ const Portal = (() => {
             if (!username) return;
             if (devMode()) { toast('Exit Developer Mode before creating a profile.', 'warn'); return; }
             if (password.length < 6) { toast('Choose a password with at least 6 characters.', 'warn'); return; }
-            if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open the portal from its https address.', 'error'); return; }
+            if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open Scrappy Academy from its https address.', 'error'); return; }
             if (PortalSecurity.containsProfanity(username) || PortalSecurity.containsProfanity(bio)) { toast('Please choose an appropriate callsign and bio.', 'warn'); return; }
             if (dir.some(u => u.username.toLowerCase() === username.toLowerCase())) { toast('That callsign is taken. Try another one.', 'warn'); return; }
             // A brand-new profile starts from zero: no progress from earlier visitors carries over
@@ -2790,7 +2790,7 @@ const Portal = (() => {
             if (isBanned(user) && !devMode()) { toast('This profile has been suspended by the site team. Talk to your teacher or the site team if you think this is a mistake.', 'error'); return; }
             const auth = user.auth;
             if (auth && typeof auth.salt === 'string' && typeof auth.hash === 'string') {
-                if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open the portal from its https address.', 'error'); return; }
+                if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open Scrappy Academy from its https address.', 'error'); return; }
                 if (await hashPassword(password, auth.salt) !== auth.hash) return fail();
                 return PortalAccount.logIn(user.id);
             }
@@ -2798,7 +2798,7 @@ const Portal = (() => {
             // The password typed now becomes the profile's password.
             if (!PortalAccount.owned().includes(user.id)) { toast('This older profile has no password and was not made on this device, so it cannot be claimed here.', 'warn'); return; }
             if (password.length < 6) { toast('This profile has no password yet. Type a new one (6+ characters) to set it.', 'warn'); return; }
-            if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open the portal from its https address.', 'error'); return; }
+            if (!cryptoReady()) { toast('Passwords need a secure (https) connection. Open Scrappy Academy from its https address.', 'error'); return; }
             user.auth = await makeAuth(password);
             toast('Password set for this profile.', 'success');
             await saveThenLogIn(user);
@@ -2931,7 +2931,7 @@ const Chatbot = (() => {
 
     function localReply(text) {
         const t = text.toLowerCase();
-        if (/^\s*(hi|hello|hey|yo|sup)\b/.test(t)) return `Hi! I'm Scrappy. Ask me anything about the AI Learning Portal's lessons.`;
+        if (/^\s*(hi|hello|hey|yo|sup)\b/.test(t)) return `Hi! I'm Scrappy. Ask me anything about Scrappy Academy's lessons.`;
         if (/\b(thanks|thank you)\b/.test(t)) return `You're welcome! Keep going. Every lesson you finish unlocks something new.`;
         if (/quiz me/.test(t)) return 'I can quiz you one question at a time when my AI brain is online (on the live site). For now, try the arcade quiz at the bottom of each lesson: it asks 5 questions on that lesson!';
         if (/\bquiz me\b/.test(t)) return 'I can quiz you one question at a time when my AI brain is online (on the live site). For now, try the arcade quiz at the bottom of each lesson: it asks 5 questions on that lesson!';
@@ -2957,7 +2957,7 @@ const Chatbot = (() => {
     const LIMIT_REPLIES = {
         rate_limited: "Whoa, that's a lot of questions at once! My circuits need a quick breather. Try again in a minute.",
         daily_limit: "I've answered so many questions today that I hit my daily limit. I'll be back tomorrow!",
-        forbidden_origin: 'I can only chat from the official AI Learning Portal website.'
+        forbidden_origin: 'I can only chat from the official Scrappy Academy website.'
     };
 
     // Asks the AI and streams the answer: onDelta(fullTextSoFar) runs as words arrive

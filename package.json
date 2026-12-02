@@ -1,8 +1,8 @@
 {
-  "name": "ai-learning-portal",
+  "name": "scrappy-academy",
   "private": true,
   "type": "module",
-  "description": "TSA Webmaster AI Learning Portal. Static site plus Vercel functions in /api.",
+  "description": "Scrappy Academy - TSA Webmaster entry. Static site plus Vercel functions in /api.",
   "dependencies": {
     "@anthropic-ai/sdk": "latest"
   }

@@ -7,10 +7,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="An interactive AI learning portal for high school students: lessons, simulators, arcade quizzes, badges, and an AI study chatbot.">
-    <title>AI Learning Portal - TSA Webmaster Competition</title>
+    <meta name="description" content="Scrappy Academy is an interactive AI learning platform for high school students: lessons, simulators, arcade quizzes, badges, and an AI study chatbot.">
+    <title>Scrappy Academy - Learn AI | TSA Webmaster Competition</title>
     <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
-    <link rel="stylesheet" href="style.css?v=47">
+    <link rel="stylesheet" href="style.css?v=50">
     <!-- Fonts: connect early, and load without blocking the first paint (text shows in a
          fallback font for a moment, then swaps). Theme-only fonts are in the second request. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,12 +22,12 @@
 </head>
 <body>
     <!-- Must stay first: applies the equipped background before the page is drawn -->
-    <script src="theme.js?v=48"></script>
+    <script src="theme.js?v=50"></script>
     <div id="read-progress" aria-hidden="true"></div>
 
     <!-- Fixed Navbar -->
     <nav class="navbar" aria-label="Main navigation">
-        <a class="logo" href="#home">AI Portal</a>
+        <a class="logo" href="#home">Scrappy Academy</a>
         <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">☰</button>
         <ul class="nav-links" id="nav-links">
             <li><a href="#home" data-page="home">Home</a></li>
@@ -44,7 +44,7 @@
         </ul>
     </nav>
 
-    <noscript><p style="padding:120px 20px;text-align:center;">This learning portal needs JavaScript to run. Please enable it and reload.</p></noscript>
+    <noscript><p style="padding:120px 20px;text-align:center;">Scrappy Academy needs JavaScript to run. Please enable it and reload.</p></noscript>
 
     <main id="main-content-area">
 
@@ -52,9 +52,9 @@
         <div id="home-page-view" class="view">
             <div class="hero">
                 <div class="hero-content">
-                    <img src="images/scrappy_hero.webp" alt="Scrappy, the AI Portal robot mascot" class="hero-logo" width="400" height="400" fetchpriority="high">
+                    <img src="images/scrappy_hero.webp" alt="Scrappy, the robot mascot of Scrappy Academy" class="hero-logo" width="400" height="400" fetchpriority="high">
                     <h1>Master Artificial Intelligence</h1>
-                    <p class="hero-text">Welcome to the ultimate AI Learning Portal! Join Scrappy to explore machine learning fundamentals, prompt engineering, ethics, and neural networks through thrilling high school arcade minigames.</p>
+                    <p class="hero-text">Welcome to Scrappy Academy! Join Scrappy to explore machine learning fundamentals, prompt engineering, ethics, and neural networks through thrilling high school arcade minigames.</p>
                     <a href="#modules" class="btn-explore">Explore Modules →</a>
                 </div>
             </div>
@@ -132,7 +132,7 @@
                 <div class="footer-grid">
                     <div class="footer-section">
                         <h3>CONTACT US</h3>
-                        <p>AI Learning Portal Dev Team</p>
+                        <p>Scrappy Academy Dev Team</p>
                         <p>Technology Student Association</p>
                         <p>Student Innovation Division</p>
                         <p>Parker, Colorado</p>
@@ -148,7 +148,7 @@
                     </div>
                     <div class="footer-section">
                         <h3>PROJECT INFO</h3>
-                        <p>AI Learning Portal</p>
+                        <p>Scrappy Academy</p>
                         <p>Interactive AI Education Platform</p>
                         <p>Built with HTML, CSS &amp; JavaScript</p>
                         <p>TSA Webmaster Competition Entry</p>
@@ -162,7 +162,7 @@
                         <p>Last Updated: November 2026</p>
                     </div>
                 </div>
-                <div class="footer-bottom">© 2026 AI Learning Portal • Technology Student Association • All Rights Reserved <button type="button" class="dev-link" id="dev-mode-btn">🛠 Developer Mode</button></div>
+                <div class="footer-bottom">© 2026 Scrappy Academy • Technology Student Association • All Rights Reserved <button type="button" class="dev-link" id="dev-mode-btn">🛠 Developer Mode</button></div>
             </footer>
         </div>
 
@@ -257,7 +257,7 @@
             <!-- Create account -->
             <div id="create-account-view" class="profile-card-container">
                 <div class="profile-header-center">
-                    <span class="profile-badge-tag">AI LEARNING PORTAL ID</span>
+                    <span class="profile-badge-tag">SCRAPPY ACADEMY ID</span>
                     <h1 class="profile-main-title">Create Your Cadet Profile</h1>
                     <p class="profile-subtext">Your profile, avatar, XP, and arcade high scores are saved online and shown in the cadet directory.</p>
                 </div>
@@ -352,7 +352,7 @@
                         <h2 class="vault-heading">⭐ Write a Review</h2>
                         <span class="locker-count" id="review-status"></span>
                     </div>
-                    <p class="profile-subtext">Tell other students what you think of the AI Learning Portal. Your review appears in the carousel on the Home page with your callsign and avatar. One review per profile, and you can edit or remove it any time.</p>
+                    <p class="profile-subtext">Tell other students what you think of Scrappy Academy. Your review appears in the carousel on the Home page with your callsign and avatar. One review per profile, and you can edit or remove it any time.</p>
                     <div id="review-editor"></div>
                 </section>
 
@@ -435,12 +435,12 @@
          parallel and runs them in this order once the page is parsed, before DOMContentLoaded. -->
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script defer src="icons.js?v=48"></script>
-    <script defer src="app.js?v=48"></script>
-    <script defer src="games.js?v=48"></script>
-    <script defer src="layouts.js?v=48"></script>
-    <script defer src="deepdives.js?v=48"></script>
-    <script defer src="exams.js?v=48"></script>
-    <script defer src="reviews.js?v=48"></script>
+    <script defer src="icons.js?v=50"></script>
+    <script defer src="app.js?v=50"></script>
+    <script defer src="games.js?v=50"></script>
+    <script defer src="layouts.js?v=50"></script>
+    <script defer src="deepdives.js?v=50"></script>
+    <script defer src="exams.js?v=50"></script>
+    <script defer src="reviews.js?v=50"></script>
 </body>
 </html>

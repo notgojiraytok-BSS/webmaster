@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================================
-   AI LEARNING PORTAL - games.js
+   SCRAPPY ACADEMY - games.js
    Load after app.js. Sections:
    A Game list   B Sound & visual effects   C Combo system   D Shared game engine
    E Reworked games: Cyber Defense, Hover Runner, Sky Climb, Boss Battle, Packet Catcher, Pirate Cannon, Block Blast

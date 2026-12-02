@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================================
-   AI LEARNING PORTAL - layouts.js
+   SCRAPPY ACADEMY - layouts.js
    Interactive lesson layouts. The curriculum text stays in LESSONS (app.js) and
    is never rewritten: after a lesson is rendered, these functions MOVE its
    headings, paragraphs, and cards into flip cards, tabbed explorers, step-by-step

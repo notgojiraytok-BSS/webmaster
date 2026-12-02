@@ -1,5 +1,5 @@
 // ============================================================================
-// AI LEARNING PORTAL - api/_guard.js  (shared by api/chat.js and api/grade-frq.js)
+// SCRAPPY ACADEMY - api/_guard.js  (shared by api/chat.js and api/grade-frq.js)
 // Protects the Claude API credit. Files starting with "_" are not public endpoints.
 //
 //   1. Same-site check: requests must come from this website's own pages
@@ -71,7 +71,7 @@ async function count(key, ttlMs) {
 // Returns true when the request may continue; otherwise it has already replied.
 export async function guard(req, res, kind = 'chat', { requireSameSite = true } = {}) {
     if (requireSameSite && !sameSite(req)) {
-        res.status(403).json({ error: 'This AI endpoint only works from the AI Learning Portal website.', reason: 'forbidden_origin' });
+        res.status(403).json({ error: 'This AI endpoint only works from the Scrappy Academy website.', reason: 'forbidden_origin' });
         return false;
     }
     const ip = clientIp(req), now = Date.now();

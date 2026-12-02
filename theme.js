@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================================
-   AI LEARNING PORTAL - theme.js
+   SCRAPPY ACADEMY - theme.js
    Shared by index.html and references.html. The background the player equips
    drives the whole site: it sets the picture AND the color variables used by the
    navbar, buttons, lesson pills, progress bars, and card borders in style.css.

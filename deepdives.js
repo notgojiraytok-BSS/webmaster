@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================================
-   AI LEARNING PORTAL - deepdives.js - Mainly coded by claude for simplicity and aesthetics - edited in some parts through manual means
+   SCRAPPY ACADEMY - deepdives.js - Mainly coded by claude for simplicity and aesthetics - edited in some parts through manual means
    "Deep Dive" sections for Modules 3-6. After a lesson renders (and layouts.js
    has arranged its original text), each lesson gets extra reading, a technical
    diagram drawn in SVG (so it follows the site theme), and a hands-on activity.

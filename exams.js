@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================================
-   AI LEARNING PORTAL - exams.js
+   SCRAPPY ACADEMY - exams.js
    A Question bank   B Progress records   C Shared assessment form
    D Module Unit Tests   E Final Exam   F Certificate of Completion
    Load after app.js and games.js.
@@ -770,11 +770,11 @@ function openCertificate() {
         <div class="cert-dialog" role="dialog" aria-modal="true" aria-labelledby="cert-title">
             <div class="certificate">
                 <div class="cert-inner">
-                    <p class="cert-brand">AI LEARNING PORTAL</p>
+                    <p class="cert-brand">SCRAPPY ACADEMY</p>
                     <h2 id="cert-title">Certificate of Completion</h2>
                     <p class="cert-line">This certifies that</p>
                     <p class="cert-name">${esc(cert.name)}</p>
-                    <p class="cert-line">completed the AI Learning Portal course by passing all six Module Unit Tests and the comprehensive Final Exam.</p>
+                    <p class="cert-line">completed the Scrappy Academy course by passing all six Module Unit Tests and the comprehensive Final Exam.</p>
                     <div class="cert-seal" aria-hidden="true"><span>👑</span><small>AI GRANDMASTER</small></div>
                     <dl class="cert-meta">
                         <div><dt>Date Completed</dt><dd>${esc(dateText)}</dd></div>

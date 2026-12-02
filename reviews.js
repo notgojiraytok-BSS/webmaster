@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================================
-   AI LEARNING PORTAL - reviews.js
+   SCRAPPY ACADEMY - reviews.js
    Star reviews: written on the Profile page ("Write a Review" tab) and shown in
    the carousel on the Home page. One review per profile (the doc id is the
    profile id). Stored in Firestore ("reviews") when it is available, otherwise
@@ -145,7 +145,7 @@ const Reviews = (() => {
         if (!track) return;
         if (!reviews.length) {
             summary.innerHTML = '';
-            track.innerHTML = `<div class="review-empty"><strong>No reviews yet.</strong> Be the first cadet to rate the portal from your Profile page.</div>`;
+            track.innerHTML = `<div class="review-empty"><strong>No reviews yet.</strong> Be the first cadet to rate Scrappy Academy from your Profile page.</div>`;
             dots.innerHTML = ''; wrap.classList.add('is-empty'); lastSig = '';
             return;
         }
@@ -264,7 +264,7 @@ const Reviews = (() => {
         // Store buttons are decorative: the app is not released yet
         document.addEventListener('click', e => {
             const s = e.target.closest('[data-store]');
-            if (s) toast(`The AI Portal mobile app is coming soon to ${s.dataset.store}!`, 'info');
+            if (s) toast(`The Scrappy Academy mobile app is coming soon to ${s.dataset.store}!`, 'info');
         });
         // The active profile can change (log in, switch, rename), so refresh both views on profile updates
         window.addEventListener('storage', () => sync());

@@ -1,5 +1,5 @@
 // ============================================================================
-// AI LEARNING PORTAL - api/grade-frq.js  (Vercel serverless function)
+// SCRAPPY ACADEMY - api/grade-frq.js  (Vercel serverless function)
 // Grades one written-response (FRQ) answer from a unit test or the final exam.
 // The website sends the question, its rubric, a sample answer and the student's
 // answer; Claude checks each rubric point and writes short feedback.
@@ -14,7 +14,7 @@ import { guard } from './_guard.js';
 
 const MODEL = 'claude-haiku-5-5';   // swap to 'claude-sonnet-5-5' if grading needs more judgment
 
-const SYSTEM_PROMPT = `You are a fair, encouraging grader for the AI Learning Portal, a website that teaches high school students about artificial intelligence. You grade one short written answer against a rubric.
+const SYSTEM_PROMPT = `You are a fair, encouraging grader for Scrappy Academy, a website that teaches high school students about artificial intelligence. You grade one short written answer against a rubric.
 
 How to grade:
 - Check each rubric point separately. Mark a point as met only if the student's answer explains that idea correctly.
