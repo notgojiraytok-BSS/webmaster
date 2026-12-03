@@ -3075,6 +3075,8 @@ html[data-theme="bg_default"] #active-profile-view:is(:not([class*="theme-bg_"])
    "Print all references" (or Ctrl+P) turns the page into a clean black-on-white document:
    no navbar, backgrounds, buttons or animation; cards keep together; link addresses are written out. */
 .ref-print-bar { margin: 0 0 30px; }
+.form-scan { display: block; max-width: 680px; margin: 16px auto 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.form-scan img { display: block; width: 100%; height: auto; }
 .ref-print-head { display: none; }
 @page refs { size: portrait; margin: 14mm 14mm 16mm; }
 @media print {
@@ -3097,5 +3099,9 @@ html[data-theme="bg_default"] #active-profile-view:is(:not([class*="theme-bg_"])
     #ref-page#ref-page a { color: #000 !important; text-decoration: underline; }
     /* Write out each link's address so the printout can be checked */
     #ref-page#ref-page a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; color: #333; word-break: break-all; }
-    #ref-page#ref-page img { display: none !important; }
+    #ref-page#ref-page img:not(.form-scan img) { display: none !important; }
+    /* The signed checklist scan prints on its own page, as large as fits */
+    #ref-page#ref-page .form-scan { break-before: page; break-inside: avoid; max-width: none; margin: 0; border: 0; border-radius: 0; }
+    #ref-page#ref-page .form-scan img { width: auto; max-width: 100%; max-height: 255mm; margin: 0 auto; }
+    #ref-page#ref-page a.form-scan::after { content: none !important; }
 }
