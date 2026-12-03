@@ -3070,3 +3070,32 @@ html[data-theme="bg_default"] #active-profile-view:is(:not([class*="theme-bg_"])
 .ai-notice .ref-card p { margin: 0 0 12px; }
 .ai-notice-list { margin: 0 0 14px; padding-left: 20px; line-height: 1.6; font-size: .92rem; }
 .ai-notice-list li { margin-bottom: 6px; }
+
+/* ---- Printing the References page - Claude coded ----
+   "Print all references" (or Ctrl+P) turns the page into a clean black-on-white document:
+   no navbar, backgrounds, buttons or animation; cards keep together; link addresses are written out. */
+.ref-print-bar { margin: 0 0 30px; }
+.ref-print-head { display: none; }
+@page refs { size: portrait; margin: 14mm 14mm 16mm; }
+@media print {
+    #ref-page#ref-page { page: refs; }
+    body[data-page="references"] { background: #fff !important; color: #000 !important; }
+    body[data-page="references"] :is(.navbar, #global-bg, #read-progress, .cursor-layer, .fx-layer, .ref-print-bar, .pdf-actions, .pdf-frame) { display: none !important; }
+    #ref-page#ref-page *, #ref-page#ref-page *::before, #ref-page#ref-page *::after { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
+    #ref-page#ref-page { max-width: none; padding: 0; margin: 0; font: 10.5pt/1.45 Georgia, 'Times New Roman', serif; }
+    #ref-page#ref-page .ref-print-head { display: block; margin: 0 0 4pt; font: 700 9pt Arial, sans-serif; color: #444 !important; letter-spacing: .04em; text-transform: uppercase; }
+    #ref-page#ref-page .page-title { font: 700 20pt Arial, sans-serif !important; color: #000 !important; -webkit-text-fill-color: #000 !important; background: none !important; margin: 0 0 4pt !important; }
+    #ref-page#ref-page .page-title::before { content: none !important; }
+    #ref-page#ref-page .page-sub { color: #333 !important; margin: 0 0 14pt; }
+    #ref-page#ref-page section { margin: 0 0 16pt; }
+    #ref-page#ref-page h2 { font: 700 14pt Arial, sans-serif !important; color: #000 !important; border-bottom: 1.5pt solid #000 !important; padding-bottom: 3pt; margin: 0 0 8pt; break-after: avoid; }
+    #ref-page#ref-page h3 { font: 700 11pt Arial, sans-serif !important; color: #000 !important; -webkit-text-fill-color: #000 !important; margin: 0 0 3pt; break-after: avoid; }
+    #ref-page#ref-page :is(.ref-list, .ref-grid) { display: block !important; }
+    #ref-page#ref-page .ref-card { background: none !important; border: 0 !important; border-left: 2pt solid #999 !important; border-radius: 0 !important; padding: 2pt 0 2pt 8pt !important; margin: 0 0 7pt !important; color: #000 !important; break-inside: avoid; }
+    #ref-page#ref-page .ref-card::before, #ref-page#ref-page .ref-card::after { content: none !important; }
+    #ref-page#ref-page :is(p, li, strong, code, span) { color: #000 !important; }
+    #ref-page#ref-page a { color: #000 !important; text-decoration: underline; }
+    /* Write out each link's address so the printout can be checked */
+    #ref-page#ref-page a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; color: #333; word-break: break-all; }
+    #ref-page#ref-page img { display: none !important; }
+}
