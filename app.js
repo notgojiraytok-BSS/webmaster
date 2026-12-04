@@ -239,7 +239,36 @@ const takeaway = body => callout('Key Takeaway', body);
 const cards = list => `<div class="paradigms-stack">${list.map(([h, b]) => `<div class="paradigm-row-card"><h4>${h}</h4><p>${b}</p></div>`).join('')}</div>`;
 const article = (...parts) => `<div class="lesson-article-container">${parts.join('')}</div>`;
 
-const VIDEO_SRC = 'videos/Module_1_1_Final_Video_Webmaster.mp4';
+// Lesson videos. File names with spaces are URL-encoded when used.
+const LESSON_VIDEOS = {
+    '1.1': { file: 'videos/Module_1_1_Final_Video_Webmaster.mp4', title: 'Machine Learning Fundamentals' },
+    '2.1': { file: 'videos/Topic 2.1 Final Video.mp4', title: 'Foundational Prompt Engineering' },
+    '3.1': { file: 'videos/Topic 3.1 Final Video.mp4', title: 'Academic Citation Standards' },
+    '4.1': { file: 'videos/Topic 4.1 Final Video.mp4', title: 'Data Cleaning & Preprocessing' },
+    '5.1': { file: 'videos/Topic 5.1 Final Video.mp4', title: 'Algorithmic Fairness & Transparency' },
+    '6.1': { file: 'videos/Topic 6.1 Final Video.mp4', title: 'Benchmark Testing & Metrics' }
+};
+const videoSrc = key => encodeURI(LESSON_VIDEOS[key].file);
+// Lessons whose simulator stays locked until the video is watched
+const VIDEO_GATED = ['1.1', '6.1'];
+function videoWatched(key) {
+    if (key === '1.1' && store.get('video11Watched', false)) return true;    // older saved progress
+    return !!store.get('videosWatched', {})[key];
+}
+function markVideoWatched(key) {
+    if (key === '1.1') store.set('video11Watched', true);
+    store.set('videosWatched', { ...store.get('videosWatched', {}), [key]: true });
+}
+function videoBox(key) {
+    const v = LESSON_VIDEOS[key], gated = VIDEO_GATED.includes(key);
+    return `<div class="video-box">
+        <div class="video-head"><span class="sim-icon">🎬</span><div><h4>Lesson Video: ${esc(v.title)}</h4><p>${gated ? 'Watch the video first. The simulator below unlocks when it finishes.' : 'Watch this short video to review the key ideas from this lesson.'}</p></div></div>
+        <video id="lesson-video-${key.replace('.', '-')}" data-video="${key}" controls preload="metadata" playsinline>
+            <source src="${videoSrc(key)}" type="video/mp4">
+            Your browser does not support HTML5 video. <a href="${videoSrc(key)}">Download the lesson video</a>.
+        </video>
+    </div>`;
+}
 
 const MODULES = [
     { id: 1, title: 'MODULE 1: INTRO TO AI', desc: 'Foundations of artificial intelligence, machine learning, and basic neural networks.' },
@@ -272,14 +301,8 @@ const LESSONS = {
                         ['D. Deep Learning & Neural Networks', 'Inspired by the human brain, deep learning uses multi-layered artificial neural networks to process complex data. This is the advanced engine behind modern breakthroughs like facial recognition, voice assistants, and generative AI art tools.']
                     ].map(([h, b]) => `<div class="paradigm-row-card"><h4>${h}</h4><p>${b}</p></div>`).join('')}</div>`,
                     `<img src="images/Module1Image1.1.jpg" alt="Illustration of the four machine learning paradigms with icons and brief descriptions" class="content-lesson-img" loading="lazy">`,
-                    `<div class="video-box">
-                        <div class="video-head"><span class="sim-icon">🎬</span><div><h4>Lesson Video: Machine Learning Fundamentals</h4><p>Watch the video first. The simulator below unlocks when it finishes.</p></div></div>
-                        <video id="lesson-video-1-1" controls preload="metadata" playsinline>
-                            <source src="${VIDEO_SRC}" type="video/mp4">
-                            Your browser does not support HTML5 video. <a href="${VIDEO_SRC}">Download the lesson video</a>.
-                        </video>
-                    </div>`,
-                    simBox('1.1', { locked: !store.get('video11Watched', false) })
+                    videoBox('1.1'),
+                    simBox('1.1', { locked: !videoWatched('1.1') })
                 )
             },
             2: {
@@ -341,7 +364,8 @@ const LESSONS = {
                         ['B. Task & Action Verb', 'Start with an unmistakable action verb: <strong>Summarize, Compare, Debug, Outline,</strong> or <strong>Critique</strong>. Never leave the model guessing what operation to perform.'],
                         ['C. Context & Audience', `Provide background facts, target audience (e.g., <em>"for 9th-grade students"</em>), and any reference text the model should rely on so it doesn't invent details.`],
                         ['D. Format & Constraints', 'Specify exact boundaries: word limits, bulleted lists, JSON/table structure, or negative constraints like <em>"Do not use technical jargon."</em>']
-                    ])
+                    ]),
+                    videoBox('2.1')
                 )
             },
             2: {
@@ -391,7 +415,8 @@ const LESSONS = {
                         ['B. Cite Tool, Model & Date', 'Document the exact platform (e.g., ChatGPT, Gemini, Claude), model version, and date in your Works Cited or References page.'],
                         ['C. Keep a Prompt & Verification Log', 'Save your prompts and note how you fact-checked and rewrote ideas into your own authentic voice.'],
                         ['D. Human Authorship & Accountability', 'Because AI cannot take responsibility for errors or bias, you are 100% accountable for every word and line of code you submit.']
-                    ])
+                    ]),
+                    videoBox('3.1')
                 )
             },
             2: {
@@ -433,7 +458,8 @@ const LESSONS = {
                         ['B. Outlier Detection & Removal', 'Identify impossible sensor spikes or typos (like an age of 999) so extreme numbers do not skew model weights.'],
                         ['C. Normalization & Scaling', `Scale features onto a common range (e.g., <code>0.0</code> to <code>1.0</code>) so large numbers like house prices don't overpower smaller numbers like bedroom counts.`],
                         ['D. Categorical Encoding', 'Convert text labels (like <code>"Red"</code>, <code>"Blue"</code>, <code>"Green"</code>) into numerical vectors using One-Hot Encoding.']
-                    ])
+                    ]),
+                    videoBox('4.1')
                 )
             },
             2: {
@@ -476,7 +502,8 @@ const LESSONS = {
                         ['B. Disparate Impact Audits', 'Testing approval and error rates across demographic groups to ensure equal opportunity and catch hidden proxy bias.'],
                         ['C. Model Cards & Documentation', `Publishing transparent spec sheets detailing a model's training data, intended use cases, and known limitations.`],
                         ['D. Human Recourse & Appeals', 'Ensuring people affected by automated decisions have a clear path to request a human review.']
-                    ])
+                    ]),
+                    videoBox('5.1')
                 )
             },
             2: {
@@ -519,7 +546,8 @@ const LESSONS = {
                         ['C. F1-Score (Harmonic Balance)', 'Formula: <code>2 × (Precision × Recall) / (Precision + Recall)</code>. Punishes models that sacrifice one metric to inflate the other.'],
                         ['D. Standardized Benchmarks', 'Public test suites (like MMLU, HumanEval, and ImageNet) let researchers compare different models fairly on identical tasks.']
                     ]),
-                    simBox('6.1')
+                    videoBox('6.1'),
+                    simBox('6.1', { locked: !videoWatched('6.1') })
                 )
             },
             2: {
@@ -1046,10 +1074,10 @@ function afterLessonRender(key) {
     LessonLayouts.apply(key, $('#active-module-content'));
     if (window.LessonDeepDives) LessonDeepDives.apply(key, $('#active-module-content'));   // Modules 3-6: deep dives, diagrams, activities
     $$('.simulator-box[data-sim]').forEach(updateSim);            // show correct starting values
-    if (key === '1.1') {
-        const video = $('#lesson-video-1-1'), box = $('.simulator-box[data-sim="1.1"]');
+    if (LESSON_VIDEOS[key]) {
+        const video = $(`video[data-video="${key}"]`), box = $(`.simulator-box[data-sim="${key}"]`);
         const unlock = () => {
-            store.set('video11Watched', true);
+            if (!videoWatched(key)) markVideoWatched(key);
             if (box && box.classList.contains('sim-locked')) {
                 box.classList.remove('sim-locked');
                 const msg = $('.sim-lock-msg', box); if (msg) msg.remove();
@@ -1063,16 +1091,16 @@ function afterLessonRender(key) {
             const fail = () => {
                 if (failed) return;
                 failed = true;
-                unlock();
+                if (box) unlock();       // a broken video never blocks a simulator
                 const holder = video.closest('.video-box');
                 if (holder && !$('.video-error', holder)) {
-                    video.insertAdjacentHTML('afterend', `<p class="video-error" style="margin:14px 0 0;padding:12px 16px;border:1px solid #f59e0b;border-radius:10px;color:#fbbf24;background:rgba(245,158,11,.1);">⚠️ The lesson video could not be loaded from <code>${esc(VIDEO_SRC)}</code>. Check that the file is in the <strong>videos</strong> folder next to index.html and the name matches exactly (it is case-sensitive on most web hosts). The simulator below has been unlocked.</p>`);
+                    video.insertAdjacentHTML('afterend', `<p class="video-error" style="margin:14px 0 0;padding:12px 16px;border:1px solid #f59e0b;border-radius:10px;color:#fbbf24;background:rgba(245,158,11,.1);">⚠️ The lesson video could not be loaded from <code>${esc(LESSON_VIDEOS[key].file)}</code>. Check that the file is in the <strong>videos</strong> folder next to index.html and the name matches exactly (it is case-sensitive on most web hosts).${box ? ' The simulator below has been unlocked.' : ''}</p>`);
                 }
             };
             video.addEventListener('error', fail, true);
-            const src = $('source', video); if (src) src.addEventListener('error', fail);
+            const source = $('source', video); if (source) source.addEventListener('error', fail);
         }
-        const skip = $('.btn-skip', box || document);
+        const skip = box && $('.btn-skip', box);
         if (skip) skip.addEventListener('click', unlock);
     }
     if (key === '1.2') {
@@ -3085,7 +3113,7 @@ const Chatbot = (() => {
         { k: ['unit test', 'final exam', 'certificate', 'grandmaster', 'exam'], a: `Each module ends with a Unit Test: 12 multiple-choice questions plus 2 randomly chosen written responses (3 points each, scored against a rubric). You need 80% of the points to pass. After passing all six, the Final Exam unlocks, with 30 multiple-choice questions and 3 written responses. Score 80% or higher on it to earn your Certificate of Completion and the Grandmaster title, background, and cursor effect.` },
         { k: ['unlock', 'locked', 'pass', 'module'], a: `Each lesson ends with an arcade quiz. Answer 4 out of 5 correctly to complete the lesson. After all three lessons, pass the module's Unit Test with 80% or higher to unlock the next module.` },
         { k: ['game', 'arcade', 'combo', 'streak', 'boss'], a: `Lessons use eight quiz games: Rocket Space Defender, Block Blast, Pirate Cannon, Cyber Shield Defense, Neon Hover Runner, Sky Climb, the True God Scrappy Boss Battle, and Data Packet Catcher. Back-to-back right answers multiply your score up to x3 and unlock power-ups.` },
-        { k: ['video'], a: `Lesson 1.1 has a video before the spam-classifier simulator. Watch it and the simulator unlocks!` }
+        { k: ['video'], a: `Lessons 1.1, 2.1, 3.1, 4.1, 5.1, and 6.1 each have a lesson video. In 1.1 and 6.1, watching the video unlocks the simulator below it!` }
     ];
     const FALLBACK = `I'm not sure about that one yet. Try asking about machine learning, neural networks, prompts, temperature, citing AI, bias, overfitting, precision and recall, or how XP and badges work.`;
     let history = [];
